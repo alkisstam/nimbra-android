@@ -34,11 +34,9 @@
 </div>
 
 <p align="center">
-  <img src=".github/assets/screen-welcome.png" width="260" alt="Welcome: Connect your inbox, with Continue with Google, Continue with Microsoft and Use another address." />
+  <img src=".github/assets/screen-inbox.png" width="300" alt="The inbox in dark mode: the split inbox chips with their unread counts, and threads under Today." />
   &nbsp;
-  <img src=".github/assets/screen-inbox.png" width="260" alt="The inbox in dark mode: the split inbox chips with their unread counts, and threads under Today." />
-  &nbsp;
-  <img src=".github/assets/screen-thread.png" width="260" alt="A conversation: the subject, then each message with its sender, time and text." />
+  <img src=".github/assets/screen-thread.png" width="300" alt="A conversation: the subject, then each message with its sender, time and text." />
 </p>
 
 ## Where it stands
