@@ -41,6 +41,10 @@ nimbra.microsoftClientId=00000000-0000-0000-0000-000000000000
 
 Build again after changing them. A value left empty, or of the wrong shape, keeps that button, which then says sign-in isn't set up in this build. A redirect counts only while a sign-in started in the app waits for it, and only once.
 
+### Usage counts
+
+Release builds count opens anonymously (README, "Telemetry") when they are made with the PostHog key: `NIMBRA_POSTHOG_KEY` from the environment or a Gradle property, else the line `NIMBRA_POSTHOG_KEY=phc_…` in `~/.config/nimbra/build.env`, as the iOS and Mac releases get it. Debug builds never send anything.
+
 ## Working on the engine
 
 To build the app against your own copy of [nimbra-core](https://github.com/nimbra-mail/core) instead of the release, clone it next to this repo, build it for Android and switch to it. Building the engine needs rustup, the Android NDK (Android Studio's SDK Manager) and cargo-ndk:

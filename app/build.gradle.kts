@@ -21,6 +21,20 @@ val local = Properties().apply {
 fun clientId(key: String): String =
     local.getProperty(key)?.trim()?.takeIf { Regex("^[A-Za-z0-9._-]+$").matches(it) } ?: ""
 
+/**
+ * The anonymous usage counts' PostHog key (write-only), for release builds only, as the iOS
+ * and Mac releases get it: NIMBRA_POSTHOG_KEY from the environment or a Gradle property, else
+ * ~/.config/nimbra/build.env. Empty, nothing is counted (any build you make yourself).
+ */
+fun posthogKey(): String {
+    val given = providers.environmentVariable("NIMBRA_POSTHOG_KEY").orNull
+        ?: providers.gradleProperty("NIMBRA_POSTHOG_KEY").orNull
+        ?: File(System.getProperty("user.home"), ".config/nimbra/build.env").takeIf { it.isFile }
+            ?.readLines()?.lastOrNull { it.startsWith("NIMBRA_POSTHOG_KEY=") }
+            ?.substringAfter('=')
+    return given?.trim()?.trim('"', '\'')?.takeIf { Regex("^phc_[A-Za-z0-9]+$").matches(it) } ?: ""
+}
+
 val googleClientId = clientId("nimbra.googleClientId")
 val microsoftClientId = clientId("nimbra.microsoftClientId")
 // Google sends the sign-in back to the client id reversed (com.googleusercontent.apps.…).
@@ -54,7 +68,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Debug builds never count opens.
+            buildConfigField("String", "POSTHOG_KEY", "\"\"")
+        }
         release {
+            buildConfigField("String", "POSTHOG_KEY", "\"${posthogKey()}\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -182,6 +201,8 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    // Coming to the front counts as an open (usage counts).
+    implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.navigation.compose)
     // Google and Microsoft sign-in pages open in a Custom Tab.
     implementation(libs.androidx.browser)
