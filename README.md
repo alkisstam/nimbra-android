@@ -34,9 +34,7 @@
 </div>
 
 <p align="center">
-  <img src=".github/assets/screen-inbox.png" width="300" alt="The inbox in dark mode: the split inbox chips with their unread counts, and threads under Today." />
-  &nbsp;
-  <img src=".github/assets/screen-thread.png" width="300" alt="A conversation: the subject, then each message with its sender, time and text." />
+  <img src=".github/assets/showcase.png" alt="Nimbra on Android: three screens under the line Blazing fast mail, no bloat. A conversation with the subject in its header, the inbox with its split inbox chips and unread counts, and Welcome with Connect your inbox." />
 </p>
 
 ## Where it stands
