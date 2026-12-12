@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.riangle.nimbra.R
 import com.riangle.nimbra.core.MailMessage
@@ -41,33 +42,38 @@ import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
 import com.riangle.nimbra.model.MailDate
 
-/** 03 · Thread: the subject, then each message with its sender and time, the text as read. */
+/** 03 · Thread: the subject in the header, then each message with its sender and time, the text as read. */
 @Composable
 fun ThreadScreen(row: ThreadRow?, thread: MailThread?, onBack: () -> Unit) {
     val colors = NimbraTheme.colors
     Column(Modifier.fillMaxSize().background(colors.bgList).statusBarsPadding()) {
-        Box(
-            Modifier
-                .padding(start = 12.dp, top = 4.dp)
-                .size(44.dp)
-                .clip(CircleShape)
-                .clickable(role = Role.Button, onClick = onBack),
-            contentAlignment = Alignment.Center,
+        // The header: Back, then the subject on one line.
+        Row(
+            Modifier.fillMaxWidth().padding(start = 8.dp, end = 20.dp, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(NimbraIcon.Back, size = 22.dp, contentDescription = stringResource(R.string.back))
+            Box(
+                Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button, onClick = onBack),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(NimbraIcon.Back, size = 22.dp, contentDescription = stringResource(R.string.back))
+            }
+            Text(
+                row?.subject?.ifEmpty { null } ?: stringResource(R.string.no_subject),
+                style = NimbraTextStyle.Headline.style,
+                color = colors.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(start = 4.dp).semantics { heading() },
+            )
         }
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 24.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
         ) {
-            item {
-                Text(
-                    row?.subject?.ifEmpty { null } ?: stringResource(R.string.no_subject),
-                    style = NimbraTextStyle.Subject.style,
-                    color = colors.textPrimary,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp).semantics { heading() },
-                )
-            }
             if (thread == null) {
                 item {
                     Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
