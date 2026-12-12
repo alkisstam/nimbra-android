@@ -1,0 +1,102 @@
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/icon-dark.png" />
+    <img src=".github/assets/icon-light.png" alt="Nimbra" width="128" height="128" />
+  </picture>
+
+  <h1>Nimbra for Android</h1>
+
+  <p><strong>Blazing fast mail. No bloat.</strong></p>
+
+  <p>
+    A native email app for Android phones, and the companion to <a href="https://github.com/nimbra-mail/desktop">Nimbra for Mac</a> and <a href="https://github.com/nimbra-mail/ios">Nimbra for iOS</a>, written in Kotlin and Jetpack Compose.<br />
+    The same mail engine as the other two, and your mail kept on your phone.
+  </p>
+
+  <p>
+    <img src="https://img.shields.io/badge/Android-10%2B-3ddc84?style=flat&logo=android&logoColor=white" alt="Android 10 or newer" />
+    <img src="https://img.shields.io/badge/Kotlin-2.4-7f52ff?style=flat&logo=kotlin&logoColor=white" alt="Kotlin 2.4" />
+    <img src="https://img.shields.io/badge/UI-Jetpack%20Compose-8b7cff?style=flat" alt="Jetpack Compose" />
+    <img src="https://img.shields.io/badge/status-early-555?style=flat" alt="Early" />
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3da639?style=flat" alt="MIT license" /></a>
+    <a href="https://nimbra.me/discord"><img src="https://img.shields.io/badge/chat-Discord-5865F2?style=flat&logo=discord&logoColor=white" alt="Discord" /></a>
+  </p>
+
+  <p>
+    <a href="#where-it-stands">Where it stands</a> ·
+    <a href="#get-it">Get it</a> ·
+    <a href="#privacy">Privacy</a> ·
+    <a href="#telemetry">Telemetry</a> ·
+    <a href="docs/development.md">Development</a> ·
+    <a href="CONTRIBUTING.md">Contributing</a> ·
+    <a href="https://nimbra.me/discord">Discord</a>
+  </p>
+</div>
+
+<p align="center">
+  <img src=".github/assets/screen-welcome.png" width="260" alt="Welcome: Connect your inbox, with Continue with Google, Continue with Microsoft and Use another address." />
+  &nbsp;
+  <img src=".github/assets/screen-inbox.png" width="260" alt="The inbox in dark mode: the split inbox chips with their unread counts, and threads under Today." />
+  &nbsp;
+  <img src=".github/assets/screen-thread.png" width="260" alt="A conversation: the subject, then each message with its sender, time and text." />
+</p>
+
+## Where it stands
+
+Nimbra for Android has just started. It runs [nimbra-core](https://github.com/nimbra-mail/core), the Rust mail engine the Mac and iOS apps run, and follows the iOS app screen by screen, from the same Figma designs. What is here today:
+
+- **The real engine on the phone.** nimbra-core built for Android (arm64 and x86_64) and called through its Kotlin bindings, with sign-ins sealed by the Android Keystore and lookups through the system's DNS.
+- **Google and Microsoft sign-in** on their own pages, in a Custom Tab, for builds made with client ids.
+- **Split inbox.** A Gmail account's Primary, Updates, Promotions and Social as chips, each with its unread count, and threads under Today and Earlier.
+- **Threads.** The subject in Geist, then each message with its sender, time and text.
+- **Nimbra's look.** The Figma file's colors, Geist and Instrument Serif, the kit's Lucide icons, light and dark.
+
+Next, in the order the iOS app has them: other addresses (IMAP and JMAP), the tab bar and Mailboxes, actions and swipes, Compose and sending, snooze, search, settings, notifications. Each one ports the iOS app's behaviour and copy, so the apps stay in step.
+
+## Get it
+
+Nimbra for Android isn't on Google Play yet. To try it, build it with Android Studio or Gradle:
+
+```sh
+git clone https://github.com/nimbra-mail/android
+cd android
+./gradlew installDebug       # on a running emulator or a phone with USB debugging
+```
+
+Or open the folder in Android Studio and run the `app` configuration. You need JDK 17 and the Android SDK (Android Studio installs both). No Rust is needed: the engine comes prebuilt from a [nimbra-core](https://github.com/nimbra-mail/core) release, checked against its SHA-256.
+
+To look around without an account, start the debug build on sample mail:
+
+```sh
+adb shell am start -n com.riangle.nimbra/.MainActivity --ez signedIn true
+```
+
+[Developing Nimbra for Android](docs/development.md) has sign-in with your own client ids, and how to build against your own copy of the engine.
+
+## Privacy
+
+- **Your mail stays on your phone.** Nimbra talks straight to your mail provider, with no server of its own in between.
+- **Secrets sealed by the Keystore.** Sign-ins and passwords are encrypted with AES-256-GCM under a key that lives in the Android Keystore and never leaves it, and kept in the app's own storage. Mail lives in the engine's encrypted store. Neither is ever in a backup or a device transfer, in logs or in the repo.
+- **Your own resolver.** Finding an address's servers asks the system's DNS (Private DNS included), never a DNS-over-HTTPS service of ours.
+- **Sign-in pages in your browser.** Google's and Microsoft's pages open in a Custom Tab, never in a web view the app could read. The answer comes back only to a sign-in the app started, and only once.
+- **Checked connections.** Every connection is TLS, with certificates checked against Mozilla's roots; cleartext traffic is off for the whole app.
+
+## Telemetry
+
+None. Nimbra for Android sends nothing about you or how you use it. If it ever counts opens as the Mac and iOS apps do (two anonymous counts, nothing else), this section will show the whole event first, and it will be off in debug builds and easy to turn off.
+
+## Documentation
+
+- [Developing Nimbra for Android](docs/development.md): building, sign-in, the engine, tests and where things live
+- [Architecture](docs/architecture.md): the layers, and where a feature plugs in
+- [CONTRIBUTING.md](CONTRIBUTING.md): what a good change looks like, and the commit style
+
+## Contributing
+
+Bug fixes are welcome; for anything bigger, start a discussion first. The app follows the iOS app, so a feature lands here the way it works there. [CONTRIBUTING.md](CONTRIBUTING.md) has how to run it, what a good change looks like, and the commit style ([Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)).
+Found a security problem? Report it privately: see [SECURITY.md](SECURITY.md).
+Questions or ideas? Talk to us on [Discord](https://nimbra.me/discord).
+
+## License
+
+[MIT](LICENSE). Geist and Instrument Serif are under the [SIL Open Font License](licenses/).

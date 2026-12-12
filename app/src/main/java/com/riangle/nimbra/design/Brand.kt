@@ -1,0 +1,42 @@
+package com.riangle.nimbra.design
+
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+
+/**
+ * Nimbra's brand colors, which are not Figma variables (as `Design/BrandGradient.swift` and
+ * `Model/Tone.swift` on iOS).
+ */
+object Brand {
+    /** The kit's primary Button (iOS/Button, Kind=Primary): violet, orchid at 55%, rose. */
+    val button: Brush = Brush.horizontalGradient(
+        0f to Color(0xFF8B7CFF),
+        0.55f to Color(0xFFC06BE0),
+        1f to Color(0xFFFF7AB6),
+    )
+
+    /** Microsoft's four squares. */
+    val microsoft = listOf(Color(0xFFF25022), Color(0xFF7FBA00), Color(0xFF00A4EF), Color(0xFFFFB900))
+}
+
+/** An avatar's colors, the same six the desktop and iOS apps use. */
+enum class Tone(private val top: Long, private val bottom: Long) {
+    Violet(0xFF9B8CFF, 0xFF5B47E0),
+    Rose(0xFFFF9CC8, 0xFFE0457F),
+    Amber(0xFFFFD08A, 0xFFF07D2E),
+    Mint(0xFF8BF0C7, 0xFF16A979),
+    Sky(0xFF9DD8FF, 0xFF2F7FE0),
+    Graphite(0xFF6D6C78, 0xFF2A2A33);
+
+    /** Light at the top left, deep at the bottom right. */
+    val gradient: Brush get() = Brush.linearGradient(listOf(Color(top), Color(bottom)))
+
+    companion object {
+        /** The same tone for the same name, every time (the sum of its code points). */
+        fun of(name: String): Tone {
+            var sum = 0
+            name.codePoints().forEach { sum += it }
+            return entries[Math.floorMod(sum, entries.size)]
+        }
+    }
+}

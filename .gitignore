@@ -1,0 +1,23 @@
+# Gradle and Android Studio
+.gradle/
+.kotlin/
+build/
+captures/
+.idea/
+*.iml
+.externalNativeBuild/
+.cxx/
+
+# Secrets and local config (OAuth client ids, the local engine switch)
+local.properties
+*.keystore
+*.jks
+.env*
+
+.DS_Store
+
+# Plans and notes kept locally
+tasks/
+
+# Local notes, kept outside the repo
+CLAUDE.md

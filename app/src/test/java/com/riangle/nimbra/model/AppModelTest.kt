@@ -1,0 +1,66 @@
+package com.riangle.nimbra.model
+
+import com.riangle.nimbra.core.SplitCategory
+import com.riangle.nimbra.engine.EngineHost
+import com.riangle.nimbra.engine.OAuthConfig
+import com.riangle.nimbra.engine.OAuthProvider
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class AppModelTest {
+    private fun model(scope: TestScope) = AppModel(
+        open = { EngineHost(SampleEngine(), OAuthConfig.make("", "", "x"), Dispatchers.Unconfined) },
+        scope = TestScope(UnconfinedTestDispatcher(scope.testScheduler)),
+    )
+
+    @Test fun opensOnTheDefaultAccountsInbox() = runTest {
+        val model = model(this)
+        model.start()
+        val state = model.state.value
+        assertEquals(Phase.SignedIn, state.phase)
+        assertEquals(SampleData.work.id, state.accountId)
+        assertTrue(state.inboxHasSplit)
+        val listing = state.inboxListing!!
+        assertTrue(listing.isFresh)
+        assertEquals(listOf("launch", "payout", "audit", "offsite", "issues"), listing.threads.map { it.id })
+        assertEquals(3, state.unreadCount(null))
+    }
+
+    @Test fun showsACategory() = runTest {
+        val model = model(this)
+        model.start()
+        model.selectSplit(SplitCategory.UPDATES)
+        val state = model.state.value
+        assertEquals(listOf("payout", "issues"), state.inboxListing?.threads?.map { it.id })
+        assertEquals(1, state.unreadCount(SplitCategory.UPDATES))
+    }
+
+    @Test fun opensAThread() = runTest {
+        val model = model(this)
+        model.start()
+        val key = ThreadKey(SampleData.work.id, "launch")
+        model.open(key)
+        assertEquals(3, model.state.value.threads[key]?.messages?.size)
+        assertEquals("Q4 launch plan, final review", model.state.value.row(key)?.subject)
+    }
+
+    @Test fun signInWithoutAClientIdSaysSo() = runTest {
+        val model = model(this)
+        model.start()
+        model.signIn(OAuthProvider.Google)
+        assertEquals(Notice.NotConfigured(OAuthProvider.Google), model.state.value.notice)
+    }
+
+    @Test fun ignoresARedirectNobodyWaitsFor() = runTest {
+        val model = model(this)
+        model.start()
+        model.finishSignIn("msauth.com.riangle.nimbra://auth?code=forged")
+        assertEquals(false, model.state.value.isSigningIn)
+        assertEquals(null, model.state.value.notice)
+    }
+}

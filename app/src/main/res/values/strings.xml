@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nimbra</string>
+
+    <!-- 01 · Welcome -->
+    <string name="connect_your_inbox">Connect your inbox</string>
+    <!-- The word of connect_your_inbox set in italic. -->
+    <string name="connect_your_inbox_word">inbox</string>
+    <string name="welcome_subtitle">Nimbra signs in with your provider. Your mail stays on this phone, encrypted.</string>
+    <string name="continue_with_google">Continue with Google</string>
+    <string name="continue_with_microsoft">Continue with Microsoft</string>
+    <string name="use_another_address">Use another address</string>
+    <string name="private_by_default">Private by default. No ads, no tracking.</string>
+    <string name="sign_in_google_not_set_up">Sign-in with Google isn\'t set up in this build.</string>
+    <string name="sign_in_microsoft_not_set_up">Sign-in with Microsoft isn\'t set up in this build.</string>
+    <string name="other_address_coming">Other addresses are coming to Nimbra for Android soon.</string>
+
+    <!-- 02 · Inbox -->
+    <string name="inbox">Inbox</string>
+    <string name="split_primary">Primary</string>
+    <string name="split_updates">Updates</string>
+    <string name="split_promotions">Promotions</string>
+    <string name="split_social">Social</string>
+    <string name="today">Today</string>
+    <string name="earlier">Earlier</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="unread">Unread</string>
+    <string name="unknown_sender">Unknown sender</string>
+    <string name="no_subject">(no subject)</string>
+    <string name="inbox_zero">Nothing left. Enjoy the quiet.</string>
+
+    <!-- 03 · Thread -->
+    <string name="back">Back</string>
+
+    <!-- Errors -->
+    <string name="error_offline">You\'re offline.</string>
+    <string name="error_signed_out">The sign-in is gone. Sign in again.</string>
+    <string name="error_not_found">It isn\'t there anymore.</string>
+    <string name="error_busy">The mail service is busy. Try again in a minute.</string>
+    <string name="error_secret_store">Nimbra couldn\'t reach its secure storage.</string>
+    <string name="error_not_configured">This isn\'t set up in this build.</string>
+    <string name="error_failed">Something went wrong. Try again.</string>
+</resources>

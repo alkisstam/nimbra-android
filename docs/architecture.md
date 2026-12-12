@@ -1,0 +1,62 @@
+# Architecture
+
+Nimbra for Android is a Jetpack Compose app over [nimbra-core](https://github.com/nimbra-mail/core), the mail engine every Nimbra app shares. The engine does the mail: accounts, sign-in, servers, the encrypted store, listing, sending. The app shows it and keeps it current. It is laid out like the iOS app, layer for layer, so a change in one ports to the other.
+
+```
+Screens (Compose)                    features/*, design/*
+        │  read AppState, call AppModel
+AppModel (ViewModel, StateFlow)      model/AppModel.kt
+        │  engine(accountId) { … }
+EngineHost                           engine/EngineHost.kt
+        │  engine threads: off the main thread and Dispatchers.Default
+MailEngine (interface)               engine/MailEngine.kt
+        │
+com.riangle.nimbra.core.Engine       (Rust, UniFFI + JNA) + KeystoreSecretStore, SystemDnsResolver, EngineFolders
+```
+
+| iOS                          | Android                              |
+| ---------------------------- | ------------------------------------ |
+| `AppModel` (`@Observable`)   | `AppModel` (`ViewModel`, `StateFlow<AppState>`) |
+| `EngineHost`, `BlockingWork` | `EngineHost`, `engineThreads`        |
+| `MailEngine`, `SampleEngine` | `MailEngine`, `SampleEngine`         |
+| `KeychainSecretStore`        | `KeystoreSecretStore`                |
+| `SystemDNSResolver`          | `SystemDnsResolver`                  |
+| `NimbraTextStyle`, color sets | `NimbraTextStyle`, `NimbraColors`   |
+| `Icon(.name)`                | `Icon(NimbraIcon.Name)`              |
+| `Localizable.xcstrings`      | `res/values/strings.xml`             |
+
+## The engine layer (`engine/`)
+
+- **`EngineHost`** owns the engine for the app's lifetime. `EngineHost.live(context)` opens it off the main thread in the app's own folders, with the Keystore secret store and the system's DNS resolver; the engine keeps its folders for the process's life, so there is one per process. Every call goes through `call { engine -> … }`, which runs it on an engine thread, tries a busy call again after 2, 4, 8, 16 and 30 seconds, and maps what it throws to a `MailError`.
+- **Engine threads.** Every engine method blocks, some for as long as a server takes. They run on a cached thread pool of their own, never the main thread or `Dispatchers.Default`, side by side: the engine guards its own state, and a quick read of the store must not wait behind a slow refresh.
+- **`MailEngine`** is the list of engine calls the app makes, with `Engine`'s exact signatures; `LiveEngine` passes them on. The app never names `Engine` elsewhere, so previews, the demo and tests run on `SampleEngine`.
+- **`KeystoreSecretStore`**: each secret sealed with AES-256-GCM under a non-exportable Keystore key, its service and account bound in as associated data, in a file named by their SHA-256 under `noBackupFiles/secrets`. `NotFound` and real errors stay apart; errors name only the step, and nothing is logged.
+- **`SystemDnsResolver`**: MX and TXT lookups through `android.net.DnsResolver.rawQuery`, five seconds at most, answers read by `DnsMessage`.
+- **`EngineFolders`**: `noBackupFiles/nimbra` for the store and settings, `cache/nimbra` for what can be fetched again. Backups and device transfers exclude everything (`data_extraction_rules.xml`).
+- **`OAuthConfig`**: the client ids from `local.properties` (through `BuildConfig`), checked for shape, and each provider's redirect.
+
+## The engine on Android
+
+nimbra-core's `scripts/build-android-core.sh` builds `nimbra-ffi` with cargo-ndk for arm64-v8a and x86_64 (API 29), and generates the Kotlin bindings (package `com.riangle.nimbra.core`) from the library's metadata, as `build-ios-core.sh` does the Swift ones. On Android the engine differs from iOS in two places, both in core:
+
+- SQLCipher uses OpenSSL's libcrypto, built from source into the engine (there is no CommonCrypto or system libcrypto to link).
+- TLS checks certificates against Mozilla's roots only, for now: the system's verifier on Android needs JNI set up by the app first.
+
+## AppModel (`model/`)
+
+One `AppModel` per activity, holding an immutable `AppState` in a `StateFlow`. Screens read the state and call the model; strings stay in the screens (a `Notice` is worded by the screen from resources).
+
+**Listings.** `listings[ListingKey(account, mailbox)]` holds a mailbox's threads as far as they are listed. `showInbox()` loads what the device keeps (`cachedThreads`), then `refresh` brings it up to date (`refreshMailbox`, then the counts). `loadMoreInbox()` adds the next page.
+
+**Split inbox.** A Gmail account has chips: Inbox (the whole inbox, `split == null`), then Primary, Updates, Promotions and Social, each with its unread count from `cachedCounts`.
+
+**Errors.** `engine(accountId, report) { … }` returns null on failure: offline sets `isOffline` (never a notice), a gone sign-in adds the account to `signedOut`, and `report = true` (what the person did) shows a notice. `reached(account)` clears both when a call got through.
+
+**Sign-in.** `signIn(provider)` asks the engine for the provider's page and sends it to `MainActivity`, which opens it in a Custom Tab. The redirect comes back through the manifest's intent filters to `finishSignIn(uri)`, which takes it only while a sign-in started here waits for that scheme, and only once.
+
+## Adding a feature
+
+1. **An engine call.** Add its exact signature from the generated bindings to `MailEngine`, pass it on in `LiveEngine`, and give `SampleEngine` an answer. The compiler lists what is missing.
+2. **Model.** Add the state to `AppState` and the methods to `AppModel` (or a file of its own for a big area, as iOS splits `AppModel+<Area>.swift`). Call the engine through `engine(accountId)`; use `reached` after a call that proved the server answers.
+3. **Screen.** `features/<screen>/`, built from its Figma frame with the components in `design/`, as the iOS screen does it.
+4. **Tests.** JUnit in `app/src/test`, on `SampleEngine`.

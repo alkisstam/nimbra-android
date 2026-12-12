@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: android
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platforms;android-37.2 platform-tools
+      - uses: gradle/actions/setup-gradle@v5
+
+      # The mail engine comes from the nimbra-core release in gradle.properties. Until that
+      # release carries NimbraCoreAndroid.zip (nimbra.core.sha256 empty), it is built here
+      # from core's main branch instead, with the runner's NDK.
+      - name: Pick the engine
+        id: engine
+        working-directory: android
+        run: |
+          if grep -Eq '^nimbra\.core\.sha256=[0-9a-f]{64}$' gradle.properties; then
+            echo "source=release" >> "$GITHUB_OUTPUT"
+          else
+            echo "source=build" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v5
+        if: steps.engine.outputs.source == 'build'
+        with:
+          repository: nimbra-mail/core
+          path: core
+      - name: Build the engine
+        if: steps.engine.outputs.source == 'build'
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add --toolchain stable aarch64-linux-android x86_64-linux-android
+          cargo install cargo-ndk --locked
+          ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" core/scripts/build-android-core.sh
+          echo "nimbra.core=local" >> android/local.properties
+
+      - name: Build and test
+        working-directory: android
+        run: ./gradlew assembleDebug testDebugUnitTest
