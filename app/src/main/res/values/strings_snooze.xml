@@ -14,7 +14,6 @@
     <string name="shown">Shown</string>
     <string name="hidden">Hidden</string>
     <string name="only_if_nobody_replies">Only if nobody replies</string>
-    <string name="snooze_day">Day</string>
     <string name="snooze_time">Time</string>
     <string name="snooze_time_hint">A time such as 4:30 PM, 16:30 or noon</string>
     <string name="not_a_time">That is not a time.</string>

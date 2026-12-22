@@ -131,13 +131,10 @@ internal suspend fun AppModel.scheduleBackgroundRefresh() {
     upkeep.scheduler.schedule(maxOf(deadline, upkeep.now() + 60_000))
 }
 
-/**
- * The soonest snooze, send later or retry of every account, and the outbox's
- * (Compose's `outboxDeadline`), in ms since 1970. Disk.
- */
+/** The soonest snooze, send later or retry of every account, in ms since 1970. Disk. */
 internal suspend fun AppModel.nextDeadline(): Long? {
     val ids = _state.value.accounts.map { it.id }
-    val pending = engine(null) { engine ->
+    return engine(null) { engine ->
         ids.mapNotNull { id ->
             try {
                 engine.pendingWork(id).nextDeadlineMs
@@ -146,5 +143,4 @@ internal suspend fun AppModel.nextDeadline(): Long? {
             }
         }.minOrNull()
     }
-    return listOfNotNull(pending, outboxDeadline()).minOrNull()
 }

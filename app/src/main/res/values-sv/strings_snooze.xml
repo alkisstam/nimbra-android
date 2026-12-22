@@ -13,7 +13,6 @@
     <string name="shown">Visas</string>
     <string name="hidden">Dold</string>
     <string name="only_if_nobody_replies">Bara om ingen svarar</string>
-    <string name="snooze_day">Dag</string>
     <string name="snooze_time">Tid</string>
     <string name="snooze_time_hint">En tid som 4:30 PM, 16:30 eller 12:00</string>
     <string name="not_a_time">Det är ingen tid.</string>

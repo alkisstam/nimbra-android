@@ -13,7 +13,6 @@
     <string name="shown">Zobrazeno</string>
     <string name="hidden">Skryto</string>
     <string name="only_if_nobody_replies">Jen pokud nikdo neodpoví</string>
-    <string name="snooze_day">Den</string>
     <string name="snooze_time">Čas</string>
     <string name="snooze_time_hint">Čas, například 16:30 nebo 4:30 PM</string>
     <string name="not_a_time">To není čas.</string>

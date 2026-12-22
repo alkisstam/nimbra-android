@@ -153,9 +153,6 @@ suspend fun AppModel.findMore(typed: String, anywhere: Boolean = false) {
     }
 }
 
-/** Search closed: nothing of it stays. */
-fun AppModel.clearSearch() = _state.update { it.copy(search = SearchState()) }
-
 /**
  * A search tip shown while the search field is empty: what to type, and what it finds. The
  * Mac finder's tips, in its order; the engine understands each of them for every account

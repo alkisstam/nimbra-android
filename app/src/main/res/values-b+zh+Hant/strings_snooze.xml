@@ -13,7 +13,6 @@
     <string name="shown">已顯示</string>
     <string name="hidden">已隱藏</string>
     <string name="only_if_nobody_replies">僅在沒有人回覆時</string>
-    <string name="snooze_day">日期</string>
     <string name="snooze_time">時間</string>
     <string name="snooze_time_hint">例如 4:30 PM 或 16:30 這樣的時間</string>
     <string name="not_a_time">這不是有效的時間。</string>

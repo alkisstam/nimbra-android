@@ -13,7 +13,6 @@
     <string name="shown">Látható</string>
     <string name="hidden">Rejtett</string>
     <string name="only_if_nobody_replies">Csak ha senki sem válaszol</string>
-    <string name="snooze_day">Nap</string>
     <string name="snooze_time">Időpont</string>
     <string name="snooze_time_hint">Időpont, például 16:30 vagy 4:30 PM</string>
     <string name="not_a_time">Ez nem időpont.</string>

@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.update
 // itself: it goes to Drafts, and the toast says to check Sent. Send later keeps the draft for a
 // time; Nimbra sends it when it next runs at or after it.
 //
-// `catchUpOutbox()` and `outboxDeadline()`, what background work calls, are in AppModelComposeHooks.
+// `catchUpOutbox()`, what background work calls, is in AppModelComposeHooks.
 
 // Send
 

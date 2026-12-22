@@ -13,7 +13,6 @@
     <string name="shown">Eingeblendet</string>
     <string name="hidden">Ausgeblendet</string>
     <string name="only_if_nobody_replies">Nur ohne Antwort</string>
-    <string name="snooze_day">Tag</string>
     <string name="snooze_time">Uhrzeit</string>
     <string name="snooze_time_hint">Eine Uhrzeit wie 16:30, 4:30 PM oder mittags</string>
     <string name="not_a_time">Das ist keine Uhrzeit.</string>

@@ -13,7 +13,6 @@
     <string name="shown">표시됨</string>
     <string name="hidden">가려짐</string>
     <string name="only_if_nobody_replies">아무도 답장하지 않은 경우에만</string>
-    <string name="snooze_day">날짜</string>
     <string name="snooze_time">시간</string>
     <string name="snooze_time_hint">4:30 PM 또는 16:30 같은 시간</string>
     <string name="not_a_time">시간이 아닙니다.</string>

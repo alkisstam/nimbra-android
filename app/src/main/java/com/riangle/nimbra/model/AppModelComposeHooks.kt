@@ -13,8 +13,8 @@ import kotlinx.coroutines.launch
 
 // What other areas call to write and send (iOS: AppModel+ComposeHooks.swift): the Thread
 // screen (`startAnswer`, `startUnsubscribe`), Drafts (`openDraft`), the tab bar
-// (`startCompose`), links (`openMailto`), and the background work (`catchUpOutbox`,
-// `outboxDeadline`). The rest is in AppModelCompose and AppModelSending.
+// (`startCompose`), links (`openMailto`), and the background work (`catchUpOutbox`).
+// The rest is in AppModelCompose and AppModelSending.
 
 // Opening the composer
 
@@ -211,17 +211,4 @@ private fun AppModel.scheduledReported(reports: List<ScheduledReport>) {
             show(sentToast(Toast.What.ScheduledSent(reports.size, copy), copy))
         }
     }
-}
-
-/**
- * The soonest time anything waits for (ms since 1970): a send later, or the next retry while a
- * message waits for the connection. For background work's earliest start.
- */
-suspend fun AppModel.outboxDeadline(): Long? {
-    var soonest: Long? = null
-    for (account in _state.value.accounts.map { it.id }) {
-        val next = engine(account) { it.pendingWork(account) }?.nextDeadlineMs ?: continue
-        soonest = minOf(soonest ?: next, next)
-    }
-    return soonest
 }

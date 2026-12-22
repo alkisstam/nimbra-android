@@ -13,7 +13,6 @@
     <string name="shown">Mostrato</string>
     <string name="hidden">Nascosto</string>
     <string name="only_if_nobody_replies">Solo se nessuno risponde</string>
-    <string name="snooze_day">Giorno</string>
     <string name="snooze_time">Ora</string>
     <string name="snooze_time_hint">Un orario come 16:30, 4:30 PM o mezzogiorno</string>
     <string name="not_a_time">Non è un orario.</string>

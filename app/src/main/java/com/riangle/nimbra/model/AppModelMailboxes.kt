@@ -57,6 +57,8 @@ suspend fun AppModel.refreshInboxCountingNew(): Int {
 suspend fun AppModel.refreshCountingNew(key: ListingKey): Int {
     fun listed() = _state.value.listings[key]?.threads.orEmpty().map { ThreadKey(it.accountId ?: key.accountId, it.id) }
     val before = listed().toSet()
+    // Pulled down, so at its top: one page of each account again, however far it was scrolled.
+    if (key.isEveryAccount) everyPerAccount.remove(key.mailbox)
     // Sent pulled to refresh: the copies an IMAP account kept go in it now.
     fileSentCopiesShown(key)
     refreshListing(key)

@@ -13,7 +13,6 @@
     <string name="shown">Getoond</string>
     <string name="hidden">Verborgen</string>
     <string name="only_if_nobody_replies">Alleen als niemand antwoordt</string>
-    <string name="snooze_day">Dag</string>
     <string name="snooze_time">Tijd</string>
     <string name="snooze_time_hint">Een tijd zoals 4:30 PM, 16:30 of 12:00</string>
     <string name="not_a_time">Dat is geen tijd.</string>
