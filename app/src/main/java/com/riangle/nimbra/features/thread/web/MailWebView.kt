@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.view.ContextThemeWrapper
+import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.RenderProcessGoneDetail
@@ -29,6 +31,7 @@ import androidx.webkit.WebViewFeature
 import com.riangle.nimbra.R
 import java.io.ByteArrayInputStream
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
@@ -145,6 +148,9 @@ private fun mailView(context: Context, dark: Boolean, client: MailClient): WebVi
  * does. Zoomed in with a pinch, it keeps that height and pans inside it (following the zoomed
  * height would push the thread down with every pinch); back at its fitted size, it is still
  * again. (iOS: MailHTMLView's height watch and zoom.)
+ *
+ * A pinch, and a sideways drag while there is more of the mail that way, are the mail's; from its
+ * edge, the drag swipes to the next thread ([ThreadPager][com.riangle.nimbra.features.thread.ThreadPager]).
  */
 private class FittedWebView(context: Context) : WebView(context) {
     /** The zoom the mail opened at (fitted to the width): the least it has been since it loaded; 0 until known. */
@@ -165,6 +171,29 @@ private class FittedWebView(context: Context) : WebView(context) {
     }
 
     private val isZoomedIn: Boolean get() = fitted > 0f && zoom > fitted + ZOOM_TOLERANCE
+
+    private var downX = 0f
+    private var downY = 0f
+    // Half the slop: claimed before the pager does.
+    private val slop = ViewConfiguration.get(context).scaledTouchSlop / 2f
+
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = event.x
+                downY = event.y
+            }
+            MotionEvent.ACTION_POINTER_DOWN -> parent?.requestDisallowInterceptTouchEvent(true)
+            MotionEvent.ACTION_MOVE -> {
+                val across = downX - event.x
+                if (abs(across) > slop && abs(across) > abs(downY - event.y) && canScrollHorizontally(if (across > 0) 1 else -1)) {
+                    parent?.requestDisallowInterceptTouchEvent(true)
+                }
+            }
+        }
+        return super.onTouchEvent(event)
+    }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)

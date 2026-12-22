@@ -57,7 +57,7 @@ import com.riangle.nimbra.features.inbox.threadSwipes
 import com.riangle.nimbra.features.inboxzero.InboxZeroView
 import com.riangle.nimbra.features.labels.LabelEditing
 import com.riangle.nimbra.features.search.SearchScreen
-import com.riangle.nimbra.features.thread.ThreadScreen
+import com.riangle.nimbra.features.thread.ThreadPages
 import com.riangle.nimbra.model.AppModel
 import com.riangle.nimbra.model.AppState
 import com.riangle.nimbra.model.LabelEdit
@@ -69,6 +69,7 @@ import com.riangle.nimbra.model.isInboxZero
 import com.riangle.nimbra.model.nextSelection
 import com.riangle.nimbra.model.notifiedThreadShown
 import com.riangle.nimbra.model.refreshMailbox
+import com.riangle.nimbra.model.searchKeys
 import com.riangle.nimbra.model.setInboxMergesAccounts
 import com.riangle.nimbra.model.threadKeys
 import com.riangle.nimbra.model.undoToast
@@ -290,7 +291,7 @@ fun RegularSplitView(model: AppModel, state: AppState, window: WindowShape, onSe
                     AnimatedContent(searchThread, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "found thread") { found ->
                         if (found == null) return@AnimatedContent
                         BackPage(enabled = searchThread != null, onBack = { searchThread = null }) {
-                            ThreadScreen(model, state, found) { searchThread = null }
+                            ThreadPages(model, state, found, state.searchKeys()) { searchThread = null }
                         }
                     }
                 }

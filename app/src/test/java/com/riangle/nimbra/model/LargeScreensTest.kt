@@ -1,6 +1,7 @@
 package com.riangle.nimbra.model
 
 import com.riangle.nimbra.core.Mailbox
+import com.riangle.nimbra.core.SnoozedThread
 import com.riangle.nimbra.model.FakeEngine.Companion.gmail
 import com.riangle.nimbra.model.FakeEngine.Companion.imap
 import com.riangle.nimbra.model.FakeEngine.Companion.model
@@ -109,6 +110,37 @@ class LargeScreensTest {
         assertEquals(key("a") to key("c"), neighbours(keys, key("b")))
         assertEquals(key("b") to null, neighbours(keys, key("c")))
         assertEquals(null to null, neighbours(keys, key("x")))
+    }
+
+    @Test fun aSwipeGoesThroughTheListAsItWasOpened() {
+        val opened = listOf(key("a"), key("b"), key("c"))
+        assertEquals(opened, swipeKeys(emptyList(), opened, key("b")))
+        // Read under Unread: out of the list, still among those swiped through.
+        assertEquals(opened, swipeKeys(opened, listOf(key("a"), key("c")), key("b")))
+        // One picked that came in since: the list now.
+        val now = listOf(key("new")) + opened
+        assertEquals(now, swipeKeys(opened, now, key("new")))
+        // A notification's, before its list came, and once it has.
+        assertEquals(listOf(key("n")), swipeKeys(emptyList(), opened, key("n")))
+        assertEquals(opened + key("n"), swipeKeys(listOf(key("n")), opened + key("n"), key("n")))
+    }
+
+    @Test fun theColumnsOrderIsTheOneItsListShows() = runTest {
+        val inbox = ListingKey("g1", Mailbox.Inbox)
+        val snoozed = ListingKey("g1", Mailbox.Snoozed)
+        val engine = FakeEngine(listOf(gmail))
+        engine.cached[inbox] = listOf(row("a"), row("b").copy(starred = true), row("c"))
+        engine.cached[snoozed] = listOf(row("late"), row("soon"))
+        val model = started(engine, this)
+        model.setInboxMergesAccounts(false)
+        model.refreshInbox()
+        model.showListing(snoozed)
+        val state = model.state.value.copy(
+            snoozes = mapOf("g1" to listOf(SnoozedThread("late", "g1", 9, false, "", "", ""), SnoozedThread("soon", "g1", 5, false, "", "", ""))),
+        )
+        assertEquals(listOf(key("a"), key("b"), key("c")), state.threadKeys(ListChoice.Inbox))
+        assertEquals(listOf(key("b"), key("a"), key("c")), state.copy(inboxType = InboxType.StarredFirst).threadKeys(ListChoice.Inbox))
+        assertEquals(listOf(key("soon"), key("late")), state.threadKeys(ListChoice.Listing(snoozed)))
     }
 
     @Test fun theMailIsInFrontUntilSomethingCoversIt() = runTest {

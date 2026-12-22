@@ -60,9 +60,10 @@ import com.riangle.nimbra.features.mailboxes.MailboxesActions
 import com.riangle.nimbra.features.mailboxes.MailboxesScreen
 import com.riangle.nimbra.features.search.SearchScreen
 import com.riangle.nimbra.features.labels.LabelEditing
+import com.riangle.nimbra.model.threadKeys
 import com.riangle.nimbra.model.undoToast
 import com.riangle.nimbra.model.cancelToast
-import com.riangle.nimbra.features.thread.ThreadScreen
+import com.riangle.nimbra.features.thread.ThreadPages
 import com.riangle.nimbra.model.AddAccountStart
 import com.riangle.nimbra.model.AppModel
 import com.riangle.nimbra.model.AppState
@@ -86,6 +87,7 @@ import com.riangle.nimbra.model.refreshCountingNew
 import com.riangle.nimbra.model.refreshInboxCountingNew
 import com.riangle.nimbra.model.refreshMailboxesShown
 import com.riangle.nimbra.model.routeId
+import com.riangle.nimbra.model.searchKeys
 import com.riangle.nimbra.model.selectAccount
 import com.riangle.nimbra.model.selectSplit
 import com.riangle.nimbra.model.setAppearance
@@ -195,7 +197,8 @@ fun MainTabs(model: AppModel, state: AppState) {
                 }
                 page<InboxThreadRoute>(nav, colors.bgList) { back ->
                     val route = back.toRoute<InboxThreadRoute>()
-                    ThreadScreen(model, state, ThreadKey(route.accountId, route.threadId)) { nav.popBackStack() }
+                    val listed = remember(back) { nav.listBehind() }
+                    ThreadPages(model, state, ThreadKey(route.accountId, route.threadId), listed(state)) { nav.popBackStack() }
                 }
                 page<InboxSearchRoute>(nav, colors.bgList) {
                     SearchScreen(model, state, onOpen = { nav.navigate(InboxThreadRoute(it.accountId, it.threadId)) }, onBack = { nav.popBackStack() })
@@ -258,7 +261,8 @@ fun MainTabs(model: AppModel, state: AppState) {
                 }
                 page<MailboxThreadRoute>(nav, colors.bgList) { back ->
                     val route = back.toRoute<MailboxThreadRoute>()
-                    ThreadScreen(model, state, ThreadKey(route.accountId, route.threadId)) { nav.popBackStack() }
+                    val listed = remember(back) { nav.listBehind() }
+                    ThreadPages(model, state, ThreadKey(route.accountId, route.threadId), listed(state)) { nav.popBackStack() }
                 }
                 page<MailboxesSearchRoute>(nav, colors.bgList) {
                     SearchScreen(model, state, onOpen = { nav.navigate(MailboxThreadRoute(it.accountId, it.threadId)) }, onBack = { nav.popBackStack() })
@@ -338,6 +342,16 @@ private fun select(nav: NavHostController, chosen: AppTab, open: AppTab, reselec
         launchSingleTop = true
         restoreState = true
     }
+}
+
+/** The threads of the list a thread was opened from, the page under it: Search's, a mailbox's, else the Inbox's. */
+private fun NavHostController.listBehind(): (AppState) -> List<ThreadKey> {
+    val behind = previousBackStackEntry
+    if (behind?.destination?.isSearch() == true) return { it.searchKeys() }
+    val listing = behind?.takeIf { it.destination.hasRoute(MailboxRoute::class) }?.toRoute<MailboxRoute>()?.let { route ->
+        mailboxOf(route.mailbox)?.let { ListChoice.Listing(ListingKey(route.accountId, it)) }
+    }
+    return { it.threadKeys(listing ?: ListChoice.Inbox) }
 }
 
 /** The toast's gap above the tab bar (or the screen's foot), as iOS floats it. */

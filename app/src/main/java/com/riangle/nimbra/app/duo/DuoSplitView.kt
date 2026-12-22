@@ -18,13 +18,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -53,6 +53,7 @@ import com.riangle.nimbra.design.TabBar
 import com.riangle.nimbra.design.TabBarItem
 import com.riangle.nimbra.design.TabBarMeasures
 import com.riangle.nimbra.model.openSettings
+import com.riangle.nimbra.features.inbox.FollowsSelectedThread
 import com.riangle.nimbra.features.inbox.InboxScreen
 import com.riangle.nimbra.features.inbox.LocalListInset
 import com.riangle.nimbra.features.inbox.LocalThreadSelection
@@ -72,6 +73,8 @@ import com.riangle.nimbra.features.mailboxes.MailboxesScreen
 import com.riangle.nimbra.features.search.SearchScreen
 import com.riangle.nimbra.features.thread.LocalThreadLayout
 import com.riangle.nimbra.features.thread.ThreadLayout
+import com.riangle.nimbra.features.thread.ThreadPager
+import com.riangle.nimbra.features.thread.ThreadPages
 import com.riangle.nimbra.features.thread.ThreadScreen
 import com.riangle.nimbra.model.AddAccountStart
 import com.riangle.nimbra.model.AppModel
@@ -94,6 +97,7 @@ import com.riangle.nimbra.model.markAllRead
 import com.riangle.nimbra.model.refreshCountingNew
 import com.riangle.nimbra.model.refreshInboxCountingNew
 import com.riangle.nimbra.model.refreshMailboxesShown
+import com.riangle.nimbra.model.searchKeys
 import com.riangle.nimbra.model.selectAccount
 import com.riangle.nimbra.model.selectSplit
 import com.riangle.nimbra.model.setAppearance
@@ -106,6 +110,7 @@ import com.riangle.nimbra.model.listShown
 import com.riangle.nimbra.model.showListing
 import com.riangle.nimbra.model.showMailboxes
 import com.riangle.nimbra.model.startCompose
+import com.riangle.nimbra.model.threadKeys
 import com.riangle.nimbra.model.undoToast
 import com.riangle.nimbra.model.cancelToast
 
@@ -249,7 +254,7 @@ fun DuoSplitView(model: AppModel, state: AppState, window: WindowShape) {
                     AnimatedContent(searchThread, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "found thread") { found ->
                         if (found == null) return@AnimatedContent
                         BackPage(enabled = searchThread != null, onBack = { searchThread = null }) {
-                            ThreadScreen(model, state, found) { searchThread = null }
+                            ThreadPages(model, state, found, state.searchKeys()) { searchThread = null }
                         }
                     }
                 }
@@ -280,6 +285,8 @@ private fun ListSide(
             LocalListInset provides 8.dp,
             LocalRowsAreNarrow provides isNarrow,
         ) {
+            val rows = rememberLazyListState()
+            FollowsSelectedThread(rows, state.threadKeys(ListChoice.Inbox), selection)
             InboxScreen(
                 state = state,
                 bottomInset = bottomInset,
@@ -294,6 +301,7 @@ private fun ListSide(
                 onMarkAllRead = { model.markAllRead(ListChoice.Inbox) },
                 onAddAccount = { model.addAccount(AddAccountStart.Providers) },
                 onSettings = { model.openSettings() },
+                list = rows,
                 swipes = swipes,
                 // Only the title over the sky once the whole Inbox is empty (07 · Inbox zero · Open).
                 showsInboxZero = false,
@@ -372,11 +380,12 @@ private fun Detail(
         return
     }
     when {
-        selection != null -> key(selection) {
+        selection != null -> ThreadPager(state, selection, state.threadKeys(ListChoice.Inbox), onShow = onSelect) { key, isFront ->
             ThreadScreen(
                 model = model,
                 state = state,
-                key = selection,
+                key = key,
+                isFront = isFront,
                 leading = sidebarButton,
                 // Done, trashed or snoozed: the thread has left the inbox, and its side empties.
                 onGone = { onSelect(null) },
@@ -407,7 +416,10 @@ private fun MailboxesDetail(
 ) {
     val (mailbox, pushed) = page
     when {
-        pushed != null -> ThreadScreen(model, state, pushed) { onPush(null) }
+        pushed != null -> {
+            val listed = state.threadKeys(mailbox?.let { ListChoice.Listing(it) } ?: ListChoice.Inbox)
+            ThreadPages(model, state, pushed, listed) { onPush(null) }
+        }
         mailbox != null -> MailboxListScreen(
             state = state,
             key = mailbox,

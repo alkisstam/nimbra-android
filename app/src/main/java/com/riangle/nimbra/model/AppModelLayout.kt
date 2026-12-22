@@ -1,5 +1,6 @@
 package com.riangle.nimbra.model
 
+import com.riangle.nimbra.core.Mailbox
 import com.riangle.nimbra.core.ThreadRow
 import kotlinx.coroutines.launch
 
@@ -16,11 +17,25 @@ sealed interface ListChoice {
     data class Listing(val key: ListingKey) : ListChoice
 }
 
-/** The threads a list column shows, in its order (the inbox as its filter lets through). */
+/**
+ * The threads a list column shows, in its order: the inbox as its filter lets through, the
+ * starred ones above the rest with Starred first; Snoozed and Reminders by when they come back.
+ */
 fun AppState.threads(choice: ListChoice): List<ThreadRow> = when (choice) {
     ListChoice.Inbox -> inboxFilter.apply(inboxListing?.threads.orEmpty())
-    is ListChoice.Listing -> listings[choice.key]?.threads.orEmpty()
+        .let { rows -> if (inboxType == InboxType.StarredFirst) rows.sortedByDescending { it.starred } else rows }
+    is ListChoice.Listing -> {
+        val rows = listings[choice.key]?.threads.orEmpty()
+        when (choice.key.mailbox) {
+            Mailbox.Snoozed, Mailbox.Reminders -> rows.sortedBy { comesBackMs(it, choice.key) }
+            else -> rows
+        }
+    }
 }
+
+/** When a row of Snoozed or Reminders ([key]) comes back; its own date where that is not known. */
+fun AppState.comesBackMs(row: ThreadRow, key: ListingKey): Long =
+    wakeTime(ThreadKey(row.accountId ?: key.accountId, row.id)) ?: row.timestampMs
 
 /** The key of each thread a list column shows, in its order. */
 fun AppState.threadKeys(choice: ListChoice): List<ThreadKey> {
@@ -30,6 +45,9 @@ fun AppState.threadKeys(choice: ListChoice): List<ThreadKey> {
     }
     return threads(choice).map { ThreadKey(it.accountId ?: listing?.accountId.orEmpty(), it.id) }
 }
+
+/** The key of each thread Search found, in its order. */
+fun AppState.searchKeys(): List<ThreadKey> = search.results.map { ThreadKey(it.accountId.orEmpty(), it.id) }
 
 /** Whether the list has nothing to show yet: no threads, and its first page still coming. */
 fun AppState.isLoading(choice: ListChoice): Boolean = when (choice) {
@@ -68,6 +86,18 @@ fun neighbours(keys: List<ThreadKey>, key: ThreadKey): Pair<ThreadKey?, ThreadKe
     val index = keys.indexOf(key)
     if (index < 0) return null to null
     return keys.getOrNull(index - 1) to keys.getOrNull(index + 1)
+}
+
+/**
+ * The threads a swipe goes through around the one [shown]: the list as it was when it was opened
+ * ([kept]), since reading a thread takes it out of a list of unread ones; the list now ([listed])
+ * once another is picked that was not in it, or when it was opened before its list came (a
+ * notification's).
+ */
+fun swipeKeys(kept: List<ThreadKey>, listed: List<ThreadKey>, shown: ThreadKey): List<ThreadKey> = when (shown) {
+    in kept.takeIf { it.size > 1 }.orEmpty() -> kept
+    in listed -> listed
+    else -> listOf(shown)
 }
 
 /**

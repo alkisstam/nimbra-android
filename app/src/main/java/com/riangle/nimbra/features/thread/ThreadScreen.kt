@@ -151,6 +151,9 @@ import com.riangle.nimbra.model.CalendarInvite
  * list on a tablet, [column] is its top bar instead (iOS: ThreadColumn's toolbar), the subject
  * leads the page, and [LocalThreadLayout] keeps the text to a readable width; [snoozing] is
  * the column's, for the keyboard's Snooze.
+ *
+ * Not [isFront], it is only seen at the side of the thread in front as that is swiped away
+ * ([ThreadPager]): it shows its messages, but is not opened, so it stays unread.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -162,6 +165,7 @@ fun ThreadScreen(
     column: ThreadColumnBar? = null,
     snoozing: MutableState<Boolean> = remember { mutableStateOf(false) },
     onGone: (() -> Unit)? = null,
+    isFront: Boolean = true,
     onBack: () -> Unit,
 ) {
     val colors = NimbraTheme.colors
@@ -189,7 +193,9 @@ fun ThreadScreen(
     var downloading by remember { mutableStateOf(setOf<String>()) }
     var labelling by remember { mutableStateOf<LabelRequest?>(null) }
 
-    LaunchedEffect(key) { model.open(key) }
+    LaunchedEffect(key, isFront) {
+        if (isFront) model.open(key) else if (opened?.messages.isNullOrEmpty()) model.loadMessages(key)
+    }
     // Opens on what is new, once: reading it does not fold it again.
     LaunchedEffect(key, opened != null) {
         val messages = opened?.messages ?: return@LaunchedEffect
@@ -200,9 +206,9 @@ fun ThreadScreen(
     DisposableEffect(key) { onDispose { model.removeAttachmentFiles(key) } }
     // Done, trashed or snoozed from here: the thread has left the mailbox. (Before it was
     // shown, it is still being listed.)
-    LaunchedEffect(row == null) {
+    LaunchedEffect(row == null, isFront) {
         if (row != null) wasShown = true
-        else if (wasShown && !left) {
+        else if (isFront && wasShown && !left) {
             left = true
             (onGone ?: onBack)()
         }
@@ -349,7 +355,7 @@ fun ThreadScreen(
         }
     }
 
-    if (snoozing.value) {
+    if (snoozing.value && isFront) {
         SnoozeSheet(subject = subject, functions = model.functions, onDismiss = { snoozing.value = false }) { untilMs, onlyIfNoReply ->
             scope.launch { model.snooze(key, untilMs, onlyIfNoReply) }
         }

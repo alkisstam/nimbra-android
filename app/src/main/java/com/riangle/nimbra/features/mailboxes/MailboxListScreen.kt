@@ -66,6 +66,7 @@ import com.riangle.nimbra.model.hasLabels
 import com.riangle.nimbra.model.LabelEdit
 import com.riangle.nimbra.model.MailLabel
 import com.riangle.nimbra.model.wakeTime
+import com.riangle.nimbra.model.comesBackMs
 import com.riangle.nimbra.model.binOf
 import kotlinx.coroutines.delay
 
@@ -301,7 +302,7 @@ internal fun listSubtitle(state: AppState, key: ListingKey): String? = when {
 
 /** Inboxes by today and earlier, Snoozed and Reminders by when they come back, the rest by how long ago. */
 private fun groups(state: AppState, key: ListingKey, threads: List<ThreadRow>): List<ThreadGroup> {
-    fun woken(row: ThreadRow) = state.wakeTime(ThreadKey(row.accountId ?: key.accountId, row.id)) ?: row.timestampMs
+    fun woken(row: ThreadRow) = state.comesBackMs(row, key)
     return when {
         key.mailbox == Mailbox.Snoozed || key.mailbox == Mailbox.Reminders ->
             ThreadGroup.group(threads.sortedBy(::woken), ThreadGroup.Kind.Upcoming, date = ::woken)

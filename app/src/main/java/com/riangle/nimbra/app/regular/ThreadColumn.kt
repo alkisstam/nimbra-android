@@ -23,7 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -54,6 +53,7 @@ import com.riangle.nimbra.design.glass
 import com.riangle.nimbra.features.thread.LocalThreadLayout
 import com.riangle.nimbra.features.thread.ThreadColumnBar
 import com.riangle.nimbra.features.thread.ThreadLayout
+import com.riangle.nimbra.features.thread.ThreadPager
 import com.riangle.nimbra.features.thread.ThreadScreen
 import com.riangle.nimbra.model.Answer
 import com.riangle.nimbra.model.AppModel
@@ -143,11 +143,13 @@ fun ThreadColumn(
                 return@AnimatedContent
             }
             CompositionLocalProvider(LocalThreadLayout provides layout) {
-                key(shown) {
+                ThreadPager(state, shown, listed, onShow = onSelect) { key, isFront ->
+                    val (above, below) = neighbours(listed, key)
                     ThreadScreen(
                         model = model,
                         state = state,
-                        key = shown,
+                        key = key,
+                        isFront = isFront,
                         column = ThreadColumnBar(
                             leading = {
                                 when {
@@ -160,8 +162,8 @@ fun ThreadColumn(
                                     )
                                 }
                             },
-                            trailing = { PreviousNext(previous, next, onSelect) },
-                            bottom = if (isFullScreen) ({ QuickReply(model, state, shown) }) else null,
+                            trailing = { PreviousNext(above, below, onSelect) },
+                            bottom = if (isFullScreen) ({ QuickReply(model, state, key) }) else null,
                         ),
                         snoozing = snoozing,
                         // Done, snoozed or trashed: the list moves the selection on.
