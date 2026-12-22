@@ -1,6 +1,6 @@
 package com.riangle.nimbra.features.settings
 
-import androidx.activity.compose.BackHandler
+import androidx.compose.animation.EnterTransition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -23,10 +23,12 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.riangle.nimbra.design.BackPage
 import com.riangle.nimbra.design.NimbraTheme
+import com.riangle.nimbra.design.page
+import com.riangle.nimbra.design.pageBackExit
 import com.riangle.nimbra.features.blocking.BlockedSendersScreen
 import com.riangle.nimbra.model.AppModel
 import com.riangle.nimbra.model.AppState
@@ -115,10 +117,11 @@ fun SettingsSheet(model: AppModel, state: AppState, centred: Boolean = false, wi
     DisposableEffect(Unit) { onDispose { model.settingsClosed() } }
     if (centred) {
         ComposeSheet(width, height) {
-            Box(Modifier.fillMaxSize().background(NimbraTheme.colors.surfaceRaised).padding(top = 8.dp)) {
-                // Back on the first page closes it; NavHost's own goes back a page before.
-                BackHandler { model.closeSettings() }
-                SettingsNav(model, state, nav) { model.closeSettings() }
+            // Back on the first page closes it; NavHost's own goes back a page before.
+            BackPage(onBack = { model.closeSettings() }) {
+                Box(Modifier.fillMaxSize().background(NimbraTheme.colors.surfaceRaised).padding(top = 8.dp)) {
+                    SettingsNav(model, state, nav) { model.closeSettings() }
+                }
             }
         }
         return
@@ -158,8 +161,14 @@ private fun SettingsNav(model: AppModel, state: AppState, nav: NavHostController
     val isStart: @Composable (NavBackStackEntry) -> Boolean = { entry ->
         remember(entry) { nav.currentBackStack.value.none { it.destination.route != null && it !== entry && it.destination.parent != null } }
     }
-    NavHost(nav, startDestination = start) {
-        composable<SettingsPage.Home> {
+    val surface = NimbraTheme.colors.surfaceRaised
+    NavHost(
+        nav,
+        startDestination = start,
+        predictivePopEnterTransition = { EnterTransition.None },
+        predictivePopExitTransition = { edge -> pageBackExit(edge) },
+    ) {
+        page<SettingsPage.Home>(nav, surface) {
             SettingsView(
                 state,
                 SettingsActions(
@@ -172,23 +181,23 @@ private fun SettingsNav(model: AppModel, state: AppState, nav: NavHostController
                 ),
             ) { BackupGroup(model, state) }
         }
-        composable<SettingsPage.Account> { entry ->
+        page<SettingsPage.Account>(nav, surface) { entry ->
             AccountSettingsScreen(model, state, entry.toRoute<SettingsPage.Account>().id, open, back)
         }
-        composable<SettingsPage.Signature> { entry ->
+        page<SettingsPage.Signature>(nav, surface) { entry ->
             val page = entry.toRoute<SettingsPage.Signature>()
             SignatureEditorScreen(model, state, page.accountId, page.id, isStart(entry), back)
         }
-        composable<SettingsPage.Addresses> { entry ->
+        page<SettingsPage.Addresses>(nav, surface) { entry ->
             AddressesScreen(model, state, entry.toRoute<SettingsPage.Addresses>().accountId, isStart(entry), open, back)
         }
-        composable<SettingsPage.NewAddress> { entry -> NewAddressScreen(model, entry.toRoute<SettingsPage.NewAddress>().accountId, back) }
-        composable<SettingsPage.Address> { entry ->
+        page<SettingsPage.NewAddress>(nav, surface) { entry -> NewAddressScreen(model, entry.toRoute<SettingsPage.NewAddress>().accountId, back) }
+        page<SettingsPage.Address>(nav, surface) { entry ->
             val page = entry.toRoute<SettingsPage.Address>()
             AddressScreen(model, state, page.accountId, page.address, back)
         }
-        composable<SettingsPage.Notifications> { NotificationSettingsScreen(model, state, back) }
-        composable<SettingsPage.BlockedSenders> {
+        page<SettingsPage.Notifications>(nav, surface) { NotificationSettingsScreen(model, state, back) }
+        page<SettingsPage.BlockedSenders>(nav, surface) {
             BlockedSendersScreen(
                 state = state,
                 onShow = { model.showBlocked() },
@@ -196,12 +205,12 @@ private fun SettingsNav(model: AppModel, state: AppState, nav: NavHostController
                 onBack = back,
             )
         }
-        composable<SettingsPage.Appearance> { AppearanceSettingsScreen(model, state, open, back) }
-        composable<SettingsPage.ProfilePictures> { ProfilePicturesScreen(model, state, back) }
-        composable<SettingsPage.ImagesFrom> { ImagesFromScreen(model, state, back) }
-        composable<SettingsPage.Privacy> { PrivacySettingsScreen(model, state, back) }
-        composable<SettingsPage.About> { AboutScreen(model, back) }
-        composable<SettingsPage.Spaces> { SpacesSettingsScreen(model, state, back) }
+        page<SettingsPage.Appearance>(nav, surface) { AppearanceSettingsScreen(model, state, open, back) }
+        page<SettingsPage.ProfilePictures>(nav, surface) { ProfilePicturesScreen(model, state, back) }
+        page<SettingsPage.ImagesFrom>(nav, surface) { ImagesFromScreen(model, state, back) }
+        page<SettingsPage.Privacy>(nav, surface) { PrivacySettingsScreen(model, state, back) }
+        page<SettingsPage.About>(nav, surface) { AboutScreen(model, back) }
+        page<SettingsPage.Spaces>(nav, surface) { SpacesSettingsScreen(model, state, back) }
     }
     // Once the graph is set: the pages a debug launch asked for.
     LaunchedEffect(Unit) {

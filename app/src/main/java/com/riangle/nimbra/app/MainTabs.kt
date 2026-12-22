@@ -2,6 +2,7 @@ package com.riangle.nimbra.app
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -33,7 +34,6 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
@@ -43,9 +43,12 @@ import com.riangle.nimbra.app.keyboard.LocalMailKeys
 import com.riangle.nimbra.core.Mailbox
 import com.riangle.nimbra.core.ThreadRow
 import com.riangle.nimbra.design.NimbraIcon
+import com.riangle.nimbra.design.NimbraTheme
 import com.riangle.nimbra.design.TabBar
 import com.riangle.nimbra.design.TabBarItem
 import com.riangle.nimbra.design.TabBarMeasures
+import com.riangle.nimbra.design.page
+import com.riangle.nimbra.design.pageBackExit
 import com.riangle.nimbra.features.inbox.InboxScreen
 import com.riangle.nimbra.features.inbox.threadSwipes
 import com.riangle.nimbra.features.selection.SelectionActionBar
@@ -115,6 +118,7 @@ import kotlinx.serialization.Serializable
  */
 @Composable
 fun MainTabs(model: AppModel, state: AppState) {
+    val colors = NimbraTheme.colors
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val destination = entry?.destination
@@ -164,9 +168,14 @@ fun MainTabs(model: AppModel, state: AppState) {
     }
 
     Box(Modifier.fillMaxSize()) {
-        NavHost(nav, startDestination = InboxTab) {
+        NavHost(
+            nav,
+            startDestination = InboxTab,
+            predictivePopEnterTransition = { EnterTransition.None },
+            predictivePopExitTransition = { edge -> pageBackExit(edge) },
+        ) {
             navigation<InboxTab>(startDestination = InboxRoute) {
-                composable<InboxRoute> {
+                page<InboxRoute>(nav, colors.bgList) {
                     InboxScreen(
                         state = state,
                         bottomInset = bottomInset,
@@ -184,16 +193,16 @@ fun MainTabs(model: AppModel, state: AppState) {
                         swipes = swipes,
                     )
                 }
-                composable<InboxThreadRoute> { back ->
+                page<InboxThreadRoute>(nav, colors.bgList) { back ->
                     val route = back.toRoute<InboxThreadRoute>()
                     ThreadScreen(model, state, ThreadKey(route.accountId, route.threadId)) { nav.popBackStack() }
                 }
-                composable<InboxSearchRoute> {
+                page<InboxSearchRoute>(nav, colors.bgList) {
                     SearchScreen(model, state, onOpen = { nav.navigate(InboxThreadRoute(it.accountId, it.threadId)) }, onBack = { nav.popBackStack() })
                 }
             }
             navigation<MailboxesTab>(startDestination = MailboxesRoute) {
-                composable<MailboxesRoute> {
+                page<MailboxesRoute>(nav, colors.bgList) {
                     MailboxesScreen(
                         state = state,
                         bottomInset = bottomInset,
@@ -220,9 +229,9 @@ fun MainTabs(model: AppModel, state: AppState) {
                         ),
                     )
                 }
-                composable<MailboxRoute> { back ->
+                page<MailboxRoute>(nav, colors.bgList) { back ->
                     val route = back.toRoute<MailboxRoute>()
-                    val mailbox = mailboxOf(route.mailbox) ?: return@composable
+                    val mailbox = mailboxOf(route.mailbox) ?: return@page
                     val key = ListingKey(route.accountId, mailbox)
                     MailboxListScreen(
                         state = state,
@@ -247,11 +256,11 @@ fun MainTabs(model: AppModel, state: AppState) {
                         swipes = swipes,
                     )
                 }
-                composable<MailboxThreadRoute> { back ->
+                page<MailboxThreadRoute>(nav, colors.bgList) { back ->
                     val route = back.toRoute<MailboxThreadRoute>()
                     ThreadScreen(model, state, ThreadKey(route.accountId, route.threadId)) { nav.popBackStack() }
                 }
-                composable<MailboxesSearchRoute> {
+                page<MailboxesSearchRoute>(nav, colors.bgList) {
                     SearchScreen(model, state, onOpen = { nav.navigate(MailboxThreadRoute(it.accountId, it.threadId)) }, onBack = { nav.popBackStack() })
                 }
             }

@@ -1,7 +1,6 @@
 package com.riangle.nimbra.features.compose
 
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.PredictiveBackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -32,7 +31,6 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -70,7 +68,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
@@ -107,6 +104,8 @@ import com.riangle.nimbra.design.Icon
 import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
+import com.riangle.nimbra.design.backDrag
+import com.riangle.nimbra.design.rememberBackDrag
 import com.riangle.nimbra.design.NoticeRow
 import com.riangle.nimbra.design.RowDivider
 import com.riangle.nimbra.design.text
@@ -136,7 +135,6 @@ import com.riangle.nimbra.model.openSettings
 import com.riangle.nimbra.model.signatures
 import com.riangle.nimbra.model.suggestions
 import com.riangle.nimbra.model.vouched
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -179,7 +177,6 @@ fun ComposeScreen(model: AppModel, state: AppState, composer: Composer) {
     var isLinking by remember { mutableStateOf(false) }
     var linkText by remember { mutableStateOf("") }
     var isSchedulingLater by remember { mutableStateOf(false) }
-    var backProgress by remember { mutableFloatStateOf(0f) }
     // Where the fields are (the suggestions float under the one being typed in, the From menu
     // under From) and where in the editor the signature was tapped (its menu comes up there).
     var fromFrame by remember { mutableStateOf(Rect.Zero) }
@@ -264,16 +261,8 @@ fun ComposeScreen(model: AppModel, state: AppState, composer: Composer) {
     }
     LaunchedEffect(isPickingFrom) { if (isPickingFrom) model.refreshListedAliases() }
 
-    PredictiveBackHandler(enabled = !isClosing) { progress ->
-        try {
-            progress.collect { backProgress = it.progress }
-            // As iOS's swipe down: closed, and what was written is saved to Drafts.
-            model.close(composer)
-        } catch (cancelled: CancellationException) {
-            backProgress = 0f
-            throw cancelled
-        }
-    }
+    // As iOS's swipe down: closed, and what was written is saved to Drafts.
+    val drag = rememberBackDrag(enabled = !isClosing) { model.close(composer) }
     // The From menu closes first.
     BackHandler(enabled = isPickingFrom) { isPickingFrom = false }
 
@@ -299,13 +288,7 @@ fun ComposeScreen(model: AppModel, state: AppState, composer: Composer) {
                     else -> false
                 }
             }
-            .graphicsLayer {
-                val scale = 1f - 0.1f * backProgress
-                scaleX = scale
-                scaleY = scale
-                shape = RoundedCornerShape(28.dp * backProgress)
-                clip = backProgress > 0f
-            }
+            .backDrag(drag)
             .background(colors.surfaceRaised)
             .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars)),
     ) {

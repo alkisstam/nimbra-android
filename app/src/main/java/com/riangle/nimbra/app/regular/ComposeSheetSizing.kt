@@ -13,11 +13,13 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import com.riangle.nimbra.design.LocalPageCorner
 import com.riangle.nimbra.design.NimbraTheme
 
 /**
@@ -61,8 +63,10 @@ fun ComposeSheet(width: Float, height: Float, content: @Composable () -> Unit) {
         Box(
             Modifier
                 .size(sheetWidth.dp, sheetHeight.dp)
-                .clip(RoundedCornerShape(26.dp))
+                .clip(RoundedCornerShape(PageCorner))
                 .consumeWindowInsets(WindowInsets.statusBars.union(WindowInsets.navigationBars)),
-        ) { content() }
+        ) { CompositionLocalProvider(LocalPageCorner provides PageCorner, content) }
     }
 }
+
+private val PageCorner = 26.dp

@@ -1,8 +1,9 @@
 package com.riangle.nimbra.app.duo
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -42,10 +43,12 @@ import com.riangle.nimbra.app.WindowShape
 import com.riangle.nimbra.app.keyboard.LocalMailKeys
 import com.riangle.nimbra.core.Mailbox
 import com.riangle.nimbra.core.ThreadRow
+import com.riangle.nimbra.design.BackPage
 import com.riangle.nimbra.design.GlassIconButton
 import com.riangle.nimbra.design.LocalRowsAreNarrow
 import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTheme
+import com.riangle.nimbra.design.PageStack
 import com.riangle.nimbra.design.TabBar
 import com.riangle.nimbra.design.TabBarItem
 import com.riangle.nimbra.design.TabBarMeasures
@@ -168,10 +171,6 @@ fun DuoSplitView(model: AppModel, state: AppState, window: WindowShape) {
     }
     // Search closed: a Find related search's account gives way to the one shown.
     LaunchedEffect(searching) { if (!searching) model.endRelatedSearch() }
-    BackHandler(searching) { if (searchThread != null) searchThread = null else searching = false }
-    BackHandler(!searching && pushed != null) { pushed = null }
-    BackHandler(!searching && pushed == null && mailbox != null && tab == AppTab.Mailboxes) { mailbox = null }
-    BackHandler(!searching && !showsList) { showsList = true }
 
     // 07 · Inbox zero: the Inbox is empty, and listed; one sky behind both sides.
     val isInboxZero = tab == AppTab.Inbox && state.inboxListing?.threads.isNullOrEmpty() && state.inboxListing?.isListed == true
@@ -186,9 +185,11 @@ fun DuoSplitView(model: AppModel, state: AppState, window: WindowShape) {
         }
         if (!showsList) {
             // The thread alone: its text in a 560 dp column centred on the screen.
-            CompositionLocalProvider(LocalThreadLayout provides ThreadLayout(maxWidth = ReadingWidth + 40.dp)) {
-                Detail(model, state, tab, selection, mailbox, pushed, swipes, sidebarButton, isInboxZero,
-                    onSelect = { selection = it }, onPush = { pushed = it }, onMailbox = { mailbox = it })
+            BackPage(enabled = !searching, onBack = { showsList = true }) {
+                CompositionLocalProvider(LocalThreadLayout provides ThreadLayout(maxWidth = ReadingWidth + 40.dp)) {
+                    Detail(model, state, tab, selection, mailbox, pushed, swipes, sidebarButton, isInboxZero, goesBack = false,
+                        onSelect = { selection = it }, onPush = { pushed = it }, onMailbox = { mailbox = it })
+                }
             }
         } else {
             Row(Modifier.fillMaxSize()) {
@@ -229,7 +230,7 @@ fun DuoSplitView(model: AppModel, state: AppState, window: WindowShape) {
                 // as wide as the hinge; none across Inbox zero's sky.
                 Box(Modifier.width(threadStart - listWidth).fillMaxHeight().background(if (isInboxZero) Color.Transparent else colors.borderSubtle))
                 Box(Modifier.weight(1f).fillMaxHeight()) {
-                    Detail(model, state, tab, selection, mailbox, pushed, swipes, sidebarButton, isInboxZero,
+                    Detail(model, state, tab, selection, mailbox, pushed, swipes, sidebarButton, isInboxZero, goesBack = !searching,
                         onSelect = { selection = it }, onPush = { pushed = it }, onMailbox = { mailbox = it })
                     // Selecting in the list on this side (Mailboxes): its actions over the list's foot.
                     val detailList = if (tab == AppTab.Mailboxes && pushed == null) mailbox ?: state.inboxKey else null
@@ -242,9 +243,16 @@ fun DuoSplitView(model: AppModel, state: AppState, window: WindowShape) {
 
         // Search over the whole screen, a found thread over it.
         AnimatedVisibility(searching, enter = fadeIn(), exit = fadeOut()) {
-            Box(Modifier.fillMaxSize().background(colors.bgList)) {
-                SearchScreen(model, state, onOpen = { searchThread = it }, onBack = { searching = false })
-                searchThread?.let { found -> ThreadScreen(model, state, found) { searchThread = null } }
+            BackPage(enabled = searching, onBack = { searching = false }) {
+                Box(Modifier.fillMaxSize().background(colors.bgList)) {
+                    SearchScreen(model, state, onOpen = { searchThread = it }, onBack = { searching = false })
+                    AnimatedContent(searchThread, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "found thread") { found ->
+                        if (found == null) return@AnimatedContent
+                        BackPage(enabled = searchThread != null, onBack = { searchThread = null }) {
+                            ThreadScreen(model, state, found) { searchThread = null }
+                        }
+                    }
+                }
             }
         }
     }
@@ -324,7 +332,8 @@ private fun ListSide(
 
 /**
  * The thread's side: the thread open in the Inbox (or nothing yet), or on Mailboxes the
- * mailbox chosen (else the account's inbox), whose threads open over it.
+ * mailbox chosen (else the account's inbox), whose threads open over it. Back goes through
+ * those while it [goesBack].
  */
 @Composable
 private fun Detail(
@@ -337,6 +346,7 @@ private fun Detail(
     swipes: ThreadSwipes,
     sidebarButton: @Composable () -> Unit,
     isInboxZero: Boolean,
+    goesBack: Boolean,
     onSelect: (ThreadKey?) -> Unit,
     onPush: (ThreadKey?) -> Unit,
     onMailbox: (ListingKey?) -> Unit,
@@ -345,45 +355,23 @@ private fun Detail(
     // The list in front: an opened thread's neighbours are read ahead from it first.
     val shown = if (tab == AppTab.Mailboxes) mailbox ?: state.inboxKey else state.inboxKey
     LaunchedEffect(shown) { model.listShown(shown) }
+    if (tab == AppTab.Mailboxes) {
+        val page = MailboxesPage(mailbox, pushed)
+        PageStack(
+            page = page,
+            under = page.under,
+            depth = { it.depth },
+            color = colors.bgList,
+            onBack = {
+                onPush(page.under.pushed)
+                onMailbox(page.under.mailbox)
+            },
+            transitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
+            enabled = goesBack,
+        ) { page -> MailboxesDetail(model, state, page, swipes, onPush, onMailbox) }
+        return
+    }
     when {
-        tab == AppTab.Mailboxes && pushed != null -> key(pushed) {
-            ThreadScreen(model, state, pushed) { onPush(null) }
-        }
-        tab == AppTab.Mailboxes && mailbox != null -> key(mailbox) {
-            MailboxListScreen(
-                state = state,
-                key = mailbox,
-                bottomInset = 24.dp,
-                onShow = { model.showListing(mailbox) },
-                onRefresh = { model.refreshCountingNew(mailbox) },
-                onLoadMore = { model.loadMoreMailbox(mailbox) },
-                onOpen = { row ->
-                    val thread = ThreadKey(row.accountOf(mailbox.accountId), row.id)
-                    if (mailbox.mailbox == Mailbox.Drafts) model.openDraft(thread) else onPush(thread)
-                },
-                onSearch = {},
-                onBack = { onMailbox(null) },
-                onMarkAllRead = { model.markAllRead(ListChoice.Listing(mailbox)) },
-                editLabels = { edit, done -> LabelEditing(model, state, edit, done) },
-                emptyBin = { emptying, done -> EmptyBinDialogs(model, state, emptying, done) },
-                swipes = swipes,
-            )
-        }
-        // 06 · Mailboxes · Open: the account's inbox beside them, its threads opening over it.
-        tab == AppTab.Mailboxes -> InboxScreen(
-            state = state,
-            bottomInset = 24.dp,
-            reselections = 0,
-            onShowInbox = { model.showInboxOf(it) },
-            onSearch = {},
-            onFilter = { model.setInboxFilter(it) },
-            onSplit = { model.selectSplit(it) },
-            onRefresh = { model.refreshInboxCountingNew() },
-            onLoadMore = { model.loadMoreInbox() },
-            onOpen = { row -> onPush(ThreadKey(row.accountOf(state.inboxKey?.accountId), row.id)) },
-            onMarkAllRead = { model.markAllRead(ListChoice.Inbox) },
-            swipes = swipes,
-        )
         selection != null -> key(selection) {
             ThreadScreen(
                 model = model,
@@ -397,6 +385,62 @@ private fun Detail(
         }
         // Nothing open: the list's background, or Inbox zero's sky behind it.
         else -> Box(Modifier.fillMaxSize().then(if (isInboxZero) Modifier else Modifier.background(colors.bgList)))
+    }
+}
+
+/** What the thread's side shows on Mailboxes: the account's inbox, the [mailbox] chosen over it, and the thread [pushed] over those. */
+internal data class MailboxesPage(val mailbox: ListingKey?, val pushed: ThreadKey?) {
+    val depth: Int get() = listOfNotNull(mailbox, pushed).size
+
+    /** The page Back shows. */
+    val under: MailboxesPage get() = if (pushed != null) copy(pushed = null) else copy(mailbox = null)
+}
+
+@Composable
+private fun MailboxesDetail(
+    model: AppModel,
+    state: AppState,
+    page: MailboxesPage,
+    swipes: ThreadSwipes,
+    onPush: (ThreadKey?) -> Unit,
+    onMailbox: (ListingKey?) -> Unit,
+) {
+    val (mailbox, pushed) = page
+    when {
+        pushed != null -> ThreadScreen(model, state, pushed) { onPush(null) }
+        mailbox != null -> MailboxListScreen(
+            state = state,
+            key = mailbox,
+            bottomInset = 24.dp,
+            onShow = { model.showListing(mailbox) },
+            onRefresh = { model.refreshCountingNew(mailbox) },
+            onLoadMore = { model.loadMoreMailbox(mailbox) },
+            onOpen = { row ->
+                val thread = ThreadKey(row.accountOf(mailbox.accountId), row.id)
+                if (mailbox.mailbox == Mailbox.Drafts) model.openDraft(thread) else onPush(thread)
+            },
+            onSearch = {},
+            onBack = { onMailbox(null) },
+            onMarkAllRead = { model.markAllRead(ListChoice.Listing(mailbox)) },
+            editLabels = { edit, done -> LabelEditing(model, state, edit, done) },
+            emptyBin = { emptying, done -> EmptyBinDialogs(model, state, emptying, done) },
+            swipes = swipes,
+        )
+        // 06 · Mailboxes · Open: the account's inbox beside them, its threads opening over it.
+        else -> InboxScreen(
+            state = state,
+            bottomInset = 24.dp,
+            reselections = 0,
+            onShowInbox = { model.showInboxOf(it) },
+            onSearch = {},
+            onFilter = { model.setInboxFilter(it) },
+            onSplit = { model.selectSplit(it) },
+            onRefresh = { model.refreshInboxCountingNew() },
+            onLoadMore = { model.loadMoreInbox() },
+            onOpen = { row -> onPush(ThreadKey(row.accountOf(state.inboxKey?.accountId), row.id)) },
+            onMarkAllRead = { model.markAllRead(ListChoice.Inbox) },
+            swipes = swipes,
+        )
     }
 }
 

@@ -1,6 +1,5 @@
 package com.riangle.nimbra.app.regular
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -49,8 +48,11 @@ import com.riangle.nimbra.app.FirstSyncHost
 import com.riangle.nimbra.app.ToastHost
 import com.riangle.nimbra.app.WindowShape
 import com.riangle.nimbra.app.keyboard.LocalMailKeys
+import com.riangle.nimbra.design.BackPage
 import com.riangle.nimbra.design.NimbraTheme
+import com.riangle.nimbra.design.backDrag
 import com.riangle.nimbra.design.glass
+import com.riangle.nimbra.design.rememberBackDrag
 import com.riangle.nimbra.features.inbox.threadSwipes
 import com.riangle.nimbra.features.inboxzero.InboxZeroView
 import com.riangle.nimbra.features.labels.LabelEditing
@@ -176,9 +178,10 @@ fun RegularSplitView(model: AppModel, state: AppState, window: WindowShape, onSe
     }
     // Search closed: a Find related search's account gives way to the one shown.
     LaunchedEffect(searching) { if (!searching) model.endRelatedSearch() }
-    BackHandler(searching) { if (searchThread != null) searchThread = null else searching = false }
-    BackHandler(isThreadFullScreen && !searching) { setFullScreen(false) }
-    BackHandler(floatsSidebar) { floatsSidebar = false }
+    val threadDrag = rememberBackDrag(isThreadFullScreen && !searching) { setFullScreen(false) }
+    // The thread stays, beside the columns again.
+    LaunchedEffect(isThreadFullScreen) { if (!isThreadFullScreen) threadDrag.settle() }
+    val sidebarDrag = rememberBackDrag(floatsSidebar) { floatsSidebar = false }
 
     // The sidebar beside the list, not floating.
     val sidebarInline = canDockSidebar && showsSidebar
@@ -245,7 +248,7 @@ fun RegularSplitView(model: AppModel, state: AppState, window: WindowShape, onSe
                     hideColumns = if (isLandscape) ({ setFullScreen(true) }) else null,
                     back = { setFullScreen(false) },
                     keys = if (searching) null else keys,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).backDrag(threadDrag),
                 )
             }
         }
@@ -262,7 +265,7 @@ fun RegularSplitView(model: AppModel, state: AppState, window: WindowShape, onSe
             )
         }
         AnimatedVisibility(floatsSidebar, enter = slideInHorizontally() + fadeIn(), exit = slideOutHorizontally() + fadeOut()) {
-            sidebar(Modifier.statusBarsPadding().navigationBarsPadding().padding(8.dp))
+            sidebar(Modifier.statusBarsPadding().navigationBarsPadding().padding(8.dp).backDrag(sidebarDrag, cutsCorners = false))
         }
 
         // Notices (sending, undo) at the foot of the screen, and the first sync's card there.
@@ -281,10 +284,15 @@ fun RegularSplitView(model: AppModel, state: AppState, window: WindowShape, onSe
 
         // Search over the whole screen, a found thread over it.
         AnimatedVisibility(searching, enter = fadeIn(), exit = fadeOut()) {
-            Box(Modifier.fillMaxSize().background(colors.bgList)) {
-                SearchScreen(model, state, onOpen = { searchThread = it }, onBack = { searching = false })
-                searchThread?.let { found ->
-                    ThreadScreen(model, state, found) { searchThread = null }
+            BackPage(enabled = searching, onBack = { searching = false }) {
+                Box(Modifier.fillMaxSize().background(colors.bgList)) {
+                    SearchScreen(model, state, onOpen = { searchThread = it }, onBack = { searching = false })
+                    AnimatedContent(searchThread, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "found thread") { found ->
+                        if (found == null) return@AnimatedContent
+                        BackPage(enabled = searchThread != null, onBack = { searchThread = null }) {
+                            ThreadScreen(model, state, found) { searchThread = null }
+                        }
+                    }
                 }
             }
         }

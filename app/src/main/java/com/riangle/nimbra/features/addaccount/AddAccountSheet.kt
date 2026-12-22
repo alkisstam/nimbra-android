@@ -1,7 +1,5 @@
 package com.riangle.nimbra.features.addaccount
 
-import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -12,6 +10,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.riangle.nimbra.design.NimbraTheme
+import com.riangle.nimbra.design.PageStack
 import com.riangle.nimbra.design.SheetLeading
 import com.riangle.nimbra.model.AddAccountStart
 import com.riangle.nimbra.model.AppModel
@@ -29,9 +29,12 @@ fun AddAccountSheet(model: AppModel, start: AddAccountStart, isSigningIn: Boolea
     }
     // The setup shown over the providers: another address, or Gmail.
     var setup by rememberSaveable { mutableStateOf<AddAccountStart?>(null) }
-    BackHandler(enabled = setup != null) { setup = null }
-    AnimatedContent(
-        targetState = setup,
+    PageStack(
+        page = setup,
+        under = null,
+        depth = { if (it == null) 0 else 1 },
+        color = NimbraTheme.colors.surfaceRaised,
+        onBack = { setup = null },
         transitionSpec = {
             if (targetState != null) {
                 slideInHorizontally { it } togetherWith slideOutHorizontally { -it }
@@ -40,7 +43,6 @@ fun AddAccountSheet(model: AppModel, start: AddAccountStart, isSigningIn: Boolea
             }
         },
         modifier = Modifier.fillMaxSize(),
-        label = "add account",
     ) { shown ->
         if (shown != null) {
             ImapSetupScreen(model, shown == AddAccountStart.Gmail, isSigningIn, SheetLeading.Back, onLeave = { setup = null }, onDone = onClose)
