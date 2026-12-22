@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.view.KeyboardShortcutGroup
 import android.view.Menu
@@ -82,7 +81,7 @@ class MainActivity : ComponentActivity() {
     /** What the layout on screen offers the hardware keyboard (its thread, Search). */
     private val mailKeys = MailKeys()
 
-    /** The system's notification prompt (Android 13 and later), and the answer it waits for. */
+    /** The system's notification prompt, and the answer it waits for. */
     private var permissionAnswer: CompletableDeferred<Boolean>? = null
     private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
         permissionAnswer?.complete(allowed)
@@ -188,7 +187,6 @@ class MainActivity : ComponentActivity() {
 
     /** The system's prompt to notify, after 16 · Ask. Whether it was allowed. */
     private suspend fun askToNotify(): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
         permissionAnswer?.complete(false)
         val answer = CompletableDeferred<Boolean>()
         permissionAnswer = answer

@@ -14,7 +14,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Android-10%2B-3ddc84?style=flat&logo=android&logoColor=white" alt="Android 10 or newer" />
+    <img src="https://img.shields.io/badge/Android-14%2B-3ddc84?style=flat&logo=android&logoColor=white" alt="Android 14 or newer" />
     <img src="https://img.shields.io/badge/Kotlin-2.4-7f52ff?style=flat&logo=kotlin&logoColor=white" alt="Kotlin 2.4" />
     <img src="https://img.shields.io/badge/UI-Jetpack%20Compose-8b7cff?style=flat" alt="Jetpack Compose" />
     <img src="https://img.shields.io/badge/status-early-555?style=flat" alt="Early" />

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The languages Nimbra speaks, listed in Settings › Apps › Nimbra › Language (Android 13 and later).
+<!-- The languages Nimbra speaks, listed in Settings › Apps › Nimbra › Language.
      Keep in step with the res/values-* folders. -->
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="en" />

@@ -52,8 +52,7 @@ android {
 
     defaultConfig {
         applicationId = "com.riangle.nimbra"
-        // Android 10: android.net.DnsResolver, which discovery's MX lookups go through.
-        minSdk = 29
+        minSdk = 34
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
@@ -211,7 +210,7 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     // Google and Microsoft sign-in pages open in a Custom Tab.
     implementation(libs.androidx.browser)
-    // HTML mail's dark page (algorithmic darkening) on every WebView, not only API 33's.
+    // HTML mail's dark page (algorithmic darkening) and the editor's messages to the app.
     implementation(libs.androidx.webkit)
     // The background refresh: new mail notifies, snoozes come back, send later goes.
     implementation(libs.androidx.work.runtime)

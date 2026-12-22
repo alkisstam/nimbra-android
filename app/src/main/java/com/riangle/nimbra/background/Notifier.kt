@@ -2,7 +2,7 @@ package com.riangle.nimbra.background
 
 /** Whether Android lets Nimbra notify. */
 enum class NotificationPermission {
-    /** Never asked (Android 13 and later): 16 · Ask comes first, at the first new mail. */
+    /** Never asked: 16 · Ask comes first, at the first new mail. */
     NotAsked,
     Denied,
     Allowed,
