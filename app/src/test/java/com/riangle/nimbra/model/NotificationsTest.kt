@@ -9,6 +9,9 @@ import com.riangle.nimbra.background.NotificationResponder
 import com.riangle.nimbra.core.Mailbox
 import com.riangle.nimbra.core.NimbraException
 import com.riangle.nimbra.core.SyncResult
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -84,6 +87,25 @@ class NotificationsTest {
         // The next look reads from where this one ended.
         model.checkForNewMail(canAsk = true)
         assertTrue("check g1 c2" in engine.base.calls)
+    }
+
+    @Test fun newMailNotShownYetIsLookedForAgain() = runTest {
+        val engine = NotifyEngine(FakeEngine(listOf(gmail)))
+        val (model, notifier) = signedIn(engine, this)
+        model.checkForNewMail(canAsk = true)
+        engine.changes["g1"] = NotifyEngine.news(listOf("a"))
+        notifier.gate = CompletableDeferred()
+        // The app is left before the notification shows.
+        val check = model.work.launch { model.checkForNewMail(canAsk = true) }
+        check.cancelAndJoin()
+        assertTrue(notifier.shown.isEmpty())
+        assertEquals("c-g1", model.upkeep.store.cursor("g1"))
+
+        notifier.gate = null
+        engine.changes["g1"] = NotifyEngine.news(listOf("a"))
+        model.checkForNewMail(canAsk = true)
+        assertEquals(listOf("acct:g1:a"), notifier.shown.map { it.id })
+        assertEquals("c2", model.upkeep.store.cursor("g1"))
     }
 
     @Test fun soundFollowsPreferencesAndAnAccountCanBeSwitchedOff() = runTest {

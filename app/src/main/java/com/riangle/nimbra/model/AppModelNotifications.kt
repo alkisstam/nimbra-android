@@ -124,20 +124,21 @@ internal suspend fun AppModel.checkForNewMail(canAsk: Boolean) {
             val cursor = store.cursor(account)
             val result = engine(account) { it.checkForChanges(account, cursor) } ?: continue
             reached(account)
-            store.setCursor(result.cursor, account)
             // The badge counts all folders: what is unread outside the inbox, kept for it.
             if (preferences.badgeAllFolders) countUnreadElsewhere(account)
             if (result.expired) shownInbox(account)?.let { refresh(it) }
             val state = _state.value
             // Silent when the account is muted here or its Space is (the engine's `notify` says so too).
             val notes = MailNotification.newMail(result, account, muted = !state.notifiesNewMail(account), sound = preferences.notificationSound)
-            if (notes.isEmpty()) continue
             when {
+                notes.isEmpty() -> Unit
                 state.notifications.permission == NotificationPermission.Allowed -> for (note in withPictures(notes)) upkeep.notifier.post(note)
                 state.notifications.permission == NotificationPermission.NotAsked && canAsk && !store.asked ->
                     updateNotifications { it.copy(isAsking = true) }
                 else -> Unit
             }
+            // Only now: stopped before the notifications show, the next check finds the same mail.
+            store.setCursor(result.cursor, account)
         }
     } finally {
         store.checking.set(false)
