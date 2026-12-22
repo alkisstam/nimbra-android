@@ -105,4 +105,5 @@
     <string name="reset_to_saved_signature">Mentett aláírás visszaállítása</string>
     <string name="draft_deleted_elsewhere">Ezt a piszkozatot egy másik eszközről törölték. Írjon tovább, hogy új piszkozatként mentse.</string>
     <string name="draft_sent_elsewhere">Ezt az üzenetet már elküldték egy másik eszközről. Írjon tovább, hogy a módosításait új piszkozatként mentse.</string>
+    <string name="draft_not_saved">Ezt a piszkozatot nem sikerült menteni. Ellenőrizze a kapcsolatot, majd zárja be újra a mentéshez.</string>
 </resources>

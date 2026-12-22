@@ -112,4 +112,5 @@
     <string name="reset_to_saved_signature">Repor a assinatura guardada</string>
     <string name="draft_deleted_elsewhere">Este rascunho foi eliminado noutro dispositivo. Continue a escrever para o guardar como novo rascunho.</string>
     <string name="draft_sent_elsewhere">Esta mensagem já foi enviada noutro dispositivo. Continue a escrever para guardar as alterações como novo rascunho.</string>
+    <string name="draft_not_saved">Não foi possível guardar este rascunho. Verifique a sua ligação e feche-o novamente para o guardar.</string>
 </resources>

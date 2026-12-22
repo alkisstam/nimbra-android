@@ -105,4 +105,5 @@
     <string name="reset_to_saved_signature">Rikthe nënshkrimin e ruajtur</string>
     <string name="draft_deleted_elsewhere">Kjo skicë u fshi nga një pajisje tjetër. Vazhdoni të shkruani për ta ruajtur si skicë të re.</string>
     <string name="draft_sent_elsewhere">Ky mesazh është dërguar tashmë nga një pajisje tjetër. Vazhdoni të shkruani për t’i ruajtur ndryshimet si skicë të re.</string>
+    <string name="draft_not_saved">Kjo skicë nuk u ruajt dot. Kontrolloni lidhjen, pastaj mbylleni përsëri për ta ruajtur.</string>
 </resources>

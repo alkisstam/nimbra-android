@@ -10,6 +10,7 @@ import com.riangle.nimbra.core.Person
 import com.riangle.nimbra.core.SavedDraft
 import com.riangle.nimbra.core.SignatureInfo
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -31,9 +32,10 @@ val AppState.defaultFrom: String?
 /** Shows a composer; one that was open is kept as a draft. */
 fun AppModel.present(composer: Composer) {
     val open = _state.value.composer
-    // One composer at a time: what was open is kept as a draft.
-    if (open != null && open.id != composer.id) close(open)
     _state.update { it.copy(composer = composer) }
+    // One composer at a time: what was open is kept as a draft. Closed after, so that one
+    // that cannot be saved waits for this one ([notSaved]).
+    if (open != null && open.id != composer.id) close(open)
 }
 
 // Closing
@@ -50,9 +52,24 @@ fun AppModel.close(composer: Composer) {
         if (composer.isDirty && composer.hasContent) saveDraft(composer)
         // A save still out finishes first, so Drafts lists what it saved.
         while (composer.isSaving) composeSleep(200)
+        if (composer.isDirty && composer.hasContent) {
+            notSaved(composer)
+            return@launch
+        }
         if (composer.draftId == null) return@launch
         refreshDrafts(composer.from)
     }
+}
+
+/**
+ * A closed composer whose draft could not be saved (offline, say) comes back, once no other is
+ * open: what was written is nowhere else. Closing it asks again, so it can still be deleted.
+ */
+private suspend fun AppModel.notSaved(composer: Composer) {
+    _state.first { it.composer == null }
+    composer.isKeptDraft = false
+    composer.notice = Words.Resource(R.string.draft_not_saved)
+    _state.update { it.copy(composer = composer) }
 }
 
 /** Lists the account's Drafts again where it is shown, so a draft's row has what was last saved. Network. */

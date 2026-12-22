@@ -105,4 +105,5 @@
     <string name="reset_to_saved_signature">Kayıtlı imzaya geri dön</string>
     <string name="draft_deleted_elsewhere">Bu taslak başka bir cihazdan silindi. Yeni bir taslak olarak kaydetmek için yazmaya devam edin.</string>
     <string name="draft_sent_elsewhere">Bu ileti başka bir cihazdan zaten gönderildi. Değişikliklerinizi yeni bir taslak olarak kaydetmek için yazmaya devam edin.</string>
+    <string name="draft_not_saved">Bu taslak kaydedilemedi. Bağlantınızı kontrol edin, ardından kaydetmek için yeniden kapatın.</string>
 </resources>

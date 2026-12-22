@@ -97,4 +97,5 @@
     <string name="reset_to_saved_signature">保存した署名に戻す</string>
     <string name="draft_deleted_elsewhere">この下書きは別のデバイスで削除されました。入力を続けると新しい下書きとして保存されます。</string>
     <string name="draft_sent_elsewhere">このメッセージはすでに別のデバイスから送信されました。入力を続けると、変更は新しい下書きとして保存されます。</string>
+    <string name="draft_not_saved">この下書きを保存できませんでした。接続を確認してから、もう一度閉じて保存してください。</string>
 </resources>

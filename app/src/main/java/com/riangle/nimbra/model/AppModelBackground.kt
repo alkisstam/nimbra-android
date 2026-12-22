@@ -57,13 +57,15 @@ suspend fun AppModel.stayOnTime() {
 internal const val OUTBOX_CATCH_UP_MS = 300_000L
 
 /**
- * Going to the background: the badge, the snoozes' returns, what waits written, and the next
- * refresh asked for. What
+ * Going to the background: the open draft saved without waiting for a pause in typing, the
+ * badge, the snoozes' returns, what waits written, and the next refresh asked for. What
  * the outbox says meanwhile (sent, waiting, gone to Drafts) is kept for the toast until the app
  * is back ([enteredForeground]); nothing is posted for it.
  */
 fun AppModel.enteredBackground() {
     inBackground = true
+    // On its own: a slow server holds up nothing below.
+    _state.value.composer?.let { work.launch { saveDraft(it) } }
     work.launch {
         updateBadge()
         scheduleSnoozeReturns()

@@ -112,4 +112,5 @@
     <string name="reset_to_saved_signature">Restablecer la firma guardada</string>
     <string name="draft_deleted_elsewhere">Este borrador se eliminó desde otro dispositivo. Sigue escribiendo para guardarlo como un borrador nuevo.</string>
     <string name="draft_sent_elsewhere">Este mensaje ya se envió desde otro dispositivo. Sigue escribiendo para guardar tus cambios como un borrador nuevo.</string>
+    <string name="draft_not_saved">No se pudo guardar este borrador. Comprueba tu conexión y ciérralo de nuevo para guardarlo.</string>
 </resources>

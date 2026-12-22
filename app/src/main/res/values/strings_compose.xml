@@ -127,4 +127,7 @@
     <!-- Under the fields, when the draft being written was deleted, or sent (Gmail), from elsewhere while it was open. -->
     <string name="draft_deleted_elsewhere">This draft was deleted from another device. Keep writing to save it as a new draft.</string>
     <string name="draft_sent_elsewhere">This message was already sent from another device. Keep writing to save your changes as a new draft.</string>
+
+    <!-- Under the fields, when closing could not save the draft and the composer came back. -->
+    <string name="draft_not_saved">This draft couldn’t be saved. Check your connection, then close it again to save it.</string>
 </resources>

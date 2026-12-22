@@ -105,4 +105,5 @@
     <string name="reset_to_saved_signature">Gespeicherte Signatur wiederherstellen</string>
     <string name="draft_deleted_elsewhere">Dieser Entwurf wurde auf einem anderen Gerät gelöscht. Schreib weiter, um ihn als neuen Entwurf zu speichern.</string>
     <string name="draft_sent_elsewhere">Diese Nachricht wurde bereits von einem anderen Gerät gesendet. Schreib weiter, um deine Änderungen als neuen Entwurf zu speichern.</string>
+    <string name="draft_not_saved">Dieser Entwurf konnte nicht gespeichert werden. Prüf deine Verbindung und schließ ihn dann noch einmal, um ihn zu speichern.</string>
 </resources>
