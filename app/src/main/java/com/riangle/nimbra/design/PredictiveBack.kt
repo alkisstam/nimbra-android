@@ -10,6 +10,7 @@ import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.SeekableTransitionState
 import androidx.compose.animation.core.animate
@@ -54,7 +55,10 @@ import kotlinx.coroutines.launch
 private const val BackScale = 0.9f
 private val BackCorner = 28.dp
 private const val BackDrift = 0.03f
-private const val BackMillis = 300
+private const val BackMillis = 200
+
+/** Android's own curve for Back: the page answers the first of the drag most, and slows from there. */
+private val BackEasing = CubicBezierEasing(0f, 0f, 0f, 1f)
 
 /** The corners a page has at rest: the tablet's centred page's; none for one that fills the screen. */
 val LocalPageCorner = compositionLocalOf { 0.dp }
@@ -70,6 +74,9 @@ private fun drift(edge: Int): Float = when (edge) {
 class BackDrag {
     internal val progress = Animatable(0f)
     internal var edge by mutableIntStateOf(BackEventCompat.EDGE_NONE)
+
+    /** How far the page has moved for it. */
+    internal val moved: Float get() = BackEasing.transform(progress.value)
 
     /** The page eased back to its place. */
     suspend fun settle() {
@@ -105,14 +112,14 @@ fun rememberBackDrag(enabled: Boolean = true, onBack: () -> Unit): BackDrag {
 /** The page smaller, and drifting from the edge, as Back is dragged; [cutsCorners] unless it has a shape of its own. */
 @Composable
 fun Modifier.backDrag(drag: BackDrag, cutsCorners: Boolean = true): Modifier {
-    val moved = graphicsLayer {
-        val progress = drag.progress.value
-        val scale = 1f - (1f - BackScale) * progress
+    val page = graphicsLayer {
+        val moved = drag.moved
+        val scale = 1f - (1f - BackScale) * moved
         scaleX = scale
         scaleY = scale
-        translationX = size.width * drift(drag.edge) * progress
+        translationX = size.width * drift(drag.edge) * moved
     }
-    return if (cutsCorners) moved.pageCorners { drag.progress.value } else moved
+    return if (cutsCorners) page.pageCorners { drag.moved } else page
 }
 
 /** A page's corners rounded, and its outline drawn, as far as it was dragged. */
@@ -138,8 +145,8 @@ fun BackPage(enabled: Boolean = true, onBack: () -> Unit, content: @Composable (
 
 /** [backDrag]'s motion for a page that leaves its [AnimatedContent] or NavHost, faded once it is nearly there. */
 fun pageBackExit(edge: Int): ExitTransition =
-    scaleOut(tween(BackMillis, easing = LinearEasing), targetScale = BackScale) +
-        slideOutHorizontally(tween(BackMillis, easing = LinearEasing)) { (it * drift(edge)).toInt() } +
+    scaleOut(tween(BackMillis, easing = BackEasing), targetScale = BackScale) +
+        slideOutHorizontally(tween(BackMillis, easing = BackEasing)) { (it * drift(edge)).toInt() } +
         fadeOut(tween(BackMillis / 5, delayMillis = BackMillis * 4 / 5, easing = LinearEasing))
 
 /** A page of [nav]'s, on its own [color]: Back dragged shows the one before it behind. */
@@ -160,7 +167,7 @@ fun AnimatedContentScope.LeavingPage(color: Color, isDragged: () -> Boolean, con
     var dragged by remember { mutableStateOf(false) }
     // A page opened over it, or Back tapped, is off the top of the stack by now: those only fade.
     LaunchedEffect(leaves) { dragged = leaves && isDragged() }
-    val progress by transition.animateFloat({ tween(BackMillis, easing = LinearEasing) }, label = "back") {
+    val progress by transition.animateFloat({ tween(BackMillis, easing = BackEasing) }, label = "back") {
         if (it == EnterExitState.PostExit) 1f else 0f
     }
     Box(Modifier.fillMaxSize().pageCorners { if (dragged) progress else 0f }.background(color)) { content() }
