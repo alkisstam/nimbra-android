@@ -20,6 +20,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -378,6 +379,68 @@ class ReadingTest {
         assertEquals(MailError.Failed("No."), model.state.value.alert)
         model.markDone(key)
         assertEquals(listOf("t1"), model.state.value.inboxListing?.threads?.map { it.id })
+    }
+
+    /** Runs [action] on "t1", refused by [method], while "b" leaves [box], "n" lands there and "o" is opened. */
+    private suspend fun TestScope.refusedMeanwhile(method: String, box: Mailbox, action: suspend (AppModel) -> Unit) {
+        val (model, engine) = openable(after = null)
+        val listing = ListingKey("i1", box)
+        val opened = ThreadKey("i1", "o")
+        fun list(vararg ids: String) = model._state.update { it.copy(listings = mapOf(listing to Listing(ids.map { id -> row(id) }))) }
+        list("a", "t1", "b")
+        model._state.update { it.copy(opened = it.opened + (key to OpenedThread(row("t1")))) }
+        engine.failing[method] = NimbraException.Failed("No.")
+        engine.onCall = { name ->
+            if (name == method) {
+                list("n", "a")
+                model._state.update { it.copy(opened = it.opened + (opened to OpenedThread(row("o")))) }
+            }
+        }
+        action(model)
+        assertEquals(method, listOf("n", "t1", "a"), model.state.value.listings[listing]!!.threads.map { it.id })
+        assertEquals(method, setOf(key, opened), model.state.value.opened.keys)
+        assertEquals(method, MailError.Failed("No."), model.state.value.alert)
+    }
+
+    @Test fun aRefusedActionPutsBackOnlyItsThread() = runTest {
+        refusedMeanwhile("apply", Mailbox.Inbox) { it.markDone(key) }
+        refusedMeanwhile("snooze", Mailbox.Inbox) { it.snooze(key, 1) }
+        refusedMeanwhile("delete", Mailbox.Trash) { it.deleteForever(key) }
+        refusedMeanwhile("moveToInbox", Mailbox.Trash) { it.moveToInbox(key) }
+    }
+
+    @Test fun aRefusedStarLeavesWhatElseWasDoneToItsThread() = runTest {
+        val (model, engine) = openable(after = null)
+        engine.fail("apply", NimbraException.Failed("No."))
+        engine.onCall = {
+            engine.onCall = null
+            model.update(key) { it.copy(unread = false) }
+        }
+        model.toggleStar(key)
+        assertEquals(false, model.state.value.thread(key)?.starred)
+        assertEquals(false, model.state.value.thread(key)?.unread)
+
+        engine.fail("apply", NimbraException.Failed("No."))
+        engine.onCall = {
+            engine.onCall = null
+            model.remove(key)
+        }
+        model.toggleStar(key)
+        assertNull(model.state.value.thread(key))
+        assertTrue(model.left.any { it.thread == key })
+    }
+
+    @Test fun aRefusedActionPutsItsThreadBackInTheSearchItLeftOnly() = runTest {
+        val (model, engine) = openable(after = null)
+        engine.failing["apply"] = NimbraException.Failed("No.")
+        model.showLocalMatches("t1")
+        model.markDone(key)
+        assertEquals(listOf("t1"), model.state.value.search.results.map { it.id })
+
+        // Something else was searched for meanwhile.
+        engine.onCall = { if (it == "apply") model.showLocalMatches("other") }
+        model.markDone(key)
+        assertTrue(model.state.value.search.results.isEmpty())
     }
 
     @Test fun moveToInboxRestoresFromTrashAndSpam() = runTest {

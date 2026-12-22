@@ -28,7 +28,6 @@ data class SnoozeUndo(
 suspend fun AppModel.snooze(key: ThreadKey, untilMs: Long, onlyIfNoReply: Boolean = false): SnoozeUndo? {
     val state = _state.value
     val shown = state.thread(key)
-    val before = state.listings
     // Its account's listings and every account's (the phone's inbox lists them merged).
     val places = state.listings.mapNotNull { (listing, value) ->
         if (listing.accountId != key.accountId && !listing.isEveryAccount) return@mapNotNull null
@@ -36,9 +35,9 @@ suspend fun AppModel.snooze(key: ThreadKey, untilMs: Long, onlyIfNoReply: Boolea
         if (index < 0) null else listing to index
     }.toMap()
     remove(key)
+    val after = _state.value
     engine(key.accountId, report = true) { it.snooze(key.accountId, key.threadId, untilMs, onlyIfNoReply) } ?: run {
-        _state.update { it.copy(listings = before) }
-        forgetLeft(key)
+        putBack(key, state, after)
         return null
     }
     loadSnoozes(key.accountId)

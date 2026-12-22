@@ -102,10 +102,11 @@ suspend fun AppModel.toggleLabel(label: MailLabel, key: ThreadKey) {
             listing.copy(threads = listing.threads.filter { it.id != key.threadId })
         }
     }
+    val after = _state.value
     val add = if (has) emptyList() else listOf(label.id)
     val remove = if (has) listOf(label.id) else emptyList()
     if (engine(key.accountId, report = true) { it.relabel(key.accountId, key.threadId, add, remove) } == null) {
-        putBack(before)
+        putBack(key, before, after)
     } else {
         reached(key.accountId)
     }
@@ -120,8 +121,9 @@ suspend fun AppModel.move(key: ThreadKey, label: MailLabel) {
     val before = _state.value
     changeRow(key) { row -> if (label.id in row.labels) row else row.copy(labels = row.labels + label.id) }
     if (from.isInboxLike) removeFromInboxes(key)
+    val after = _state.value
     if (engine(key.accountId, report = true) { it.moveToLabel(key.accountId, key.threadId, label.id, from) } == null) {
-        putBack(before)
+        putBack(key, before, after)
         return
     }
     reached(key.accountId)
@@ -193,9 +195,38 @@ internal fun AppModel.changeRows(accountId: String, change: (ThreadRow) -> Threa
     )
 }
 
-/** The listings, Search's results and the open threads as they were before a change the engine refused. */
-internal fun AppModel.putBack(before: AppState) = _state.update {
-    it.copy(listings = before.listings, opened = before.opened, search = it.search.copy(results = before.search.results))
+/**
+ * Takes back a change to a thread the engine refused: what differs between [before] it and
+ * [after] it, in its listings, Search's results and the open threads. What else changed
+ * meanwhile (other threads, a refresh, another action on this one) stays.
+ */
+internal fun AppModel.putBack(key: ThreadKey, before: AppState, after: AppState) {
+    val item = bulkItems(listOf(key), before).firstOrNull() ?: return
+    val places = item.places - after.listingsOf(key).toSet()
+    val set = after.thread(key)
+    val now = _state.value.thread(key)
+    val row = if (set == null || now == null) item.row else item.row.copy(
+        unread = if (item.row.unread != set.unread) item.row.unread else now.unread,
+        starred = if (item.row.starred != set.starred) item.row.starred else now.starred,
+        labels = if (item.row.labels != set.labels) item.row.labels else now.labels,
+    )
+    val found = before.search.results.indexOfFirst { it.isThread(key, null) }
+        .takeIf { after.search.results.none { it.isThread(key, null) } } ?: -1
+    _state.update { state ->
+        val opened = before.opened[key]?.takeIf { key !in after.opened && key !in state.opened }
+        val results = state.search.results
+        val isBack = found >= 0 && state.search.run == before.search.run && results.none { it.isThread(key, null) }
+        state.copy(
+            opened = if (opened == null) state.opened else state.opened + (key to opened),
+            search = if (!isBack) state.search else state.search.copy(
+                results = results.toMutableList().apply { add(minOf(found, size), before.search.results[found]) },
+            ),
+        )
+    }
+    // Taken out of other lists by another action: still kept out of those.
+    val leftElsewhere = left.filter { it.thread == key && it.listing !in places }
+    putBack(listOf(BulkItem(key, row, places)))
+    left += leftElsewhere
 }
 
 /**

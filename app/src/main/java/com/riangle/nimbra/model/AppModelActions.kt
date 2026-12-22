@@ -42,12 +42,10 @@ internal suspend fun AppModel.act(
     // Undo's inverse puts it back where it was: no longer kept out of there (AppModelLeft).
     if (action in BringsBack) forgetLeft(key)
     if (removes) remove(key) else update(key, change)
+    val after = _state.value
     val outcome = engine(key.accountId, report = true) { it.apply(key.accountId, key.threadId, action) }
     when (outcome) {
-        null -> {
-            putBack(before)
-            if (removes) forgetLeft(key)
-        }
+        null -> putBack(key, before, after)
         ActionOutcome.DONE -> reached(key.accountId)
         // Offline: it waits on the device and is made once the server can be reached.
         ActionOutcome.QUEUED -> _state.update { it.copy(isOffline = true) }

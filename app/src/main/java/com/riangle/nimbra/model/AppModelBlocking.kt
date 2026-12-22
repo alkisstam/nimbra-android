@@ -68,9 +68,9 @@ suspend fun AppModel.blockSender(key: ThreadKey) {
     val from = _state.value.source(key)
     val before = _state.value
     removeEverywhere(key)
+    val after = _state.value
     if (engine(key.accountId, report = true) { it.blockSender(key.accountId, person.address, key.threadId, from) } == null) {
-        putBack(before)
-        forgetLeft(key)
+        putBack(key, before, after)
         return
     }
     reached(key.accountId)

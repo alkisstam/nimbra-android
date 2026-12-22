@@ -99,7 +99,11 @@ class FakeEngine(var accountList: List<Account> = emptyList()) : MailEngine by u
     val files = mutableMapOf<String, ByteArray>()
     var prefs: Preferences = standardPreferences
 
+    /** Called as each call goes out, with its name, before it fails or answers (a test acting meanwhile). */
+    var onCall: ((String) -> Unit)? = null
+
     private fun called(name: String, vararg args: Any?) {
+        onCall?.invoke(name)
         calls += (listOf(name) + args.map { it.toString() }).joinToString(" ")
         failingOnce.remove(name)?.let { throw it }
         failingTimes[name]?.let { (error, times) ->

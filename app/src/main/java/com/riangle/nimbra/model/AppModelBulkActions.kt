@@ -298,9 +298,8 @@ fun AppModel.grantFullAccessThenDelete(keys: List<ThreadKey>, needsAccessAgain: 
 
 // Shown here
 
-/** Each thread as shown now, and where it is listed. */
-internal fun AppModel.bulkItems(keys: List<ThreadKey>): List<BulkItem> {
-    val state = _state.value
+/** Each thread as shown in [state] (now), and where it is listed. */
+internal fun AppModel.bulkItems(keys: List<ThreadKey>, state: AppState = _state.value): List<BulkItem> {
     val wanted = keys.toSet()
     val places = mutableMapOf<ThreadKey, MutableMap<ListingKey, Int>>()
     val shown = mutableMapOf<ThreadKey, ThreadRow>()
