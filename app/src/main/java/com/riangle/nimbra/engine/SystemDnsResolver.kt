@@ -26,7 +26,7 @@ class SystemDnsResolver : DnsResolver {
         val answer = CompletableFuture<ByteArray>()
         val cancel = CancellationSignal()
         // getInstance is deprecated for DnsResolver(Context, Looper), which the oldest Android
-        // the app runs on (10) doesn't have; it answers the same way.
+        // the app runs on (14) doesn't have; it answers the same way.
         @Suppress("DEPRECATION")
         val resolver = AndroidDnsResolver.getInstance()
         resolver.rawQuery(

@@ -14,7 +14,6 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.media.AudioAttributes
-import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -35,7 +34,7 @@ class SystemNotifier private constructor(private val context: Context, private v
     private val manager = NotificationManagerCompat.from(context)
 
     /**
-     * The system's prompt, while an activity is there to show it (Android 13 and later):
+     * The system's prompt, while an activity is there to show it:
      * `MainActivity` sets it, as only an activity can ask.
      */
     @Volatile var prompt: (suspend () -> Boolean)? = null
@@ -45,12 +44,11 @@ class SystemNotifier private constructor(private val context: Context, private v
 
     override suspend fun permission(): NotificationPermission = when {
         manager.areNotificationsEnabled() && granted() -> NotificationPermission.Allowed
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || store.prompted -> NotificationPermission.Denied
+        store.prompted -> NotificationPermission.Denied
         else -> NotificationPermission.NotAsked
     }
 
     override suspend fun requestPermission(): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return manager.areNotificationsEnabled()
         val ask = prompt ?: return false
         store.prompted = true
         return ask()
@@ -192,7 +190,7 @@ class SystemNotifier private constructor(private val context: Context, private v
         return square
     }
 
-    private fun granted() = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+    private fun granted() =
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
     companion object {

@@ -17,7 +17,7 @@ Requirements: JDK 17 and the Android SDK with platform 37.2 (Android Studio inst
 ./gradlew installDebug    # on a running emulator or device
 ```
 
-Or open the folder in Android Studio and run the `app` configuration. The app runs on Android 10 (API 29) and newer, on arm64 phones and on the emulator (arm64 on Apple silicon, x86_64 elsewhere).
+Or open the folder in Android Studio and run the `app` configuration. The app runs on Android 14 (API 34) and newer, on arm64 phones and on the emulator (arm64 on Apple silicon, x86_64 elsewhere).
 
 A debug build started with the extra `signedIn` opens on built-in sample mail instead of the engine, for screenshots and for trying screens without an account:
 
@@ -76,7 +76,7 @@ Unit tests run the app model on `SampleEngine` (no engine library is loaded), an
 
 ## Layout
 
-- `app/build.gradle.kts`: the app (Android 10+, Compose), its client ids, and the `nimbraCore` task that brings in the engine
+- `app/build.gradle.kts`: the app (Android 14+, Compose), its client ids, and the `nimbraCore` task that brings in the engine
 - `gradle/libs.versions.toml`: every dependency's version
 - `app/src/main/java/com/riangle/nimbra/`
   - `MainActivity.kt`: the one activity: opens the engine, sign-in pages and their answers
