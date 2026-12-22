@@ -4,7 +4,6 @@ import com.riangle.nimbra.core.Account
 import com.riangle.nimbra.core.Mailbox
 import com.riangle.nimbra.core.SplitCategory
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -103,10 +102,6 @@ object MailDate {
         val time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).format(date)
         return DateTimeFormatter.ofPattern(skeleton("EEEEMMMdy", locale), locale).format(date) + ", " + time
     }
-
-    /** Whether the message came today, for the TODAY and EARLIER sections. */
-    fun isToday(timestampMs: Long, now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault()): Boolean =
-        Instant.ofEpochMilli(timestampMs).atZone(zone).toLocalDate() == LocalDate.ofInstant(now, zone)
 
     private fun skeleton(skeleton: String, locale: Locale): String =
         android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton)

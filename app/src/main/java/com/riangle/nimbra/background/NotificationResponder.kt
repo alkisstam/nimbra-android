@@ -4,11 +4,14 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import androidx.work.CoroutineWorker
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import androidx.work.workDataOf
 import com.riangle.nimbra.model.answerNotification
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Takes the answers to Nimbra's notifications (iOS: `NotificationResponder.swift`): a tap
@@ -62,25 +65,35 @@ object NotificationResponder {
 }
 
 /**
- * Done, Mark as read and Delete on a thread's notification, without opening the app: the model in
- * front, or one of its own over the shared engine ([BackgroundModel]), changes the thread and
- * takes the notification away.
+ * Done, Mark as read and Delete on a thread's notification, without opening the app: handed to
+ * [NotificationActionWorker], as a slow server takes longer than Android gives a receiver.
  */
 class NotificationActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val action = NotificationButton.of(intent.action)?.action ?: return
         val id = NotificationResponder.id(intent) ?: return
-        val pending = goAsync()
-        scope.launch(Dispatchers.Main) {
-            try {
-                BackgroundModel.of(context).answerNotification(id, action)
-            } finally {
-                pending.finish()
-            }
-        }
+        // No network asked for: offline, the engine queues the change.
+        val request = OneTimeWorkRequestBuilder<NotificationActionWorker>()
+            .setInputData(workDataOf(NotificationActionWorker.ID to id, NotificationActionWorker.ACTION to action))
+            .build()
+        WorkManager.getInstance(context).enqueue(request)
+    }
+}
+
+/**
+ * Makes a notification's change: the model in front, or one of its own over the shared engine
+ * ([BackgroundModel]), changes the thread and takes the notification away.
+ */
+class NotificationActionWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
+    override suspend fun doWork(): Result {
+        val id = inputData.getString(ID) ?: return Result.failure()
+        val action = inputData.getString(ACTION) ?: return Result.failure()
+        withContext(Dispatchers.Main) { BackgroundModel.of(applicationContext).answerNotification(id, action) }
+        return Result.success()
     }
 
-    private companion object {
-        val scope = CoroutineScope(SupervisorJob())
+    companion object {
+        const val ID = "id"
+        const val ACTION = "action"
     }
 }

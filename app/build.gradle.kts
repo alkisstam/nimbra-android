@@ -85,6 +85,11 @@ android {
         buildConfig = true
     }
 
+    lint {
+        // A call the oldest phones do not have crashes them: it stops a release build.
+        fatal += "NewApi"
+    }
+
     testOptions {
         unitTests.isReturnDefaultValues = true
     }

@@ -121,12 +121,14 @@ internal suspend fun AppModel.openEngine(): Boolean {
     return true
 }
 
-/** Asks for the next refresh: at the soonest deadline, no later than the check interval. Disk. */
+/**
+ * Asks for a refresh at the soonest deadline (a snooze, a send later, a retry), never sooner than
+ * a minute from now. With none, the periodic refresh is enough: new mail waits for it. Disk.
+ */
 internal suspend fun AppModel.scheduleBackgroundRefresh() {
     if (_state.value.accounts.isEmpty()) return
-    val deadline = nextDeadline()
-    val interval = engine(null) { it.checkIntervalSeconds() } ?: 300u
-    upkeep.scheduler.schedule(BackgroundRefresh.earliest(upkeep.now(), listOfNotNull(deadline), interval.toLong() * 1000))
+    val deadline = nextDeadline() ?: return
+    upkeep.scheduler.schedule(maxOf(deadline, upkeep.now() + 60_000))
 }
 
 /**

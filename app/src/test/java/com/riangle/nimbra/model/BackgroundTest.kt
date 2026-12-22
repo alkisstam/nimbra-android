@@ -1,6 +1,5 @@
 package com.riangle.nimbra.model
 
-import com.riangle.nimbra.background.BackgroundRefresh
 import com.riangle.nimbra.background.NotificationPermission
 import com.riangle.nimbra.core.NimbraException
 import com.riangle.nimbra.core.WatchOutcome
@@ -9,6 +8,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -24,16 +24,21 @@ class BackgroundTest {
 
     // Scheduling
 
-    @Test fun theNextRefreshIsTheSoonestDeadlineOrTheInterval() {
-        val interval = 900_000L
-        // A snooze in five minutes comes before the interval.
-        assertEquals(now + 300_000, BackgroundRefresh.earliest(now, listOf(now + 300_000), interval))
-        // Nothing due: the check interval.
-        assertEquals(now + 900_000, BackgroundRefresh.earliest(now, emptyList(), interval))
-        // A deadline after the interval: the interval still comes first.
-        assertEquals(now + 900_000, BackgroundRefresh.earliest(now, listOf(now + 7_200_000), interval))
-        // Overdue, or a short interval: never sooner than a minute.
-        assertEquals(now + 60_000, BackgroundRefresh.earliest(now, listOf(now - 30_000), 10_000))
+    /** What a refresh asks for next, with [deadline] the soonest thing due. */
+    private suspend fun TestScope.askedFor(deadline: Long?): List<Long> {
+        val engine = NotifyEngine(FakeEngine(listOf(FakeEngine.gmail)))
+        deadline?.let { engine.deadlines["g1"] = it }
+        val scheduler = FakeScheduler()
+        notifyingModel(engine, this, scheduler = scheduler, now = { now }).runBackgroundRefresh(5.seconds)
+        return scheduler.asked
+    }
+
+    @Test fun onlyADeadlineAsksForAnotherRefresh() = runTest {
+        assertEquals(listOf(now + 300_000), askedFor(now + 300_000))
+        // Overdue: never sooner than a minute.
+        assertEquals(listOf(now + 60_000), askedFor(now - 30_000))
+        // Nothing due: the periodic refresh is enough, however often the app checks in front.
+        assertEquals(emptyList<Long>(), askedFor(null))
     }
 
     @Test fun aRefreshWakesChecksWritesAndAsksForTheNext() = runTest {
@@ -52,14 +57,14 @@ class BackgroundTest {
         assertTrue("sendDue g1" in calls)
         assertTrue("flush" in calls)
         assertEquals(3, notifier.badge)
-        // The fake checks every minute: that comes before the deadline in four minutes.
-        assertEquals(listOf(now + 60_000), scheduler.asked)
+        assertEquals(listOf(now + 240_000), scheduler.asked)
         assertFalse(model.state.value.notifications.isAsking)
     }
 
     @Test fun aSlowServerDoesNotOutlastTheBudget() = runTest {
         val engine = NotifyEngine(FakeEngine(listOf(FakeEngine.gmail)))
         engine.checkDelay = 2_000
+        engine.deadlines["g1"] = now + 240_000
         val scheduler = FakeScheduler()
         val model = notifyingModel(engine, this, scheduler = scheduler, dispatcher = Dispatchers.IO)
         val started = System.nanoTime()
