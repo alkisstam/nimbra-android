@@ -13,7 +13,6 @@
     <string name="shown">Näkyvissä</string>
     <string name="hidden">Piilotettu</string>
     <string name="only_if_nobody_replies">Vain jos kukaan ei vastaa</string>
-    <string name="snooze_day">Päivä</string>
     <string name="snooze_time">Aika</string>
     <string name="snooze_time_hint">Aika, kuten 4:30 PM, 16.30 tai 12.00</string>
     <string name="not_a_time">Se ei ole aika.</string>

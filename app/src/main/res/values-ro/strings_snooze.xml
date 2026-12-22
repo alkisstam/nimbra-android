@@ -13,7 +13,6 @@
     <string name="shown">Afișat</string>
     <string name="hidden">Ascuns</string>
     <string name="only_if_nobody_replies">Doar dacă nu răspunde nimeni</string>
-    <string name="snooze_day">Zi</string>
     <string name="snooze_time">Ora</string>
     <string name="snooze_time_hint">O oră, de exemplu 16:30 sau 4:30 PM</string>
     <string name="not_a_time">Aceasta nu este o oră.</string>

@@ -121,4 +121,5 @@
     <string name="reset_to_saved_signature">Obnovit uložený podpis</string>
     <string name="draft_deleted_elsewhere">Tento koncept byl smazán z jiného zařízení. Piš dál a uloží se jako nový koncept.</string>
     <string name="draft_sent_elsewhere">Tato zpráva už byla odeslána z jiného zařízení. Piš dál a změny se uloží jako nový koncept.</string>
+    <string name="draft_not_saved">Tento koncept se nepodařilo uložit. Zkontroluj připojení a zavři ho znovu, aby se uložil.</string>
 </resources>

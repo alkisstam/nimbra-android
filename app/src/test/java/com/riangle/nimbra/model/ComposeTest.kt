@@ -215,6 +215,63 @@ class ComposeTest {
         assertTrue(engine.base.calls.contains("deleteDraft g1 d1"))
     }
 
+    @Test fun aDraftThatCouldNotBeSavedOnClosingComesBack() = runTest {
+        val (model, engine) = started()
+        val composer = composer()
+        composer.subject = "Plans"
+        composer.changed()
+        composer.isKeptDraft = true
+        model.present(composer)
+        engine.fail("saveDraft", NimbraException.Offline())
+
+        model.close(composer)
+        runCurrent()
+
+        assertSame(composer, model.state.value.composer)
+        assertEquals(Words.Resource(R.string.draft_not_saved), composer.notice)
+        // Closing asks again, so it can be deleted while nothing can be saved.
+        assertFalse(composer.isKeptDraft)
+
+        model.close(composer)
+        runCurrent()
+        assertNull(model.state.value.composer)
+        assertEquals("d1", composer.draftId)
+    }
+
+    @Test fun aDraftThatCouldNotBeSavedWaitsForTheComposerOpenedOverIt() = runTest {
+        val (model, engine) = started()
+        val first = composer()
+        first.subject = "First"
+        first.changed()
+        model.present(first)
+        engine.fail("saveDraft", NimbraException.Offline())
+        val second = composer()
+
+        model.present(second)
+        runCurrent()
+        assertSame(second, model.state.value.composer)
+
+        model.close(second)
+        runCurrent()
+        assertSame(first, model.state.value.composer)
+    }
+
+    @Test fun leavingTheAppSavesTheOpenDraftAtOnce() = runTest {
+        val (model, engine) = started()
+        val composer = composer()
+        model.present(composer)
+        composer.subject = "Plans"
+        model.composerChanged(composer)
+
+        model.enteredBackground()
+        runCurrent()
+
+        assertEquals("d1", composer.draftId)
+        assertSame(composer, model.state.value.composer)
+        advanceTimeBy(5_000)
+        assertEquals(1, engine.savedDrafts.size)
+    }
+
     @Test fun anEmptyComposerClosesWithoutADraft() = runTest {
         val (model, engine) = started()
         model.close(composer())

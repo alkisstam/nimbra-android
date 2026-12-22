@@ -116,6 +116,30 @@ class MailboxesTest {
         assertEquals(1, engine.calls.count { it.startsWith("loadMore") })
     }
 
+    @Test fun anEveryAccountListGoesBackToOnePageWhenOpenedAgain() = runTest {
+        val engine = FakeEngine(listOf(gmail, imap))
+        val sent = ListingKey.every(Mailbox.Sent)
+        engine.every[Mailbox.Sent] = (1..90).map { row("t$it", account = "g1") }
+        val model = started(engine, this)
+        fun asked() = engine.calls.last { it.startsWith("everyMailbox sent") }.substringAfterLast(' ')
+
+        model.showListing(sent)
+        model.loadMoreMailbox(sent)
+        assertEquals("60", asked())
+        // Back from one of its threads: as far as it was scrolled.
+        model.showListing(sent)
+        assertEquals("60", asked())
+        // Pulled down, so at its top.
+        model.refreshCountingNew(sent)
+        assertEquals("30", asked())
+
+        model.loadMoreMailbox(sent)
+        assertEquals("60", asked())
+        model.showListing(ListingKey("i1", Mailbox.Inbox))
+        model.showListing(sent)
+        assertEquals("30", asked())
+    }
+
     @Test fun anExpiredChangeFeedIsListedAfresh() = runTest {
         val engine = FakeEngine(listOf(imap))
         engine.cached[ListingKey("i1", Mailbox.Inbox)] = listOf(row("a"))

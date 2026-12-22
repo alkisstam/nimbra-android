@@ -29,6 +29,7 @@ suspend fun AppModel.deleteForever(key: ThreadKey): DeleteOutcome {
     val host = host ?: return DeleteOutcome.Failed
     val before = _state.value
     remove(key)
+    val after = _state.value
     val outcome = try {
         host.call { engine ->
             try {
@@ -42,12 +43,12 @@ suspend fun AppModel.deleteForever(key: ThreadKey): DeleteOutcome {
             }
         }
     } catch (error: MailError) {
-        putBack(before)
+        putBack(key, before, after)
         handle(error, key.accountId, report = true)
         return DeleteOutcome.Failed
     }
     if (outcome == DeleteOutcome.NeedsFullAccess) {
-        putBack(before)
+        putBack(key, before, after)
         return outcome
     }
     reached(key.accountId)

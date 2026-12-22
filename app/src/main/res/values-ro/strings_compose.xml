@@ -113,4 +113,5 @@
     <string name="reset_to_saved_signature">Revino la semnătura salvată</string>
     <string name="draft_deleted_elsewhere">Ciorna a fost ștearsă de pe alt dispozitiv. Continuați să scrieți pentru a o salva ca ciornă nouă.</string>
     <string name="draft_sent_elsewhere">Mesajul a fost deja trimis de pe alt dispozitiv. Continuați să scrieți pentru a salva modificările ca ciornă nouă.</string>
+    <string name="draft_not_saved">Ciorna nu a putut fi salvată. Verificați conexiunea, apoi închideți-o din nou pentru a o salva.</string>
 </resources>

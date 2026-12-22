@@ -13,7 +13,6 @@
     <string name="shown">Показано</string>
     <string name="hidden">Приховано</string>
     <string name="only_if_nobody_replies">Лише якщо ніхто не відповість</string>
-    <string name="snooze_day">День</string>
     <string name="snooze_time">Час</string>
     <string name="snooze_time_hint">Час, як-от 4:30 PM або 16:30</string>
     <string name="not_a_time">Це не час.</string>

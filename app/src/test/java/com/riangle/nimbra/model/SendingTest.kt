@@ -174,13 +174,13 @@ class SendingTest {
 
         model.cancelScheduled(model.state.value.scheduledSends["g1"]!![0], "g1")
         assertTrue(model.state.value.scheduledSends["g1"]!!.isEmpty())
-        assertNull(model.outboxDeadline())
+        assertNull(model.nextDeadline())
     }
 
-    @Test fun theOutboxDeadlineIsTheSoonestRetry() = runTest {
+    @Test fun theNextDeadlineIsTheSoonestRetry() = runTest {
         val (model, engine) = started()
         engine.waiting["g1"] = 1
-        assertEquals(testScheduler.currentTime + 15_000, model.outboxDeadline())
+        assertEquals(testScheduler.currentTime + 15_000, model.nextDeadline())
     }
 
     @Test fun aSentReplyMarksItsConversationDoneWhenChosen() = runTest {

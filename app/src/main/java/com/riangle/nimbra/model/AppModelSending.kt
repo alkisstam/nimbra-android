@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.update
 // itself: it goes to Drafts, and the toast says to check Sent. Send later keeps the draft for a
 // time; Nimbra sends it when it next runs at or after it.
 //
-// `catchUpOutbox()` and `outboxDeadline()`, what background work calls, are in AppModelComposeHooks.
+// `catchUpOutbox()`, what background work calls, is in AppModelComposeHooks.
 
 // Send
 
@@ -73,7 +73,7 @@ suspend fun AppModel.undoSend(id: Long): Boolean {
     _state.update { state -> state.copy(outbox = state.outbox.filter { it.id != id }) }
     dismissToast()
     item.composer.isSending = false
-    presentAgain(item.composer)
+    present(item.composer)
     return true
 }
 
@@ -120,7 +120,7 @@ private suspend fun AppModel.delivered(outcome: SendOutcome, item: OutboxItem) {
             if (undone) {
                 item.composer.isSending = false
                 item.composer.notice = Words.Resource(R.string.not_sent_because, listOf(outcome.message))
-                presentAgain(item.composer)
+                present(item.composer)
             } else {
                 val saved = engine(account) { send.saveToDrafts() }
                 show(Toast(Toast.What.NotSent(subject, saved != null), durationMs = Toast.TELLING_MS))
@@ -144,12 +144,6 @@ internal suspend fun AppModel.doneAfterAnswer(composer: Composer) {
     val preferences = _state.value.preferences ?: loadPreferences() ?: return
     if (!preferences.doneAfterAnswer || !_state.value.isListedInInbox(answered)) return
     markDone(answered)
-}
-
-private fun AppModel.presentAgain(composer: Composer) {
-    val open = _state.value.composer
-    if (open != null && open.id != composer.id) close(open)
-    _state.update { it.copy(composer = composer) }
 }
 
 // Waiting for the connection

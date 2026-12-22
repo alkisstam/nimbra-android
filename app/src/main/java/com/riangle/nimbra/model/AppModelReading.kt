@@ -422,7 +422,6 @@ suspend fun AppModel.moveToInbox(key: ThreadKey): Removal? {
         val index = value.threads.indexOfFirst { it.isThread(key, listing) }
         if (index < 0) null else Removal.Place(listing, index, value.threads[index])
     }
-    val before = state.listings
     // Back in the inbox: no longer kept out of it, only out of where it now left.
     forgetLeft(key)
     _state.update { now ->
@@ -432,11 +431,11 @@ suspend fun AppModel.moveToInbox(key: ThreadKey): Removal? {
         })
     }
     noteLeft(key, places.map { it.listing })
+    val after = _state.value
     val outcome = engine(key.accountId, report = true) { it.moveToInbox(key.accountId, key.threadId, from) }
     when (outcome) {
         null -> {
-            _state.update { it.copy(listings = before) }
-            forgetLeft(key)
+            putBack(key, state, after)
             return null
         }
         ActionOutcome.DONE -> reached(key.accountId)

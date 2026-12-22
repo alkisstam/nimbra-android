@@ -23,6 +23,7 @@ import com.riangle.nimbra.engine.EngineHost
 import com.riangle.nimbra.engine.MailEngine
 import com.riangle.nimbra.engine.NetworkPath
 import com.riangle.nimbra.engine.OAuthConfig
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -171,7 +172,11 @@ class FakeNotifier : Notifier {
     /** Scheduled for their time and not shown yet, by id. */
     val pending = linkedMapOf<String, MailNotification>()
 
+    /** Each post waits for it (the app stopped before anything shows). */
+    var gate: CompletableDeferred<Unit>? = null
+
     override suspend fun post(notification: MailNotification) {
+        gate?.await()
         if (notification.fireAtMs != null) {
             pending[notification.id] = notification
             return

@@ -112,4 +112,5 @@
     <string name="reset_to_saved_signature">Rétablir la signature enregistrée</string>
     <string name="draft_deleted_elsewhere">Ce brouillon a été supprimé depuis un autre appareil. Continuez à écrire pour l’enregistrer comme nouveau brouillon.</string>
     <string name="draft_sent_elsewhere">Ce message a déjà été envoyé depuis un autre appareil. Continuez à écrire pour enregistrer vos modifications comme nouveau brouillon.</string>
+    <string name="draft_not_saved">Ce brouillon n’a pas pu être enregistré. Vérifiez votre connexion, puis fermez-le à nouveau pour l’enregistrer.</string>
 </resources>

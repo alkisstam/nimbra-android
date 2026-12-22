@@ -105,4 +105,5 @@
     <string name="reset_to_saved_signature">Gendan den gemte signatur</string>
     <string name="draft_deleted_elsewhere">Denne kladde blev slettet fra en anden enhed. Skriv videre for at gemme den som en ny kladde.</string>
     <string name="draft_sent_elsewhere">Denne besked er allerede sendt fra en anden enhed. Skriv videre for at gemme dine ændringer som en ny kladde.</string>
+    <string name="draft_not_saved">Denne kladde kunne ikke gemmes. Tjek din forbindelse, og luk den igen for at gemme den.</string>
 </resources>

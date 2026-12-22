@@ -121,4 +121,5 @@
     <string name="reset_to_saved_signature">Повернути збережений підпис</string>
     <string name="draft_deleted_elsewhere">Цю чернетку видалено на іншому пристрої. Пишіть далі, щоб зберегти її як нову чернетку.</string>
     <string name="draft_sent_elsewhere">Цей лист уже надіслано з іншого пристрою. Пишіть далі, щоб зберегти зміни як нову чернетку.</string>
+    <string name="draft_not_saved">Не вдалося зберегти цю чернетку. Перевірте з’єднання й закрийте її ще раз, щоб зберегти.</string>
 </resources>

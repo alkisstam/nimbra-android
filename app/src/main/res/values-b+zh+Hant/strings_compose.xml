@@ -97,4 +97,5 @@
     <string name="reset_to_saved_signature">恢復已儲存的簽名</string>
     <string name="draft_deleted_elsewhere">此草稿已在其他裝置上刪除。繼續撰寫即可將它儲存為新草稿。</string>
     <string name="draft_sent_elsewhere">此郵件已從其他裝置寄出。繼續撰寫即可將你的變更儲存為新草稿。</string>
+    <string name="draft_not_saved">無法儲存此草稿。請檢查網路連線，然後再次關閉以儲存。</string>
 </resources>

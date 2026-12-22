@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.update
 data class SearchState(
     /** Each row names its account. */
     val results: List<ThreadRow> = emptyList(),
+    /** Counts the searches: a thread put back belongs only among the results it left. */
+    val run: Int = 0,
     /** Where the server's next page starts; null at the end. */
     val nextPage: String? = null,
     /** The server is being asked. */
@@ -98,7 +100,7 @@ fun AppState.localMatches(query: String, accountId: String, limit: Int = 8): Lis
 /** Shows the device's matches for what is typed, at once. */
 fun AppModel.showLocalMatches(query: String) {
     val account = _state.value.searchedAccount ?: return
-    _state.update { it.copy(search = it.search.copy(results = it.localMatches(query, account))) }
+    _state.update { it.copy(search = it.search.copy(results = it.localMatches(query, account), run = it.search.run + 1)) }
 }
 
 /**
@@ -110,11 +112,11 @@ suspend fun AppModel.find(typed: String, anywhere: Boolean = false) {
     val query = SearchAnywhere.query(trimmed, anywhere)
     val account = _state.value.searchedAccount
     if (account == null || trimmed.isEmpty()) {
-        _state.update { it.copy(search = it.search.copy(results = emptyList(), nextPage = null, isFinding = false)) }
+        _state.update { it.copy(search = it.search.copy(results = emptyList(), run = it.search.run + 1, nextPage = null, isFinding = false)) }
         return
     }
     val local = _state.value.localMatches(trimmed, account)
-    _state.update { it.copy(search = it.search.copy(results = local, nextPage = null)) }
+    _state.update { it.copy(search = it.search.copy(results = local, run = it.search.run + 1, nextPage = null)) }
     // One letter is too little to ask the server about.
     if (trimmed.length < 2) return
     _state.update { it.copy(search = it.search.copy(isFinding = true)) }
@@ -150,9 +152,6 @@ suspend fun AppModel.findMore(typed: String, anywhere: Boolean = false) {
         _state.update { it.copy(search = it.search.copy(isFinding = false)) }
     }
 }
-
-/** Search closed: nothing of it stays. */
-fun AppModel.clearSearch() = _state.update { it.copy(search = SearchState()) }
 
 /**
  * A search tip shown while the search field is empty: what to type, and what it finds. The

@@ -105,4 +105,5 @@
     <string name="reset_to_saved_signature">Tilbakestill til lagret signatur</string>
     <string name="draft_deleted_elsewhere">Dette utkastet ble slettet fra en annen enhet. Fortsett å skrive for å lagre det som et nytt utkast.</string>
     <string name="draft_sent_elsewhere">Denne meldingen er allerede sendt fra en annen enhet. Fortsett å skrive for å lagre endringene som et nytt utkast.</string>
+    <string name="draft_not_saved">Dette utkastet kunne ikke lagres. Sjekk tilkoblingen, og lukk det igjen for å lagre det.</string>
 </resources>

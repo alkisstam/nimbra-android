@@ -57,13 +57,15 @@ suspend fun AppModel.stayOnTime() {
 internal const val OUTBOX_CATCH_UP_MS = 300_000L
 
 /**
- * Going to the background: the badge, the snoozes' returns, what waits written, and the next
- * refresh asked for. What
+ * Going to the background: the open draft saved without waiting for a pause in typing, the
+ * badge, the snoozes' returns, what waits written, and the next refresh asked for. What
  * the outbox says meanwhile (sent, waiting, gone to Drafts) is kept for the toast until the app
  * is back ([enteredForeground]); nothing is posted for it.
  */
 fun AppModel.enteredBackground() {
     inBackground = true
+    // On its own: a slow server holds up nothing below.
+    _state.value.composer?.let { work.launch { saveDraft(it) } }
     work.launch {
         updateBadge()
         scheduleSnoozeReturns()
@@ -119,21 +121,20 @@ internal suspend fun AppModel.openEngine(): Boolean {
     return true
 }
 
-/** Asks for the next refresh: at the soonest deadline, no later than the check interval. Disk. */
+/**
+ * Asks for a refresh at the soonest deadline (a snooze, a send later, a retry), never sooner than
+ * a minute from now. With none, the periodic refresh is enough: new mail waits for it. Disk.
+ */
 internal suspend fun AppModel.scheduleBackgroundRefresh() {
     if (_state.value.accounts.isEmpty()) return
-    val deadline = nextDeadline()
-    val interval = engine(null) { it.checkIntervalSeconds() } ?: 300u
-    upkeep.scheduler.schedule(BackgroundRefresh.earliest(upkeep.now(), listOfNotNull(deadline), interval.toLong() * 1000))
+    val deadline = nextDeadline() ?: return
+    upkeep.scheduler.schedule(maxOf(deadline, upkeep.now() + 60_000))
 }
 
-/**
- * The soonest snooze, send later or retry of every account, and the outbox's
- * (Compose's `outboxDeadline`), in ms since 1970. Disk.
- */
+/** The soonest snooze, send later or retry of every account, in ms since 1970. Disk. */
 internal suspend fun AppModel.nextDeadline(): Long? {
     val ids = _state.value.accounts.map { it.id }
-    val pending = engine(null) { engine ->
+    return engine(null) { engine ->
         ids.mapNotNull { id ->
             try {
                 engine.pendingWork(id).nextDeadlineMs
@@ -142,5 +143,4 @@ internal suspend fun AppModel.nextDeadline(): Long? {
             }
         }.minOrNull()
     }
-    return listOfNotNull(pending, outboxDeadline()).minOrNull()
 }

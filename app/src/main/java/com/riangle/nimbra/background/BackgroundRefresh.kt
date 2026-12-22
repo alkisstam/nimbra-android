@@ -30,16 +30,6 @@ object BackgroundRefresh {
     /** The longest a refresh's work runs before what it changed is written (WorkManager allows ten minutes). */
     val budget: Duration = 1.minutes
 
-    /**
-     * The earliest a refresh should run: at the soonest deadline the engine knows of (a
-     * snooze, a send later, a retry), and no later than the check interval from now; never
-     * sooner than a minute from now. Android may run it later still.
-     */
-    fun earliest(nowMs: Long, deadlinesMs: List<Long>, checkIntervalMs: Long): Long {
-        val soonest = minOf(deadlinesMs.minOrNull() ?: Long.MAX_VALUE, nowMs + checkIntervalMs)
-        return maxOf(soonest, nowMs + 60_000)
-    }
-
     private val online = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
     /** The periodic refresh, kept as it is when it is already there. At launch. */

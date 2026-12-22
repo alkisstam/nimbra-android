@@ -78,6 +78,8 @@ internal suspend fun AppModel.refreshCounts(accountId: String) {
 
 /** A mailbox's list (every account's for an every-account key): from the device, then up to date. */
 fun AppModel.showListing(key: ListingKey) {
+    // Another list was shown since: from the top again. Back from a thread, as far as it was scrolled.
+    if (key.isEveryAccount && key != _state.value.lastShown) everyPerAccount.remove(key.mailbox)
     listShown(key)
     // Sent opened: the copies an IMAP account kept go in it now.
     fileSentCopiesShown(key)

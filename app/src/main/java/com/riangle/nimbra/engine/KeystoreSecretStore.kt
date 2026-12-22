@@ -5,6 +5,7 @@ import android.security.keystore.KeyProperties
 import com.riangle.nimbra.core.SecretException
 import com.riangle.nimbra.core.SecretStore
 import java.io.File
+import java.io.FileOutputStream
 import java.security.KeyStore
 import java.security.MessageDigest
 import javax.crypto.Cipher
@@ -51,7 +52,11 @@ class KeystoreSecretStore(private val folder: File) : SecretStore {
         val file = fileFor(service, account)
         attempt("write") {
             val part = File(folder, file.name + ".part")
-            part.writeBytes(sealed)
+            // On disk before it takes the old one's place: a power cut must not leave it empty.
+            FileOutputStream(part).use {
+                it.write(sealed)
+                it.fd.sync()
+            }
             if (!part.renameTo(file)) {
                 part.delete()
                 error("rename failed")

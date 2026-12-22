@@ -105,4 +105,5 @@
     <string name="reset_to_saved_signature">Palauta tallennettu allekirjoitus</string>
     <string name="draft_deleted_elsewhere">Tämä luonnos poistettiin toisella laitteella. Jatka kirjoittamista, niin se tallennetaan uutena luonnoksena.</string>
     <string name="draft_sent_elsewhere">Tämä viesti lähetettiin jo toisella laitteella. Jatka kirjoittamista, niin muutoksesi tallennetaan uutena luonnoksena.</string>
+    <string name="draft_not_saved">Tätä luonnosta ei voitu tallentaa. Tarkista yhteys ja tallenna se sulkemalla se uudelleen.</string>
 </resources>
