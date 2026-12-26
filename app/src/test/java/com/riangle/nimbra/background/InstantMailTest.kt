@@ -1,5 +1,6 @@
 package com.riangle.nimbra.background
 
+import com.riangle.nimbra.core.NimbraException
 import com.riangle.nimbra.core.WatchOutcome
 import com.riangle.nimbra.engine.EngineHost
 import com.riangle.nimbra.engine.OAuthConfig
@@ -98,6 +99,28 @@ class InstantMailTest {
         network.available.value = true
         runCurrent()
         assertEquals(1, refreshes)
+        staying.cancel()
+    }
+
+    @Test fun aConnectionThatCouldNotStartIsTriedAgainOnceThereIsANetwork() = runTest {
+        // After a restart: no network yet, so the account's connection fails to open.
+        network.available.value = false
+        engine.base.failing["watch"] = NimbraException.Offline()
+        val staying = staying()
+        advanceTimeBy(FRONT_LETS_GO_MS * 2)
+        assertEquals(1, engine.base.calls.count { it == "watch i1" })
+        assertEquals(0, refreshes)
+
+        engine.base.failing.remove("watch")
+        network.available.value = true
+        runCurrent()
+        // The network coming back refreshes by itself; what counts here is what comes after.
+        val before = refreshes
+        hears(WatchOutcome.TIMED_OUT)
+        advanceTimeBy(FRONT_LETS_GO_MS)
+        assertEquals(2, engine.base.calls.count { it == "watch i1" })
+        // What came before it connected is caught up with.
+        assertEquals(before + 1, refreshes)
         staying.cancel()
     }
 
