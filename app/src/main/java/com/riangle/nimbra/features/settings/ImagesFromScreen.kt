@@ -32,6 +32,7 @@ import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
 import com.riangle.nimbra.design.RowDivider
 import com.riangle.nimbra.design.SheetLeading
+import com.riangle.nimbra.design.onSwipeTint
 import com.riangle.nimbra.model.AppModel
 import com.riangle.nimbra.model.AppState
 import com.riangle.nimbra.model.loadPreferences
@@ -85,7 +86,7 @@ private fun EntryRow(entry: String, divider: Boolean, onRemove: () -> Unit) {
             enableDismissFromStartToEnd = false,
             backgroundContent = {
                 Box(Modifier.fillMaxSize().background(colors.accentRose).padding(end = 20.dp), contentAlignment = Alignment.CenterEnd) {
-                    Icon(NimbraIcon.Trash, tint = colors.onAccent)
+                    Icon(NimbraIcon.Trash, tint = onSwipeTint(colors.accentRose))
                 }
             },
         ) {

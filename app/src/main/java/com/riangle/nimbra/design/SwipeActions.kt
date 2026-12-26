@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -73,15 +74,23 @@ enum class SwipeRole {
     /** Star or unstar. */
     Star;
 
-    val tint: Color
-        @Composable get() = when (this) {
-            Done -> NimbraTheme.colors.accentMint
-            Snooze -> NimbraTheme.colors.accentAmber
-            Destructive -> NimbraTheme.colors.accentRose
-            Read -> NimbraTheme.colors.accentSky
-            Star -> NimbraTheme.colors.accent
-        }
+    fun tint(colors: NimbraColors): Color = when (this) {
+        Done -> colors.accentMint
+        Snooze -> colors.accentAmber
+        Destructive -> colors.accentRose
+        Read -> colors.accentSky
+        Star -> colors.accent
+    }
 }
+
+/**
+ * What is written on a swipe's [tint]: black or white, whichever reads better. One of the two
+ * is always at least 4.5:1, so a label is readable in every theme, light and dark.
+ */
+fun onSwipeTint(tint: Color): Color = if (tint.luminance() > EVEN_LUMINANCE) Color.Black else Color.White
+
+/** The luminance black and white contrast with equally (WCAG's formula). */
+private const val EVEN_LUMINANCE = 0.179f
 
 /**
  * One button behind a swiped row: a 20 dp glyph over a short label, on its role's colour, with
@@ -365,12 +374,13 @@ private fun BoxScope.SwipeButtons(
 
 /**
  * A swipe button: a capsule (so a narrow button stays one), the icon over its Caption label in
- * On Accent, the label fading in from 56 dp to its full 72. Stretched by a full swipe, the icon
+ * [onSwipeTint], the label fading in from 56 dp to its full 72. Stretched by a full swipe, the icon
  * and label sit side by side, 20 in from the content's side.
  */
 @Composable
 private fun SwipeButton(action: SwipeAction, width: Float, stretch: Float, isLeading: Boolean, tap: () -> Unit, modifier: Modifier) {
-    val colors = NimbraTheme.colors
+    val tint = action.role.tint(NimbraTheme.colors)
+    val onTint = onSwipeTint(tint)
     val grown = min(max(width / 36f, 0f), 1f)
     val labelShown = min(max((width - 56f) / (SwipeMetrics.BUTTON_WIDTH - 56f), 0f), 1f)
     Box(
@@ -378,7 +388,7 @@ private fun SwipeButton(action: SwipeAction, width: Float, stretch: Float, isLea
             .width(max(width, 0f).dp)
             .fillMaxHeight()
             .clip(CircleShape)
-            .background(action.role.tint, CircleShape)
+            .background(tint, CircleShape)
             .clickable(role = Role.Button, onClick = tap)
             .semantics { contentDescription = action.accessibilityName },
         contentAlignment = Alignment.Center,
@@ -389,9 +399,9 @@ private fun SwipeButton(action: SwipeAction, width: Float, stretch: Float, isLea
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
         ) {
-            Icon(action.icon, size = 20.dp, tint = colors.onAccent, modifier = Modifier.scale(0.5f + 0.5f * grown))
+            Icon(action.icon, size = 20.dp, tint = onTint, modifier = Modifier.scale(0.5f + 0.5f * grown))
             if (labelShown > 0f) {
-                Text(action.title, style = NimbraTextStyle.Caption.style, color = colors.onAccent, maxLines = 1, softWrap = false, modifier = Modifier.alpha(labelShown))
+                Text(action.title, style = NimbraTextStyle.Caption.style, color = onTint, maxLines = 1, softWrap = false, modifier = Modifier.alpha(labelShown))
             }
         }
         // Stretched: side by side, by the content.
@@ -405,8 +415,8 @@ private fun SwipeButton(action: SwipeAction, width: Float, stretch: Float, isLea
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(action.icon, size = 20.dp, tint = colors.onAccent)
-                Text(action.title, style = NimbraTextStyle.Footnote.style, color = colors.onAccent, maxLines = 1, softWrap = false)
+                Icon(action.icon, size = 20.dp, tint = onTint)
+                Text(action.title, style = NimbraTextStyle.Footnote.style, color = onTint, maxLines = 1, softWrap = false)
             }
         }
     }
