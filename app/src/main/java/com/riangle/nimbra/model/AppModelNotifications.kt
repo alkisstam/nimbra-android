@@ -106,6 +106,19 @@ fun AppModel.setNotifies(on: Boolean, accountId: String) {
     work.launch { scheduleSnoozeReturns() }
 }
 
+/**
+ * Settings › Notifications › Instant new mail, kept on this phone. It only runs while Nimbra
+ * may notify, so turning it on asks when Android never did.
+ */
+fun AppModel.setInstantMail(on: Boolean) {
+    device.settings.instantMail = on
+    _state.update { it.copy(settings = it.settings.copy(instantMail = on)) }
+    work.launch {
+        if (on && upkeep.notifier.permission() == NotificationPermission.NotAsked) allowNotifications()
+        upkeep.updateInstantMail()
+    }
+}
+
 // New mail
 
 /**

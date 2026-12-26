@@ -16,4 +16,10 @@
     <string name="notification_delete">Slett</string>
     <string name="notification_channel_mail">Ny e-post</string>
     <string name="notification_channel_mail_about">Én rolig varsling for hver nye samtale, med avsender og emne.</string>
+
+    <string name="instant_mail">Ny e-post med en gang</string>
+    <string name="instant_mail_running">Venter på ny e-post</string>
+    <string name="instant_mail_battery">Tillat ubegrenset batteribruk</string>
+    <string name="instant_mail_battery_footnote">Android kan sette tilkoblingen på pause mens telefonen hviler. Trykk på Batteri på neste skjerm og velg Ubegrenset for å holde den åpen.</string>
+    <string name="instant_mail_footnote">Holder en tilkobling til e-postserverne dine åpen mens Nimbra er lukket, så du varsles om ny e-post med en gang. Android viser et stille varsel imens, og det bruker mer batteri. Kontoer som er logget på med Google, sjekkes fortsatt omtrent hvert 15. minutt.</string>
 </resources>

@@ -15,4 +15,10 @@
     <string name="notification_delete">删除</string>
     <string name="notification_channel_mail">新邮件</string>
     <string name="notification_channel_mail_about">每个新对话一条安静的通知，包含发件人和主题。</string>
+
+    <string name="instant_mail">即时新邮件</string>
+    <string name="instant_mail_running">正在等待新邮件</string>
+    <string name="instant_mail_battery">允许不受限制地使用电池</string>
+    <string name="instant_mail_battery_footnote">手机闲置时，Android 可能会暂停连接。要保持连接，请在下一个屏幕上点按“电池”，然后选择“不受限制”。</string>
+    <string name="instant_mail_footnote">Nimbra 关闭时仍与邮件服务器保持连接，新邮件会立即通知。运行期间 Android 会显示一条静音通知，并且耗电会增加。通过 Google 登录的账户仍约每 15 分钟检查一次。</string>
 </resources>

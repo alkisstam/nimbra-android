@@ -18,7 +18,7 @@ import kotlinx.serialization.json.putJsonObject
 
 /**
  * What the app keeps on this phone beside the engine's preferences (iOS: its `@AppStorage`
- * keys): the theme and its colors, the swipe actions, Inbox type and Inbox zero's look, the Contacts switch, Anonymous usage counts, where the
+ * keys): the theme and its colors, the swipe actions, Inbox type and Inbox zero's look, the Contacts switch, Instant new mail, Anonymous usage counts, where the
  * inbox was left (an account id and a category), and which accounts' inboxes were listed once. Nothing about mail. [preferences] null keeps it all in memory (the tests and previews).
  *
  * Every setting a person changes in Settings goes in Settings › Backup too: a new one here is
@@ -71,6 +71,11 @@ class DeviceSettings(
     var contactsOn: Boolean
         get() = flag(preferences, CONTACTS, false)
         set(value) = put(preferences, CONTACTS, value)
+
+    /** Settings › Notifications › Instant new mail ([com.riangle.nimbra.background.InstantMail]): off until turned on, as it uses more battery. */
+    var instantMail: Boolean
+        get() = flag(preferences, INSTANT_MAIL, false)
+        set(value) = put(preferences, INSTANT_MAIL, value)
 
     /** Settings › Privacy & Security › Anonymous usage counts: on unless turned off. */
     var usageCounts: Boolean
@@ -145,6 +150,7 @@ class DeviceSettings(
         internal const val APPEARANCE = "appearance"
         internal const val THEME_COLORS = "themeColors"
         internal const val CONTACTS = "contacts"
+        internal const val INSTANT_MAIL = "instantMail"
         /** iOS's `@AppStorage` key. */
         private const val INBOX_TYPE = "InboxType"
         private const val ZERO_LOOK = "InboxZeroLook"
@@ -195,6 +201,8 @@ data class PhoneSettings(
      */
     val contacts: Boolean,
     val usageCounts: Boolean,
+    /** Settings › Notifications › Instant new mail. */
+    val instantMail: Boolean,
     /** Settings › Notifications › Notification buttons. */
     val notificationButtons: List<NotificationButton>,
     /**
@@ -217,6 +225,7 @@ data class PhoneSettings(
         }
         put(Key.CONTACTS, contacts)
         put(Key.USAGE_COUNTS, usageCounts)
+        put(Key.INSTANT_MAIL, instantMail)
         putJsonArray(Key.NOTIFICATION_BUTTONS) { notificationButtons.forEach { add(JsonPrimitive(it.saved)) } }
         putJsonObject(Key.NOTIFIES) { notifies.toSortedMap().forEach { (address, on) -> put(address, on) } }
     }
@@ -240,6 +249,7 @@ data class PhoneSettings(
             accountColors = backup.flag(Key.ACCOUNT_COLORS) ?: accountColors,
             contacts = backup.flag(Key.CONTACTS) ?: contacts,
             usageCounts = backup.flag(Key.USAGE_COUNTS) ?: usageCounts,
+            instantMail = backup.flag(Key.INSTANT_MAIL) ?: instantMail,
             notificationButtons = buttons(backup[Key.NOTIFICATION_BUTTONS]) ?: notificationButtons,
             notifies = notifiesNow ?: notifies,
         )
@@ -258,6 +268,7 @@ data class PhoneSettings(
         const val SWIPE_LEFT_FULL = "leftFull"
         const val CONTACTS = DeviceSettings.CONTACTS
         const val USAGE_COUNTS = UsageCounts.ON_KEY
+        const val INSTANT_MAIL = DeviceSettings.INSTANT_MAIL
         const val NOTIFICATION_BUTTONS = "notificationButtons"
         const val NOTIFIES = "notifies"
     }

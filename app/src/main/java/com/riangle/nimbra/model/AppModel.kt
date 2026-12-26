@@ -301,7 +301,7 @@ class AppModel(
             inboxType = device.settings.inboxType,
             zeroLook = device.settings.zeroLook,
             accountColors = device.settings.accountColors,
-            settings = SettingsState(usageCounts = device.settings.usageCounts),
+            settings = SettingsState(usageCounts = device.settings.usageCounts, instantMail = device.settings.instantMail),
         ),
     )
     val state: StateFlow<AppState> = _state.asStateFlow()

@@ -18,4 +18,10 @@
     <string name="notification_delete">Видалити</string>
     <string name="notification_channel_mail">Нова пошта</string>
     <string name="notification_channel_mail_about">Одне тихе сповіщення для кожної нової розмови, з відправником і темою.</string>
+
+    <string name="instant_mail">Нова пошта одразу</string>
+    <string name="instant_mail_running">Очікування нової пошти</string>
+    <string name="instant_mail_battery">Дозволити необмежене використання батареї</string>
+    <string name="instant_mail_battery_footnote">Android може призупиняти з’єднання, поки телефон не використовується. Щоб воно лишалося відкритим, на наступному екрані торкніться «Батарея» і виберіть «Не обмежено».</string>
+    <string name="instant_mail_footnote">Тримає з’єднання з поштовими серверами, поки Nimbra закрита, тож про нову пошту ви дізнаєтеся одразу. Весь цей час Android показує беззвучне сповіщення, а батарея витрачається швидше. Облікові записи з входом через Google і далі перевіряються приблизно раз на 15 хвилин.</string>
 </resources>

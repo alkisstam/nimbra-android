@@ -15,4 +15,10 @@
     <string name="notification_delete">削除</string>
     <string name="notification_channel_mail">新着メール</string>
     <string name="notification_channel_mail_about">新しい会話ごとに、送信者と件名を添えた控えめな通知を1件届けます。</string>
+
+    <string name="instant_mail">新着メールをすぐに通知</string>
+    <string name="instant_mail_running">新着メールを待機中</string>
+    <string name="instant_mail_battery">バッテリーの無制限の使用を許可</string>
+    <string name="instant_mail_battery_footnote">スマートフォンの休止中、Androidが接続を一時停止することがあります。接続を保つには、次の画面で「バッテリー」をタップし、「制限なし」を選んでください。</string>
+    <string name="instant_mail_footnote">Nimbraを閉じている間もメールサーバーへの接続を保ち、新着メールをすぐに通知します。動作中はAndroidに無音の通知が表示され、バッテリーの消費が増えます。Googleでログインしたアカウントは、引き続き約15分ごとに確認します。</string>
 </resources>

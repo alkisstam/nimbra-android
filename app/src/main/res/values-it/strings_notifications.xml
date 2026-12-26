@@ -17,4 +17,10 @@
     <string name="notification_delete">Elimina</string>
     <string name="notification_channel_mail">Nuova posta</string>
     <string name="notification_channel_mail_about">Una notifica discreta per ogni nuova conversazione, con mittente e oggetto.</string>
+
+    <string name="instant_mail">Nuova posta immediata</string>
+    <string name="instant_mail_running">In attesa di nuova posta</string>
+    <string name="instant_mail_battery">Consenti uso della batteria senza restrizioni</string>
+    <string name="instant_mail_battery_footnote">Android può sospendere la connessione mentre il telefono è a riposo. Per tenerla aperta, tocca Batteria nella schermata successiva e scegli Senza restrizioni.</string>
+    <string name="instant_mail_footnote">Tiene aperta una connessione ai tuoi server di posta mentre Nimbra è chiusa, così la nuova posta viene notificata subito. Android mostra una notifica silenziosa mentre è attiva e la batteria si consuma di più. Gli account con accesso Google vengono comunque controllati ogni 15 minuti circa.</string>
 </resources>

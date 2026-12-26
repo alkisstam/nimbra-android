@@ -89,6 +89,7 @@ internal fun AppModel.phoneSettings(): PhoneSettings {
         accountColors = device.settings.accountColors,
         contacts = device.settings.contactsOn,
         usageCounts = device.settings.usageCounts,
+        instantMail = device.settings.instantMail,
         notificationButtons = upkeep.store.buttons,
         notifies = _state.value.accounts.associate { it.email.lowercase() to (it.id !in muted) },
     )
@@ -107,6 +108,7 @@ internal fun AppModel.applyPhoneSettings(settings: PhoneSettings) {
     if (settings.zeroLook != now.zeroLook) setZeroLook(settings.zeroLook)
     if (settings.accountColors != now.accountColors) setAccountColors(settings.accountColors)
     if (settings.usageCounts != now.usageCounts) setUsageCounts(settings.usageCounts)
+    if (settings.instantMail != now.instantMail) setInstantMail(settings.instantMail)
     for (button in NotificationButton.entries) {
         val on = button in settings.notificationButtons
         if (on != (button in now.notificationButtons)) setNotificationButton(button, on)

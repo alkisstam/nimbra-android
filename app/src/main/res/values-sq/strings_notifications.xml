@@ -16,4 +16,10 @@
     <string name="notification_delete">Fshi</string>
     <string name="notification_channel_mail">Postë e re</string>
     <string name="notification_channel_mail_about">Një njoftim i qetë për çdo bisedë të re, me dërguesin dhe subjektin.</string>
+
+    <string name="instant_mail">Postë e re në çast</string>
+    <string name="instant_mail_running">Në pritje të postës së re</string>
+    <string name="instant_mail_battery">Lejo përdorimin e pakufizuar të baterisë</string>
+    <string name="instant_mail_battery_footnote">Android mund ta ndërpresë lidhjen ndërsa telefoni pushon. Për ta mbajtur të hapur, prek Bateria në ekranin tjetër dhe zgjidh përdorimin e pakufizuar.</string>
+    <string name="instant_mail_footnote">Mban të hapur një lidhje me serverët e postës ndërsa Nimbra është e mbyllur, që të njoftohesh menjëherë për postën e re. Android shfaq një njoftim pa zë gjatë kësaj kohe dhe bateria harxhohet më shumë. Llogaritë e hyra me Google kontrollohen ende afërsisht çdo 15 minuta.</string>
 </resources>

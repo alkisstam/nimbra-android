@@ -18,4 +18,10 @@
     <string name="notification_delete">Smazat</string>
     <string name="notification_channel_mail">Nová pošta</string>
     <string name="notification_channel_mail_about">Jedno tiché oznámení pro každou novou konverzaci, s odesílatelem a předmětem.</string>
+
+    <string name="instant_mail">Nová pošta okamžitě</string>
+    <string name="instant_mail_running">Čeká se na novou poštu</string>
+    <string name="instant_mail_battery">Povolit neomezené využití baterie</string>
+    <string name="instant_mail_battery_footnote">Když je telefon v klidu, může Android připojení pozastavit. Aby zůstalo otevřené, klepněte na další obrazovce na Baterie a vyberte Bez omezení.</string>
+    <string name="instant_mail_footnote">Když je Nimbra zavřená, udržuje připojení k poštovním serverům, takže na novou poštu upozorní hned. Android přitom zobrazuje tiché oznámení a spotřeba baterie je vyšší. Účty přihlášené přes Google se dál kontrolují přibližně každých 15 minut.</string>
 </resources>

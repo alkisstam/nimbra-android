@@ -17,4 +17,10 @@
     <string name="notification_delete">Supprimer</string>
     <string name="notification_channel_mail">Nouveau courrier</string>
     <string name="notification_channel_mail_about">Une notification discrète pour chaque nouvelle conversation, avec l’expéditeur et l’objet.</string>
+
+    <string name="instant_mail">Nouveaux messages instantanés</string>
+    <string name="instant_mail_running">En attente de nouveaux messages</string>
+    <string name="instant_mail_battery">Autoriser l’utilisation non restreinte de la batterie</string>
+    <string name="instant_mail_battery_footnote">Android peut suspendre la connexion quand votre téléphone est au repos. Pour la garder ouverte, touchez Batterie sur l’écran suivant et choisissez Non restreinte.</string>
+    <string name="instant_mail_footnote">Garde une connexion ouverte avec vos serveurs de messagerie quand Nimbra est fermée, pour vous avertir aussitôt des nouveaux messages. Android affiche une notification silencieuse pendant ce temps, et la batterie est davantage sollicitée. Les comptes connectés avec Google restent vérifiés toutes les 15 minutes environ.</string>
 </resources>

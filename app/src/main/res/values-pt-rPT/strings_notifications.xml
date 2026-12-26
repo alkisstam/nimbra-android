@@ -17,4 +17,10 @@
     <string name="notification_delete">Eliminar</string>
     <string name="notification_channel_mail">Novo e-mail</string>
     <string name="notification_channel_mail_about">Uma notificação discreta por cada nova conversa, com o remetente e o assunto.</string>
+
+    <string name="instant_mail">Novo e-mail na hora</string>
+    <string name="instant_mail_running">À espera de novo e-mail</string>
+    <string name="instant_mail_battery">Permitir utilização da bateria sem restrições</string>
+    <string name="instant_mail_battery_footnote">O Android pode colocar a ligação em pausa enquanto o telemóvel está em repouso. Para a manter aberta, toque em Bateria no ecrã seguinte e escolha Não restringida.</string>
+    <string name="instant_mail_footnote">Mantém uma ligação aberta aos seus servidores de e-mail enquanto o Nimbra está fechado, para notificar o novo e-mail na hora. O Android mostra uma notificação silenciosa durante esse tempo e o consumo de bateria é maior. As contas com sessão iniciada através da Google continuam a ser verificadas a cada 15 minutos, aproximadamente.</string>
 </resources>

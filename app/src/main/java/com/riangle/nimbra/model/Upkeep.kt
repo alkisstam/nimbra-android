@@ -1,6 +1,7 @@
 package com.riangle.nimbra.model
 
 import android.content.Context
+import com.riangle.nimbra.background.InstantMail
 import com.riangle.nimbra.background.NotificationStore
 import com.riangle.nimbra.background.Notifier
 import com.riangle.nimbra.background.RefreshScheduler
@@ -25,6 +26,8 @@ class Upkeep(
     val sleep: suspend (Long) -> Unit = { delay(it) },
     /** Whether the device has a network, and waiting for it; the tests' is always there. */
     val network: NetworkPath = NetworkPath.Always,
+    /** Starts or ends Instant new mail, as its setting now says. */
+    val updateInstantMail: () -> Unit = {},
 ) {
     /**
      * When each account's inbox was last brought up to date (the start of that refresh): a
@@ -41,6 +44,7 @@ class Upkeep(
                 store = store,
                 scheduler = if (demo) RefreshScheduler.None else SystemRefreshScheduler(context.applicationContext),
                 network = NetworkPath.live(context),
+                updateInstantMail = { if (!demo) InstantMail.update(context.applicationContext) },
             )
         }
     }

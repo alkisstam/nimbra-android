@@ -1,12 +1,25 @@
 package com.riangle.nimbra.features.settings
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.PowerManager
+import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.riangle.nimbra.R
 import com.riangle.nimbra.background.NotificationButton
 import com.riangle.nimbra.design.GroupCard
 import com.riangle.nimbra.design.GroupFootnote
+import com.riangle.nimbra.design.ListRow
+import com.riangle.nimbra.design.ListRowChevron
 import com.riangle.nimbra.design.MenuRow
 import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.SheetLeading
@@ -17,6 +30,7 @@ import com.riangle.nimbra.model.FoldersChoice
 import com.riangle.nimbra.model.displayName
 import com.riangle.nimbra.model.loadNotificationSettings
 import com.riangle.nimbra.model.notifies
+import com.riangle.nimbra.model.setInstantMail
 import com.riangle.nimbra.model.setNotifies
 import com.riangle.nimbra.model.setNotificationButton
 import com.riangle.nimbra.model.setPreference
@@ -25,7 +39,7 @@ import com.riangle.nimbra.model.standardPreferences
 /**
  * 08 · Settings · Notifications (iOS: NotificationSettingsView): whether new mail notifies,
  * about which folders (the Mac's Notify about), with a sound, the badge, which accounts notify, and the buttons a notification shows (the
- * Mac's Notification buttons). What is notified is Notifications' own work; this page keeps
+ * Mac's Notification buttons), and Instant new mail, Android's own. What is notified is Notifications' own work; this page keeps
  * the switches (the engine's preferences, each account's, and the buttons, kept on the device).
  */
 @Composable
@@ -79,6 +93,8 @@ fun NotificationSettingsScreen(model: AppModel, state: AppState, onBack: () -> U
             ),
         )
 
+        InstantMailGroup(model, state, enabled = preferences.notifications)
+
         SettingsHeader(stringResource(R.string.from_header))
         GroupCard {
             state.accounts.forEachIndexed { index, account ->
@@ -103,3 +119,38 @@ fun NotificationSettingsScreen(model: AppModel, state: AppState, onBack: () -> U
         GroupFootnote(stringResource(R.string.notification_actions_footnote))
     }
 }
+
+/** Instant new mail, and the way to unrestricted battery use while Android may still pause it. */
+@Composable
+private fun InstantMailGroup(model: AppModel, state: AppState, enabled: Boolean) {
+    val context = LocalContext.current
+    var unrestricted by remember { mutableStateOf(context.isBatteryUnrestricted()) }
+    // Changed in Android's settings, then back here.
+    LifecycleResumeEffect(Unit) {
+        unrestricted = context.isBatteryUnrestricted()
+        onPauseOrDispose {}
+    }
+    val on = state.settings.instantMail
+    val paused = on && enabled && !unrestricted
+    GroupCard {
+        ToggleRow(
+            stringResource(R.string.instant_mail), on, { model.setInstantMail(it) },
+            icon = NimbraIcon.Zap, divider = false, enabled = enabled,
+        )
+        if (paused) {
+            ListRow(
+                stringResource(R.string.instant_mail_battery),
+                icon = NimbraIcon.Alert,
+                onClick = {
+                    context.startActivity(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+                    )
+                },
+            ) { ListRowChevron() }
+        }
+    }
+    GroupFootnote(stringResource(if (paused) R.string.instant_mail_battery_footnote else R.string.instant_mail_footnote))
+}
+
+private fun Context.isBatteryUnrestricted() =
+    getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)

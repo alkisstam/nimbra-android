@@ -7,6 +7,11 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Snoozes' returns at their exact time where Android allows it (never asked for: inexact otherwise). -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Instant new mail, only once turned on in Settings › Notifications: its service, awake while it checks, and started again after a restart. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Contacts, only once turned on in Settings › Privacy & Security: read, never written. -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
 
@@ -78,5 +83,22 @@
         <receiver
             android:name=".background.SnoozeReturnReceiver"
             android:exported="false" />
+        <!-- Instant new mail: the live connection to the mail server while Nimbra is closed. -->
+        <service
+            android:name=".background.InstantMailService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps a connection (IMAP IDLE) to the user's own mail server so new mail notifies at once. Only runs when the user turns it on in Settings." />
+        </service>
+        <receiver
+            android:name=".background.InstantMailReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

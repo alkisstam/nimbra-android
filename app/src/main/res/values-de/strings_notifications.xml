@@ -16,4 +16,10 @@
     <string name="notification_delete">Löschen</string>
     <string name="notification_channel_mail">Neue E-Mails</string>
     <string name="notification_channel_mail_about">Eine ruhige Benachrichtigung für jede neue Konversation, mit Absender und Betreff.</string>
+
+    <string name="instant_mail">Neue E-Mails sofort</string>
+    <string name="instant_mail_running">Wartet auf neue E-Mails</string>
+    <string name="instant_mail_battery">Uneingeschränkte Akkunutzung erlauben</string>
+    <string name="instant_mail_battery_footnote">Android kann die Verbindung anhalten, während dein Telefon ruht. Damit sie offen bleibt, tippe auf dem nächsten Bildschirm auf Akku und wähle Nicht eingeschränkt.</string>
+    <string name="instant_mail_footnote">Hält eine Verbindung zu deinen Mailservern offen, während Nimbra geschlossen ist, damit neue E-Mails sofort gemeldet werden. Android zeigt dabei eine stille Benachrichtigung, und der Akkuverbrauch steigt. Mit Google angemeldete Konten werden weiterhin etwa alle 15 Minuten abgerufen.</string>
 </resources>

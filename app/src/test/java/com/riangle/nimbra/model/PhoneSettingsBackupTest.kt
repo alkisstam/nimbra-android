@@ -60,6 +60,7 @@ class PhoneSettingsBackupTest {
         setZeroLook(ZeroLook.Classic)
         setAccountColors(true)
         setUsageCounts(false)
+        setInstantMail(true)
         setSystemContactsOn(true)
         setNotificationButton(NotificationButton.Done, false)
         setNotificationButton(NotificationButton.Trash, true)
@@ -85,7 +86,7 @@ class PhoneSettingsBackupTest {
         assertEquals(
             Json.parseToJsonElement(
                 """{"appearance":"Dark","themeColors":"nord","inboxType":"starred-first","inboxZero":"classic","accountColors":true,
-                "swipes":{"right":"star","left":"read","leftFull":"none"},"contacts":true,"usageCounts":false,
+                "swipes":{"right":"star","left":"read","leftFull":"none"},"contacts":true,"usageCounts":false,"instantMail":true,
                 "notificationButtons":["read","trash"],"notifies":{"ana@example.org":false,"ana@gmail.com":true}}""",
             ),
             app["android"],
@@ -111,6 +112,8 @@ class PhoneSettingsBackupTest {
         assertTrue(state.accountColors)
         assertFalse(state.settings.usageCounts)
         assertFalse(to.settings.usageCounts)
+        assertTrue(state.settings.instantMail)
+        assertTrue(to.settings.instantMail)
         assertEquals(listOf(NotificationButton.MarkRead, NotificationButton.Trash), state.notifications.buttons)
         assertEquals(setOf(imap.id), state.notifications.muted)
         assertEquals(setOf(imap.id), to.store.muted)
@@ -135,7 +138,7 @@ class PhoneSettingsBackupTest {
         to.model.import(
             backupWith(
                 """{"appearance":"Purple","themeColors":7,"inboxType":null,"inboxZero":["classic"],"accountColors":"false",
-                "swipes":{"right":"fling","left":true},"contacts":0,"usageCounts":"yes",
+                "swipes":{"right":"fling","left":true},"contacts":0,"usageCounts":"yes","instantMail":"on",
                 "notificationButtons":["done","explode"],"notifies":{"ana@example.org":"on","nobody@example.com":true}}""",
             ),
         )
@@ -183,12 +186,12 @@ class PhoneSettingsBackupTest {
     @Test fun encodingRoundTrips() {
         val settings = PhoneSettings(
             Appearance.Light, ThemeColors.Meridian, Swipes(SwipeChoice.Trash, SwipeChoice.Done, SwipeChoice.Snooze), InboxType.StarredFirst,
-            ZeroLook.Classic, accountColors = true, contacts = true, usageCounts = false,
+            ZeroLook.Classic, accountColors = true, contacts = true, usageCounts = false, instantMail = true,
             notificationButtons = listOf(NotificationButton.Trash), notifies = mapOf("a@example.com" to false),
         )
         val defaults = PhoneSettings(
             Appearance.System, ThemeColors.Nimbra, Swipes.standard, InboxType.Standard, ZeroLook.SunAndMoon,
-            accountColors = false, contacts = false, usageCounts = true,
+            accountColors = false, contacts = false, usageCounts = true, instantMail = false,
             notificationButtons = NotificationButton.standard, notifies = mapOf("a@example.com" to true),
         )
         assertEquals(settings, defaults.updated(settings.encoded()))

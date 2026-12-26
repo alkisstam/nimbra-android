@@ -16,4 +16,10 @@
     <string name="notification_delete">Verwijder</string>
     <string name="notification_channel_mail">Nieuwe e-mail</string>
     <string name="notification_channel_mail_about">Eén rustige melding voor elk nieuw gesprek, met de afzender en het onderwerp.</string>
+
+    <string name="instant_mail">Nieuwe e-mail direct</string>
+    <string name="instant_mail_running">Wacht op nieuwe e-mail</string>
+    <string name="instant_mail_battery">Onbeperkt batterijgebruik toestaan</string>
+    <string name="instant_mail_battery_footnote">Android kan de verbinding pauzeren terwijl je telefoon in rust is. Tik op het volgende scherm op Batterij en kies Onbeperkt om de verbinding open te houden.</string>
+    <string name="instant_mail_footnote">Houdt een verbinding met je mailservers open terwijl Nimbra gesloten is, zodat je nieuwe e-mail direct gemeld krijgt. Android toont ondertussen een stille melding en het kost meer batterij. Accounts die met Google zijn ingelogd, worden nog steeds ongeveer elke 15 minuten gecontroleerd.</string>
 </resources>

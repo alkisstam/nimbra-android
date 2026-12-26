@@ -48,13 +48,13 @@ Nimbra for Android is early, and matches [Nimbra for iOS](https://github.com/nim
 - **Snooze and reminders.** Later today, tomorrow, this weekend or next week, or any date and time; **Only if nobody replies** makes it a reminder, and it comes back on time.
 - **Writing.** From any account or address, recipients as chips with suggestions, the signature under what you write, a formatting bar, attachments, Undo after Send, and Send later.
 - **Search, labels and blocking.** Search any account and the people you write with, labels as a tree you can edit and nest, and a sender's mail straight to Blocked.
-- **Notifications and staying current.** New mail as it lands while Nimbra is open, and every 15 minutes in the background, with Done and Mark as read on each notification (after you unlock).
+- **Notifications and staying current.** New mail as it lands while Nimbra is open, and every 15 minutes in the background, or at once with **Instant new mail** (every account but those signed in with Google), with Done and Mark as read on each notification (after you unlock).
 - **Inbox zero.** The aurora, a falling star now and then, and a line for the day.
 - **Your language.** Nimbra speaks 25 languages, the same as on the Mac, and follows your phone's language or the one you pick for it in Settings.
 - **Settings and themes.** Six color themes in light and dark, profile picture sources, signatures and addresses per account, and senders' pictures and your contacts, only if you want them.
 - **Tablets and foldables.** The sidebar, list and thread side by side on a tablet, two columns across a foldable's hinge, and keyboard shortcuts.
 
-Push (new mail the moment it arrives, while Nimbra is closed) comes once Nimbra's push relay speaks Firebase Cloud Messaging; until then the background check covers it.
+Push (new mail the moment it arrives, while Nimbra is closed) comes once Nimbra's push relay speaks Firebase Cloud Messaging; until then the background check and Instant new mail cover it.
 
 ## Get it
 

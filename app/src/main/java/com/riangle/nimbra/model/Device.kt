@@ -31,6 +31,8 @@ data class SettingsState(
     val avatarSources: List<AvatarSource> = emptyList(),
     /** Settings › Privacy & Security › Anonymous usage counts. */
     val usageCounts: Boolean = true,
+    /** Settings › Notifications › Instant new mail. */
+    val instantMail: Boolean = false,
     /** Clear mail kept on this phone is under way. */
     val isClearingKeptMail: Boolean = false,
     /** What each account takes on this phone, in bytes (Settings › an account › Storage). */

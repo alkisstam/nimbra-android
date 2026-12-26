@@ -66,6 +66,7 @@ class SystemRefreshScheduler(private val context: Context) : RefreshScheduler {
 /** A background refresh: the model's `runBackgroundRefresh`, on the shared engine. */
 class RefreshWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
     override suspend fun doWork(): Result {
+        withContext(Dispatchers.Main) { InstantMail.update(applicationContext) }
         withContext(Dispatchers.Main) { BackgroundModel.of(applicationContext).runBackgroundRefresh() }
         return Result.success()
     }

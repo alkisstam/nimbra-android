@@ -16,4 +16,10 @@
     <string name="notification_delete">Poista</string>
     <string name="notification_channel_mail">Uusi sähköposti</string>
     <string name="notification_channel_mail_about">Yksi hillitty ilmoitus jokaisesta uudesta keskustelusta, lähettäjän ja aiheen kanssa.</string>
+
+    <string name="instant_mail">Uudet viestit heti</string>
+    <string name="instant_mail_running">Odottaa uusia viestejä</string>
+    <string name="instant_mail_battery">Salli rajoittamaton akun käyttö</string>
+    <string name="instant_mail_battery_footnote">Android voi keskeyttää yhteyden, kun puhelin on lepotilassa. Pidä yhteys auki napauttamalla seuraavassa näkymässä Akku ja valitsemalla Rajoittamaton.</string>
+    <string name="instant_mail_footnote">Pitää yhteyden sähköpostipalvelimiisi auki, kun Nimbra on suljettu, joten uusista viesteistä ilmoitetaan heti. Android näyttää tällöin äänettömän ilmoituksen, ja akkua kuluu enemmän. Google-kirjautumista käyttävät tilit tarkistetaan edelleen noin 15 minuutin välein.</string>
 </resources>

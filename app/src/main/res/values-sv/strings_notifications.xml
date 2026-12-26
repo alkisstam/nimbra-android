@@ -16,4 +16,10 @@
     <string name="notification_delete">Radera</string>
     <string name="notification_channel_mail">Ny e-post</string>
     <string name="notification_channel_mail_about">En lugn notis för varje ny konversation, med avsändare och ämne.</string>
+
+    <string name="instant_mail">Ny e-post direkt</string>
+    <string name="instant_mail_running">Väntar på ny e-post</string>
+    <string name="instant_mail_battery">Tillåt obegränsad batterianvändning</string>
+    <string name="instant_mail_battery_footnote">Android kan pausa anslutningen när telefonen vilar. Tryck på Batteri på nästa skärm och välj Inga begränsningar för att hålla den öppen.</string>
+    <string name="instant_mail_footnote">Håller en anslutning till dina e-postservrar öppen medan Nimbra är stängd, så att du får en notis om ny e-post direkt. Android visar en tyst notis under tiden och det drar mer batteri. Konton som är inloggade med Google kontrolleras fortfarande ungefär var 15:e minut.</string>
 </resources>

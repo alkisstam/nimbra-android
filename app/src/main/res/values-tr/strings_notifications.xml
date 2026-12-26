@@ -16,4 +16,10 @@
     <string name="notification_delete">Sil</string>
     <string name="notification_channel_mail">Yeni posta</string>
     <string name="notification_channel_mail_about">Her yeni görüşme için gönderen ve konuyla birlikte sessiz bir bildirim.</string>
+
+    <string name="instant_mail">Yeni postalar anında</string>
+    <string name="instant_mail_running">Yeni postalar bekleniyor</string>
+    <string name="instant_mail_battery">Kısıtlanmamış pil kullanımına izin ver</string>
+    <string name="instant_mail_battery_footnote">Telefonunuz dinlenirken Android bağlantıyı duraklatabilir. Açık kalması için sonraki ekranda Pil’e dokunun ve Kısıtlanmamış’ı seçin.</string>
+    <string name="instant_mail_footnote">Nimbra kapalıyken posta sunucularınızla bağlantıyı açık tutar, böylece yeni postalar anında bildirilir. Bu sırada Android sessiz bir bildirim gösterir ve pil daha hızlı tükenir. Google ile giriş yapılan hesaplar yine yaklaşık 15 dakikada bir denetlenir.</string>
 </resources>

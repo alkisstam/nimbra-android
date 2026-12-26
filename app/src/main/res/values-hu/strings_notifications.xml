@@ -16,4 +16,10 @@
     <string name="notification_delete">Törlés</string>
     <string name="notification_channel_mail">Új levelek</string>
     <string name="notification_channel_mail_about">Egy csendes értesítés minden új beszélgetésről, a feladóval és a tárggyal.</string>
+
+    <string name="instant_mail">Új levelek azonnal</string>
+    <string name="instant_mail_running">Várakozás új levelekre</string>
+    <string name="instant_mail_battery">Korlátlan akkumulátorhasználat engedélyezése</string>
+    <string name="instant_mail_battery_footnote">Az Android szüneteltetheti a kapcsolatot, amíg a telefon pihen. Ha nyitva szeretnéd tartani, koppints a következő képernyőn az Akkumulátor elemre, és válaszd a Nem korlátozott lehetőséget.</string>
+    <string name="instant_mail_footnote">Nyitva tartja a kapcsolatot a levelezőszervereiddel, amíg a Nimbra be van zárva, így az új levelekről azonnal értesülsz. Az Android közben egy néma értesítést mutat, és több akkumulátort használ. A Google-bejelentkezéssel használt fiókokat továbbra is nagyjából 15 percenként ellenőrzi.</string>
 </resources>

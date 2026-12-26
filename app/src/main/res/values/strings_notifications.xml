@@ -20,4 +20,11 @@
     <!-- The channel, as Android's settings show it. -->
     <string name="notification_channel_mail">New mail</string>
     <string name="notification_channel_mail_about">One quiet notification for each new conversation, with the sender and subject.</string>
+
+    <!-- Settings › Notifications › Instant new mail (Android only): its service's channel and notification, its switch, and the row to Android's battery setting. -->
+    <string name="instant_mail">Instant new mail</string>
+    <string name="instant_mail_running">Listening for new mail</string>
+    <string name="instant_mail_battery">Allow unrestricted battery use</string>
+    <string name="instant_mail_battery_footnote">Android may pause the connection while your phone rests. To keep it open, tap Battery on the next screen and choose Unrestricted.</string>
+    <string name="instant_mail_footnote">Keeps a connection to your mail servers open while Nimbra is closed, so new mail notifies at once. Android shows a quiet notification while it runs, and it uses more battery. Accounts signed in with Google are still checked about every 15 minutes.</string>
 </resources>

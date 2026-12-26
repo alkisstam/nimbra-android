@@ -5,6 +5,7 @@ What changes in the Android app. The format follows [Keep a Changelog](https://k
 ## [Unreleased]
 
 ### New
+- **Instant new mail.** A new switch in Settings › Notifications, off until you turn it on, keeps a connection to your mail servers open while Nimbra is closed, so new mail notifies at once. It starts again after a restart, and the check every 15 minutes stays as a backup. Android shows a quiet notification while it runs, it uses more battery, and it works best with unrestricted battery use, which the screen helps you allow. Accounts signed in with Google have no such connection and are still checked every 15 minutes.
 - **Save an attachment.** Touch and hold a file under a message and choose Save: a copy goes to your phone's Downloads.
 - **Swipe between conversations.** In an open conversation, swipe left for the next one and right for the previous, in the order of the list you opened it from: the Inbox, a mailbox or Search, on phones, foldables and tablets. One you only peek at stays unread, and mail you have zoomed in on still pans under your finger until its edge.
 - **See where Back goes before you let go.** Drag back and the page shrinks under your finger with the one behind it in view: conversations, mailboxes, Search, Settings, adding an account and a new message, on phones, foldables and tablets. The page answers the first of the drag most, as Android's own do. Let go early and it eases back.

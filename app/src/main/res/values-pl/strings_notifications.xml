@@ -18,4 +18,10 @@
     <string name="notification_delete">Usuń</string>
     <string name="notification_channel_mail">Nowa poczta</string>
     <string name="notification_channel_mail_about">Jedno dyskretne powiadomienie dla każdego nowego wątku, z nadawcą i tematem.</string>
+
+    <string name="instant_mail">Nowa poczta od razu</string>
+    <string name="instant_mail_running">Oczekiwanie na nową pocztę</string>
+    <string name="instant_mail_battery">Zezwól na nieograniczone użycie baterii</string>
+    <string name="instant_mail_battery_footnote">Android może wstrzymać połączenie, gdy telefon jest w spoczynku. Aby pozostało otwarte, na następnym ekranie stuknij Bateria i wybierz Nieograniczone.</string>
+    <string name="instant_mail_footnote">Utrzymuje połączenie z serwerami poczty, gdy Nimbra jest zamknięta, więc o nowej poczcie powiadamia od razu. Android pokazuje w tym czasie ciche powiadomienie, a bateria zużywa się szybciej. Konta zalogowane przez Google są nadal sprawdzane mniej więcej co 15 minut.</string>
 </resources>

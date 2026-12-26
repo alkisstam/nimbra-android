@@ -16,4 +16,10 @@
     <string name="notification_delete">Διαγραφή</string>
     <string name="notification_channel_mail">Νέα αλληλογραφία</string>
     <string name="notification_channel_mail_about">Μία διακριτική γνωστοποίηση για κάθε νέα συζήτηση, με τον αποστολέα και το θέμα.</string>
+
+    <string name="instant_mail">Άμεση νέα αλληλογραφία</string>
+    <string name="instant_mail_running">Αναμονή για νέα μηνύματα</string>
+    <string name="instant_mail_battery">Να επιτρέπεται η χρήση μπαταρίας χωρίς περιορισμό</string>
+    <string name="instant_mail_battery_footnote">Το Android μπορεί να διακόπτει τη σύνδεση όσο το τηλέφωνο είναι σε αδράνεια. Για να μένει ανοιχτή, πατήστε Μπαταρία στην επόμενη οθόνη και επιλέξτε Χωρίς περιορισμό.</string>
+    <string name="instant_mail_footnote">Κρατά ανοιχτή τη σύνδεση με τους διακομιστές αλληλογραφίας όσο το Nimbra είναι κλειστό, ώστε να ειδοποιείστε αμέσως για νέα μηνύματα. Το Android εμφανίζει μια αθόρυβη γνωστοποίηση όσο λειτουργεί και καταναλώνεται περισσότερη μπαταρία. Οι λογαριασμοί με σύνδεση μέσω Google ελέγχονται και πάλι περίπου κάθε 15 λεπτά.</string>
 </resources>

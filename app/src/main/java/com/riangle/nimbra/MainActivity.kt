@@ -32,6 +32,7 @@ import com.riangle.nimbra.app.keyboard.LocalMailKeys
 import com.riangle.nimbra.app.keyboard.MailKeys
 import com.riangle.nimbra.app.keyboard.mailShortcutGroups
 import com.riangle.nimbra.background.BackgroundModel
+import com.riangle.nimbra.background.InstantMail
 import com.riangle.nimbra.background.NotificationResponder
 import com.riangle.nimbra.background.SystemNotifier
 import com.riangle.nimbra.engine.DeviceContacts
@@ -167,6 +168,7 @@ class MainActivity : ComponentActivity() {
     /** Back in front: what the outbox said while Nimbra was away. */
     override fun onStart() {
         super.onStart()
+        InstantMail.update(this)
         model.enteredForeground()
     }
 

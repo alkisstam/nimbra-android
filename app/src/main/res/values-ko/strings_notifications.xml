@@ -15,4 +15,10 @@
     <string name="notification_delete">삭제</string>
     <string name="notification_channel_mail">새 메일</string>
     <string name="notification_channel_mail_about">새로운 대화마다 발신자와 제목을 담은 조용한 알림을 하나씩 보냅니다.</string>
+
+    <string name="instant_mail">새로운 메일 즉시 알림</string>
+    <string name="instant_mail_running">새로운 메일을 기다리는 중</string>
+    <string name="instant_mail_battery">제한 없는 배터리 사용 허용</string>
+    <string name="instant_mail_battery_footnote">휴대전화가 쉬는 동안 Android가 연결을 일시 중지할 수 있습니다. 연결을 유지하려면 다음 화면에서 배터리를 탭하고 제한 없음을 선택하세요.</string>
+    <string name="instant_mail_footnote">Nimbra가 닫혀 있는 동안에도 메일 서버와의 연결을 유지해 새로운 메일을 즉시 알립니다. 실행 중에는 Android에 무음 알림이 표시되고 배터리를 더 사용합니다. Google로 로그인한 계정은 계속 약 15분마다 확인합니다.</string>
 </resources>

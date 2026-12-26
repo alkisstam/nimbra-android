@@ -18,4 +18,10 @@
     <string name="notification_delete">Удалить</string>
     <string name="notification_channel_mail">Новая почта</string>
     <string name="notification_channel_mail_about">Одно тихое уведомление на каждую новую цепочку, с отправителем и темой.</string>
+
+    <string name="instant_mail">Новая почта сразу</string>
+    <string name="instant_mail_running">Ожидание новой почты</string>
+    <string name="instant_mail_battery">Разрешить неограниченный расход батареи</string>
+    <string name="instant_mail_battery_footnote">Android может приостанавливать соединение, пока телефон не используется. Чтобы оно оставалось открытым, на следующем экране нажмите «Батарея» и выберите «Не ограничено».</string>
+    <string name="instant_mail_footnote">Держит соединение с почтовыми серверами, пока Nimbra закрыта, поэтому о новой почте вы узнаёте сразу. Всё это время Android показывает беззвучное уведомление, а батарея расходуется быстрее. Аккаунты со входом через Google по-прежнему проверяются примерно раз в 15 минут.</string>
 </resources>

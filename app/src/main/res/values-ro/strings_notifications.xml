@@ -17,4 +17,10 @@
     <string name="notification_delete">Șterge</string>
     <string name="notification_channel_mail">E-mailuri noi</string>
     <string name="notification_channel_mail_about">O notificare discretă pentru fiecare conversație nouă, cu expeditorul și subiectul.</string>
+
+    <string name="instant_mail">Mesaje noi instant</string>
+    <string name="instant_mail_running">Se așteaptă mesaje noi</string>
+    <string name="instant_mail_battery">Permite utilizarea nerestricționată a bateriei</string>
+    <string name="instant_mail_battery_footnote">Android poate întrerupe conexiunea cât timp telefonul este în repaus. Ca să rămână deschisă, atinge Baterie pe ecranul următor și alege Nerestricționată.</string>
+    <string name="instant_mail_footnote">Păstrează deschisă o conexiune cu serverele tale de e-mail cât timp Nimbra este închisă, ca să fii notificat imediat despre mesajele noi. Android afișează între timp o notificare silențioasă, iar bateria se consumă mai repede. Conturile conectate prin Google sunt verificate în continuare cam la 15 minute.</string>
 </resources>
