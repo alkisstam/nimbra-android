@@ -1,0 +1,897 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-26T17:21:56+00:00",
+  "title": "Design System: Nimbra for Android",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Horizon Violet",
+        "canonical": "#6E5CF6",
+        "tonalRamp": [
+          "#0A0030",
+          "#23006D",
+          "#3C1BA5",
+          "#583ED7",
+          "#7567FB",
+          "#9898FC",
+          "#C0C3FE",
+          "#EBEDFF"
+        ]
+      },
+      "accent-dark": {
+        "role": "primary",
+        "displayName": "Horizon Violet (dark)",
+        "canonical": "#8B7CFF",
+        "tonalRamp": [
+          "#0C0030",
+          "#250964",
+          "#3F2795",
+          "#5C46C5",
+          "#7B6AEC",
+          "#9D95FE",
+          "#C3C2FE",
+          "#ECEDFF"
+        ]
+      },
+      "accent-amber": {
+        "role": "secondary",
+        "displayName": "Signal Amber",
+        "canonical": "#E58A2E",
+        "tonalRamp": [
+          "#170600",
+          "#3A1C00",
+          "#633400",
+          "#8E4F06",
+          "#BC6B0D",
+          "#DB9252",
+          "#EEBF98",
+          "#FEEADB"
+        ]
+      },
+      "accent-amber-dark": {
+        "role": "secondary",
+        "displayName": "Signal Amber (dark)",
+        "canonical": "#FFB86B",
+        "tonalRamp": [
+          "#160700",
+          "#381E00",
+          "#5F3700",
+          "#895308",
+          "#B3711B",
+          "#CF995E",
+          "#E5C29E",
+          "#FDEBD9"
+        ]
+      },
+      "accent-mint": {
+        "role": "secondary",
+        "displayName": "Signal Mint",
+        "canonical": "#1FAF7C",
+        "tonalRamp": [
+          "#001007",
+          "#002E1C",
+          "#004F35",
+          "#0A7350",
+          "#13996C",
+          "#5BBB91",
+          "#A0D8BC",
+          "#DBF6E8"
+        ]
+      },
+      "accent-mint-dark": {
+        "role": "secondary",
+        "displayName": "Signal Mint (dark)",
+        "canonical": "#5EE6B0",
+        "tonalRamp": [
+          "#001007",
+          "#002E1D",
+          "#054F36",
+          "#087351",
+          "#11996E",
+          "#56BB92",
+          "#9ED8BD",
+          "#DAF7E8"
+        ]
+      },
+      "accent-rose": {
+        "role": "secondary",
+        "displayName": "Signal Rose",
+        "canonical": "#E4528F",
+        "tonalRamp": [
+          "#1F000B",
+          "#490125",
+          "#7A0542",
+          "#AC1661",
+          "#D54382",
+          "#EE79A5",
+          "#FCB0C9",
+          "#FFE8EE"
+        ]
+      },
+      "accent-rose-dark": {
+        "role": "secondary",
+        "displayName": "Signal Rose (dark)",
+        "canonical": "#FF7AB6",
+        "tonalRamp": [
+          "#1E000D",
+          "#490029",
+          "#7A0048",
+          "#A52568",
+          "#CD4C8A",
+          "#E77EAB",
+          "#F7B2CD",
+          "#FFE7F0"
+        ]
+      },
+      "accent-sky": {
+        "role": "secondary",
+        "displayName": "Signal Sky",
+        "canonical": "#2B93E0",
+        "tonalRamp": [
+          "#000C1D",
+          "#002744",
+          "#034571",
+          "#0466A3",
+          "#1A88D4",
+          "#62ACEA",
+          "#A2CFF7",
+          "#E2F1FE"
+        ]
+      },
+      "accent-sky-dark": {
+        "role": "secondary",
+        "displayName": "Signal Sky (dark)",
+        "canonical": "#6CC4FF",
+        "tonalRamp": [
+          "#000D1A",
+          "#002840",
+          "#04476A",
+          "#086899",
+          "#2E8BC2",
+          "#6AADDB",
+          "#A6CFED",
+          "#DFF1FF"
+        ]
+      },
+      "brand-violet": {
+        "role": "primary",
+        "displayName": "Afterglow Violet",
+        "canonical": "#8B7CFF",
+        "tonalRamp": [
+          "#0C0030",
+          "#250964",
+          "#3F2795",
+          "#5C46C5",
+          "#7B6AEC",
+          "#9D95FE",
+          "#C3C2FE",
+          "#ECEDFF"
+        ]
+      },
+      "brand-orchid": {
+        "role": "primary",
+        "displayName": "Afterglow Orchid",
+        "canonical": "#C06BE0",
+        "tonalRamp": [
+          "#170021",
+          "#3C014D",
+          "#62137B",
+          "#8833A6",
+          "#AC58CB",
+          "#C986E3",
+          "#E1B7F2",
+          "#F8E8FF"
+        ]
+      },
+      "brand-rose": {
+        "role": "primary",
+        "displayName": "Afterglow Rose",
+        "canonical": "#FF7AB6",
+        "tonalRamp": [
+          "#1E000D",
+          "#490029",
+          "#7A0048",
+          "#A52568",
+          "#CD4C8A",
+          "#E77EAB",
+          "#F7B2CD",
+          "#FFE7F0"
+        ]
+      },
+      "on-accent": {
+        "role": "neutral",
+        "displayName": "On Accent",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "bg-app": {
+        "role": "neutral",
+        "displayName": "App Ground",
+        "canonical": "#E7E3DD",
+        "tonalRamp": [
+          "#0C0B09",
+          "#272521",
+          "#44423D",
+          "#64615B",
+          "#85827C",
+          "#A7A4A0",
+          "#CBC9C6",
+          "#EFEEED"
+        ]
+      },
+      "bg-app-dark": {
+        "role": "neutral",
+        "displayName": "App Ground (dark)",
+        "canonical": "#050508",
+        "tonalRamp": [
+          "#0B0B0D",
+          "#252528",
+          "#414146",
+          "#606166",
+          "#818288",
+          "#A4A4A9",
+          "#C9C9CC",
+          "#EEEEF0"
+        ]
+      },
+      "bg-list": {
+        "role": "neutral",
+        "displayName": "List Ground",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "bg-list-dark": {
+        "role": "neutral",
+        "displayName": "List Ground (dark)",
+        "canonical": "#0E0E14",
+        "tonalRamp": [
+          "#0B0B0E",
+          "#24242A",
+          "#414148",
+          "#606068",
+          "#81818A",
+          "#A4A4AB",
+          "#C8C9CD",
+          "#EEEEF0"
+        ]
+      },
+      "surface-raised": {
+        "role": "neutral",
+        "displayName": "Raised",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "surface-raised-dark": {
+        "role": "neutral",
+        "displayName": "Raised (dark)",
+        "canonical": "#17171F",
+        "tonalRamp": [
+          "#0B0B0E",
+          "#24242B",
+          "#414149",
+          "#60606A",
+          "#81818C",
+          "#A4A4AD",
+          "#C8C8CE",
+          "#EEEEF1"
+        ]
+      },
+      "surface-hover": {
+        "role": "neutral",
+        "displayName": "Wash",
+        "canonical": "#0000000A",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "surface-hover-dark": {
+        "role": "neutral",
+        "displayName": "Wash (dark)",
+        "canonical": "#FFFFFF0D",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "surface-glass": {
+        "role": "neutral",
+        "displayName": "Glass Tint",
+        "canonical": "#17161C06",
+        "tonalRamp": [
+          "#0B0B0D",
+          "#252429",
+          "#424147",
+          "#616068",
+          "#828189",
+          "#A5A4AB",
+          "#C9C8CD",
+          "#EEEEF0"
+        ]
+      },
+      "surface-glass-dark": {
+        "role": "neutral",
+        "displayName": "Glass Tint (dark)",
+        "canonical": "#FFFFFF09",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "surface-selected": {
+        "role": "neutral",
+        "displayName": "Selected Wash",
+        "canonical": "#6E5CF617",
+        "tonalRamp": [
+          "#0A0030",
+          "#23006D",
+          "#3C1BA5",
+          "#583ED7",
+          "#7567FB",
+          "#9898FC",
+          "#C0C3FE",
+          "#EBEDFF"
+        ]
+      },
+      "surface-selected-dark": {
+        "role": "neutral",
+        "displayName": "Selected Wash (dark)",
+        "canonical": "#8B7CFF21",
+        "tonalRamp": [
+          "#0C0030",
+          "#250964",
+          "#3F2795",
+          "#5C46C5",
+          "#7B6AEC",
+          "#9D95FE",
+          "#C3C2FE",
+          "#ECEDFF"
+        ]
+      },
+      "border-subtle": {
+        "role": "neutral",
+        "displayName": "Subtle Hairline",
+        "canonical": "#00000012",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "border-subtle-dark": {
+        "role": "neutral",
+        "displayName": "Subtle Hairline (dark)",
+        "canonical": "#FFFFFF12",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "border-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "#0000001F",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "border-strong-dark": {
+        "role": "neutral",
+        "displayName": "Strong Hairline (dark)",
+        "canonical": "#FFFFFF21",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "text-primary": {
+        "role": "neutral",
+        "displayName": "Text Primary",
+        "canonical": "#17161C",
+        "tonalRamp": [
+          "#0B0B0D",
+          "#252429",
+          "#424147",
+          "#616068",
+          "#828189",
+          "#A5A4AB",
+          "#C9C8CD",
+          "#EEEEF0"
+        ]
+      },
+      "text-primary-dark": {
+        "role": "neutral",
+        "displayName": "Text Primary (dark)",
+        "canonical": "#F5F3EF",
+        "tonalRamp": [
+          "#0C0B0A",
+          "#262523",
+          "#43423F",
+          "#63615E",
+          "#84827E",
+          "#A6A5A2",
+          "#CAC9C7",
+          "#EFEEED"
+        ]
+      },
+      "text-secondary": {
+        "role": "neutral",
+        "displayName": "Text Secondary",
+        "canonical": "#55535E",
+        "tonalRamp": [
+          "#0B0A0F",
+          "#25242B",
+          "#42404A",
+          "#615F6B",
+          "#83808C",
+          "#A5A3AD",
+          "#C9C8CF",
+          "#EEEEF1"
+        ]
+      },
+      "text-secondary-dark": {
+        "role": "neutral",
+        "displayName": "Text Secondary (dark)",
+        "canonical": "#B4B2BC",
+        "tonalRamp": [
+          "#0B0B0E",
+          "#25242A",
+          "#424148",
+          "#626069",
+          "#83818A",
+          "#A5A4AC",
+          "#C9C8CD",
+          "#EEEEF1"
+        ]
+      },
+      "text-tertiary": {
+        "role": "neutral",
+        "displayName": "Text Tertiary",
+        "canonical": "#8C8A95",
+        "tonalRamp": [
+          "#0B0B0E",
+          "#25242B",
+          "#424149",
+          "#61606A",
+          "#83818B",
+          "#A5A4AD",
+          "#C9C8CE",
+          "#EEEEF1"
+        ]
+      },
+      "text-tertiary-dark": {
+        "role": "neutral",
+        "displayName": "Text Tertiary (dark)",
+        "canonical": "#77757F",
+        "tonalRamp": [
+          "#0B0B0E",
+          "#25242A",
+          "#424149",
+          "#626069",
+          "#83818B",
+          "#A5A4AC",
+          "#C9C8CE",
+          "#EEEEF1"
+        ]
+      },
+      "text-faint": {
+        "role": "neutral",
+        "displayName": "Text Faint",
+        "canonical": "#BCBAC3",
+        "tonalRamp": [
+          "#0B0B0E",
+          "#252429",
+          "#424148",
+          "#626068",
+          "#838189",
+          "#A5A4AB",
+          "#C9C8CD",
+          "#EEEEF0"
+        ]
+      },
+      "text-faint-dark": {
+        "role": "neutral",
+        "displayName": "Text Faint (dark)",
+        "canonical": "#4A4955",
+        "tonalRamp": [
+          "#0B0A0F",
+          "#25242C",
+          "#41414B",
+          "#61606C",
+          "#82818E",
+          "#A4A4AF",
+          "#C9C8CF",
+          "#EEEEF2"
+        ]
+      },
+      "horizon": {
+        "role": "neutral",
+        "displayName": "Horizon",
+        "canonical": "#FFFFFF59",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "scrim": {
+        "role": "neutral",
+        "displayName": "Scrim",
+        "canonical": "#00000080",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "the Inbox zero headline, sized down when it has to fit."
+      },
+      "large-title": {
+        "displayName": "Large Title",
+        "purpose": "Welcome and Add account headlines."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "the sidebar's title, the notification prompt and About."
+      },
+      "quote": {
+        "displayName": "Quote",
+        "purpose": "the day's line under Inbox zero."
+      },
+      "subject": {
+        "displayName": "Subject",
+        "purpose": "an open thread's subject, a tablet list's title and empty Spaces, in Geist."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "top bar titles and full-width button titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "rows, fields and menus."
+      },
+      "body-medium": {
+        "displayName": "Body Medium",
+        "purpose": "rows, fields and menus."
+      },
+      "reading": {
+        "displayName": "Reading",
+        "purpose": "message text, with more room between lines."
+      },
+      "sender": {
+        "displayName": "Sender",
+        "purpose": "a thread row's sender."
+      },
+      "subhead": {
+        "displayName": "Subhead",
+        "purpose": "message previews, subjects in rows, chips, toasts."
+      },
+      "subhead-medium": {
+        "displayName": "Subhead Medium",
+        "purpose": "message previews, subjects in rows, chips, toasts."
+      },
+      "footnote": {
+        "displayName": "Footnote",
+        "purpose": "times and details."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "pills, counts and swipe labels."
+      },
+      "tab": {
+        "displayName": "Tab",
+        "purpose": "tab bar names only."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "fixed-width text."
+      },
+      "overline": {
+        "displayName": "Overline",
+        "purpose": "section headers such as TODAY, and the date or OFFLINE under a title."
+      }
+    },
+    "shadows": [
+      {
+        "name": "primary-glow",
+        "value": "0 8px 12px #6E5CF659",
+        "purpose": "Under the primary button; half as strong when disabled."
+      },
+      {
+        "name": "arrival-tile",
+        "value": "0 8px 28px rgba(0,0,0,0.22)",
+        "purpose": "The tiles on Add account."
+      },
+      {
+        "name": "floating-card",
+        "value": "0 8px 16px rgba(0,0,0,0.5)",
+        "purpose": "CSS approximation of a 16dp Android elevation in the scrim color: the first-sync card."
+      },
+      {
+        "name": "floating-menu",
+        "value": "0 10px 20px rgba(0,0,0,0.5)",
+        "purpose": "CSS approximation of a 20dp Android elevation in the scrim color: Compose's From picker."
+      },
+      {
+        "name": "dragged-row",
+        "value": "0 4px 8px rgba(0,0,0,0.25)",
+        "purpose": "CSS approximation of an 8dp Android elevation: a row being reordered."
+      }
+    ],
+    "motion": [
+      {
+        "name": "fade-quick",
+        "value": "200ms",
+        "purpose": "Checks, menus and small crossfades."
+      },
+      {
+        "name": "fade-bar",
+        "value": "250ms",
+        "purpose": "Top and bottom bars changing."
+      },
+      {
+        "name": "unfold",
+        "value": "350ms",
+        "purpose": "Messages unfolding and full screens sliding in."
+      },
+      {
+        "name": "bar-return",
+        "value": "spring(dampingRatio = 1, stiffness = 400)",
+        "purpose": "The tab bar and thread action bar coming back."
+      },
+      {
+        "name": "swipe-settle",
+        "value": "spring(dampingRatio = 0.85, stiffness = 500)",
+        "purpose": "A swiped row opening or closing; a 200ms tween with animations off."
+      },
+      {
+        "name": "inbox-zero-arrival",
+        "value": "1200ms FastOutSlowIn",
+        "purpose": "The glow at Inbox zero; 300ms with animations off."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "duo",
+        "value": "600dp"
+      },
+      {
+        "name": "regular",
+        "value": "900dp"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action of a screen or sheet.",
+      "html": "<button class=\"ds-primary\">Add address</button>",
+      "css": ".ds-primary { border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-family: Geist, system-ui, sans-serif; width: 100%; min-height: 52px; border-radius: 14px; background: linear-gradient(90deg, #8B7CFF 0%, #C06BE0 55%, #FF7AB6 100%); color: #FFFFFF; font-size: 17px; font-weight: 600; line-height: 22px; letter-spacing: -0.01em; box-shadow: 0 8px 12px #6E5CF659; } .ds-primary:disabled { opacity: 0.5; } .ds-primary:hover { filter: none; } .ds-primary:focus-visible { outline: 2px solid #6E5CF6; outline-offset: 2px; } .ds-primary:active { filter: brightness(0.94); }"
+    },
+    {
+      "name": "Provider Button",
+      "kind": "button",
+      "refersTo": "button-provider",
+      "description": "Sign in with a mail provider; the logo slot is 20px.",
+      "html": "<button class=\"ds-provider\">Continue with Microsoft</button>",
+      "css": ".ds-provider { border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-family: Geist, system-ui, sans-serif; gap: 10px; width: 100%; min-height: 52px; border-radius: 14px; background: #FFFFFF; border: 1px solid #0000001F; color: #17161C; font-size: 17px; font-weight: 600; line-height: 22px; letter-spacing: -0.01em; } .ds-provider:hover { filter: none; } .ds-provider:focus-visible { outline: 2px solid #6E5CF6; outline-offset: 2px; } .ds-provider:active { filter: brightness(0.94); }"
+    },
+    {
+      "name": "Glass Icon Button",
+      "kind": "button",
+      "refersTo": "button-glass",
+      "description": "A top bar control floating over content.",
+      "html": "<button class=\"ds-glass\" aria-label=\"Search\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.0,11.0A8.0,8.0 0 1 0 19.0,11.0A8.0,8.0 0 1 0 3.0,11.0Z\"/><path d=\"m21 21-4.3-4.3\"/></svg></button>",
+      "css": ".ds-glass { border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(#17161C06, #17161C06), #FFFFFFF7; border: 1px solid #00000012; box-sizing: border-box; width: 44px; height: 44px; padding: 0; border-radius: 9999px; color: #17161C; } .ds-glass:hover { filter: none; } .ds-glass:focus-visible { outline: 2px solid #6E5CF6; outline-offset: 2px; } .ds-glass:active { filter: brightness(0.94); }"
+    },
+    {
+      "name": "Split Inbox Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "A selected and an unselected category with unread counts.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip ds-chip-on\" aria-pressed=\"true\">Inbox <span>3</span></button><button class=\"ds-chip\" aria-pressed=\"false\">Primary <span>2</span></button></div>",
+      "css": ".ds-chips { display: flex; gap: 8px; } .ds-chip { font-family: Geist, system-ui, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 9999px; background: #0000000A; border: 1px solid #00000012; color: #55535E; font-size: 15px; font-weight: 500; line-height: 20px; } .ds-chip span { font-size: 12px; line-height: 16px; color: #8C8A95; } .ds-chip-on { background: #6E5CF617; border-color: #6E5CF673; color: #17161C; } .ds-chip-on span { color: #6E5CF6; } .ds-chip:hover { filter: none; } .ds-chip:focus-visible { outline: 2px solid #6E5CF6; outline-offset: 2px; } .ds-chip:active { filter: brightness(0.94); }"
+    },
+    {
+      "name": "Label Pill",
+      "kind": "chip",
+      "refersTo": "label-pill",
+      "description": "A thread's label in its row.",
+      "html": "<span class=\"ds-pill\"><i class=\"ds-pill-dot\"></i>Travel</span>",
+      "css": ".ds-pill { font-family: Geist, system-ui, sans-serif; display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 9999px; background: #0000000A; border: 1px solid #00000012; color: #55535E; font-size: 12px; font-weight: 500; line-height: 16px; } .ds-pill-dot { width: 6px; height: 6px; border-radius: 9999px; background: #6E5CF6; }"
+    },
+    {
+      "name": "Thread Row",
+      "kind": "custom",
+      "refersTo": "thread-row",
+      "description": "An unread conversation in a list.",
+      "html": "<div class=\"ds-thread\" tabindex=\"0\"><i class=\"ds-thread-dot\"></i><span class=\"ds-thread-avatar\">AE</span><div class=\"ds-thread-text\"><div class=\"ds-thread-top\"><b>Alex Example</b><time>9:41</time></div><div class=\"ds-thread-subject\">Plan for Friday</div><div class=\"ds-thread-snippet\">The final version is attached, with the timeline we talked about.</div></div></div>",
+      "css": ".ds-thread { font-family: Geist, system-ui, sans-serif; position: relative; display: flex; gap: 12px; padding: 12px 20px; background: #FFFFFF; color: #17161C; cursor: pointer; } .ds-thread-dot { position: absolute; left: 7px; top: 29px; width: 7px; height: 7px; border-radius: 9999px; background: #6E5CF6; } .ds-thread-avatar { flex: none; width: 40px; height: 40px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #9B8CFF, #5B47E0); color: #FFFFFF; font-size: 14px; font-weight: 600; } .ds-thread-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .ds-thread-top { display: flex; justify-content: space-between; font-size: 16px; line-height: 21px; } .ds-thread-top b { font-weight: 600; } .ds-thread-top time { font-size: 13px; color: #8C8A95; } .ds-thread-subject { font-size: 15px; font-weight: 500; line-height: 20px; } .ds-thread-snippet { font-size: 15px; line-height: 20px; color: #8C8A95; } .ds-thread:hover { filter: none; } .ds-thread:focus-visible { outline: 2px solid #6E5CF6; outline-offset: 2px; } .ds-thread:active { filter: brightness(0.94); }"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "refersTo": "tab-bar",
+      "description": "Inbox and Mailboxes on glass, with Compose beside them.",
+      "html": "<nav class=\"ds-tabs\"><div class=\"ds-tabs-glass\"><button class=\"ds-tab ds-tab-on\" aria-current=\"page\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M22,12L16,12L14,15L10,15L8,12L2,12\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/></svg>Inbox</button><button class=\"ds-tab\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5.0,3.0H19.0A2.0,2.0 0 0 1 21.0,5.0V19.0A2.0,2.0 0 0 1 19.0,21.0H5.0A2.0,2.0 0 0 1 3.0,19.0V5.0A2.0,2.0 0 0 1 5.0,3.0Z\"/><path d=\"M9 3v18\"/><path d=\"M5.5 7.5h1.5\"/><path d=\"M5.5 10.5h1.5\"/></svg>Mailboxes</button></div><button class=\"ds-compose\" aria-label=\"Compose\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7\"/><path d=\"M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z\"/></svg></button></nav>",
+      "css": ".ds-tabs { display: flex; justify-content: space-between; align-items: center; } .ds-tabs-glass { background: linear-gradient(#17161C06, #17161C06), #FFFFFFF7; border: 1px solid #00000012; box-sizing: border-box; display: flex; height: 62px; padding: 4px; border-radius: 9999px; } .ds-tab { font-family: Geist, system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 88px; padding: 0 12px; border: none; border-radius: 9999px; background: transparent; color: #17161C; font-size: 10px; font-weight: 500; line-height: 12px; cursor: pointer; } .ds-tab-on { background: #6E5CF617; color: #6E5CF6; } .ds-compose { border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; position: relative; isolation: isolate; overflow: hidden; width: 62px; height: 62px; padding: 0; border-radius: 9999px; background: transparent; color: #FFFFFF; } .ds-compose::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #8B7CFF 0%, #C06BE0 55%, #FF7AB6 100%); opacity: 0.82; } .ds-tab:hover { filter: none; } .ds-tab:focus-visible { outline: 2px solid #6E5CF6; outline-offset: 2px; } .ds-tab:active { filter: brightness(0.94); } .ds-compose:hover { filter: none; } .ds-compose:focus-visible { outline: 2px solid #6E5CF6; outline-offset: 2px; } .ds-compose:active { filter: brightness(0.94); }"
+    },
+    {
+      "name": "Group Card",
+      "kind": "card",
+      "refersTo": "group-card",
+      "description": "Settings rows grouped on the wash, divided by hairlines.",
+      "html": "<div class=\"ds-group\"><button class=\"ds-row\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/></svg><span>Notifications</span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></button><button class=\"ds-row\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M22,12L16,12L14,15L10,15L8,12L2,12\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/></svg><span>Accounts</span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></button></div>",
+      "css": ".ds-group { overflow: hidden; border-radius: 18px; background: #0000000A; border: 1px solid #00000012; } .ds-row { font-family: Geist, system-ui, sans-serif; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 13px 16px; border: none; background: transparent; color: #6E5CF6; text-align: left; cursor: pointer; } .ds-row + .ds-row { border-top: 1px solid #00000012; } .ds-row span { flex: 1; color: #17161C; font-size: 17px; line-height: 24px; letter-spacing: -0.006em; } .ds-row svg:last-child { color: #BCBAC3; } .ds-row:hover { filter: none; } .ds-row:focus-visible { outline: 2px solid #6E5CF6; outline-offset: -2px; } .ds-row:active { filter: brightness(0.94); }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "Search under the top bar.",
+      "html": "<label class=\"ds-search\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.0,11.0A8.0,8.0 0 1 0 19.0,11.0A8.0,8.0 0 1 0 3.0,11.0Z\"/><path d=\"m21 21-4.3-4.3\"/></svg><input type=\"search\" placeholder=\"Search\" aria-label=\"Search\"></label>",
+      "css": ".ds-search { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 4px 0 14px; border-radius: 9999px; background: #0000000A; color: #8C8A95; } .ds-search input { font-family: Geist, system-ui, sans-serif; flex: 1; min-width: 0; border: none; outline: none; background: transparent; color: #17161C; caret-color: #6E5CF6; font-size: 17px; line-height: 24px; } .ds-search input::placeholder { color: #8C8A95; } .ds-search:focus-within { outline: 2px solid #6E5CF6; }"
+    },
+    {
+      "name": "Toast",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "A short result with one action, floating over the tab bar.",
+      "html": "<div class=\"ds-toast\" role=\"status\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m22 2-7 20-4-9-9-4Z\"/><path d=\"M22 2 11 13\"/></svg><span>Message sent</span><button class=\"ds-toast-action\">Undo</button></div>",
+      "css": ".ds-toast { font-family: Geist, system-ui, sans-serif; background: linear-gradient(#17161C06, #17161C06), #FFFFFFF7; border: 1px solid #00000012; box-sizing: border-box; display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 6px 6px 18px; border-radius: 9999px; color: #55535E; font-size: 15px; font-weight: 500; line-height: 20px; } .ds-toast span { color: #17161C; } .ds-toast-action { font-family: Geist, system-ui, sans-serif; min-height: 44px; padding: 12px 16px; border: none; border-radius: 9999px; background: #6E5CF617; color: #6E5CF6; font-size: 15px; font-weight: 500; line-height: 20px; cursor: pointer; } .ds-toast-action:hover { filter: none; } .ds-toast-action:focus-visible { outline: 2px solid #6E5CF6; outline-offset: 2px; } .ds-toast-action:active { filter: brightness(0.94); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Horizon",
+    "overview": "Nimbra is a calm surface with light at its edge. The mail list is flat, ordered and nearly colorless, so the words and the people carry it. Color appears where something needs attention or can be done: an unread dot, a selected chip, a swipe, the button that sends you onward.\n\nThe light gathers in a few places. A violet to rose gradient marks primary actions and Compose. A soft radial glow sits behind Welcome and sign-in. At Inbox zero the horizon opens: an aurora or daylight, a rising sun or moon, and a serif headline. That is the reward for an empty inbox, and it stays there.\n\nThe system rejects dashboard clutter, where stacked cards, badges and banners compete with the mail. It also rejects loud or playful chrome.",
+    "keyCharacteristics": [
+      "Flat content on one background, separated by space and hairlines.",
+      "Near-opaque glass for controls that float over content.",
+      "Geist for the interface, Instrument Serif for a few arrival moments, Geist Mono for overlines.",
+      "One accent for state and selection; four more colors with fixed jobs.",
+      "Six color themes, each with a light and a dark side.",
+      "Capsules and circles for controls, soft rectangles for containers."
+    ],
+    "rules": [
+      {
+        "name": "The Six Skies Rule",
+        "body": "Read every color from `NimbraTheme.colors`. Nimbra, Mono, One, Nord, JetBrains and Meridian each replace the accents, grounds, text and gradient, so a raw hex value is wrong in at least five of them.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fixed Job Rule",
+        "body": "Mint is Done, amber is Snooze, rose is destructive and sky is read state, on every list. A swipe color never changes meaning between screens.",
+        "section": "colors"
+      },
+      {
+        "name": "The Second Signal Rule",
+        "body": "Selection and unread are never shown by color alone. They also set a semantic state for TalkBack.",
+        "section": "colors"
+      },
+      {
+        "name": "The Arrival Rule",
+        "body": "Serif is for arriving somewhere: Welcome, a prompt, the sidebar's title, Inbox zero. Working text, including a thread's subject, is Geist.",
+        "section": "typography"
+      },
+      {
+        "name": "The Named Style Rule",
+        "body": "Text uses a `NimbraTextStyle` entry. A size chosen for one screen is a mistake.",
+        "section": "typography"
+      },
+      {
+        "name": "The Float Rule",
+        "body": "If content does not scroll or sit beneath it, it gets no glass and no shadow. The primary button's glow is the one exception.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do read colors from `NimbraTheme.colors` and check changes in light and dark.",
+      "Do use a `NimbraTextStyle` and an existing piece from `design/` before making a new one.",
+      "Do use the kit's glyphs through `Icon(NimbraIcon.Name)`.",
+      "Do keep content flat, with a 1px `border-subtle` hairline and the `surface-hover` wash for groups.",
+      "Do put glass on controls that float over content.",
+      "Do keep swipe colors to their jobs: mint Done, amber Snooze, rose delete, sky read state.",
+      "Do animate state changes and respect the system's animation setting.",
+      "Do give every icon-only control a content description, and set selection as a state as well as a color.",
+      "Do check the largest font sizes and longer languages."
+    ],
+    "donts": [
+      "Don't build dashboard clutter: no stacked cards, badges and banners competing with the mail list.",
+      "Don't add loud or playful chrome: no bouncy decoration, mascots or celebratory effects outside Inbox zero.",
+      "Don't put a shadow on a resting card or row.",
+      "Don't use raw hex values, one-off text sizes or hand-drawn icons.",
+      "Don't make Compose a tab."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "07445df0a6a1d5c698a2bcdbcce3a495b0ddf011eccb1951e690a188ad20109d"
+  }
+}
