@@ -2,13 +2,6 @@ package com.riangle.nimbra.app.duo
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -54,9 +47,16 @@ import com.riangle.nimbra.design.TabBar
 import com.riangle.nimbra.design.TabBarItem
 import com.riangle.nimbra.design.TabBarMeasures
 import com.riangle.nimbra.design.backdrop
+import com.riangle.nimbra.design.barEnter
+import com.riangle.nimbra.design.barExit
+import com.riangle.nimbra.design.fadeThrough
 import com.riangle.nimbra.design.glassSource
+import com.riangle.nimbra.design.liftEnter
+import com.riangle.nimbra.design.liftExit
+import com.riangle.nimbra.design.overlayEnter
+import com.riangle.nimbra.design.overlayExit
+import com.riangle.nimbra.design.pageChange
 import com.riangle.nimbra.design.rememberGlassSource
-import com.riangle.nimbra.model.openSettings
 import com.riangle.nimbra.features.inbox.FollowsSelectedThread
 import com.riangle.nimbra.features.inbox.InboxScreen
 import com.riangle.nimbra.features.inbox.LocalListInset
@@ -64,9 +64,6 @@ import com.riangle.nimbra.features.inbox.LocalThreadSelection
 import com.riangle.nimbra.features.inbox.ThreadSelection
 import com.riangle.nimbra.features.inbox.ThreadSwipes
 import com.riangle.nimbra.features.inbox.threadSwipes
-import com.riangle.nimbra.features.selection.SelectionActionBar
-import com.riangle.nimbra.features.selection.SelectionActionBarHeight
-import com.riangle.nimbra.model.isSelecting
 import com.riangle.nimbra.features.inboxzero.InboxZeroLayout
 import com.riangle.nimbra.features.inboxzero.InboxZeroView
 import com.riangle.nimbra.features.labels.LabelEditing
@@ -75,6 +72,9 @@ import com.riangle.nimbra.features.mailboxes.MailboxListScreen
 import com.riangle.nimbra.features.mailboxes.MailboxesActions
 import com.riangle.nimbra.features.mailboxes.MailboxesScreen
 import com.riangle.nimbra.features.search.SearchScreen
+import com.riangle.nimbra.features.selection.SelectionActionBar
+import com.riangle.nimbra.features.selection.SelectionActionBarHeight
+import com.riangle.nimbra.features.spaces.SpaceSwitcherHost
 import com.riangle.nimbra.features.thread.LocalThreadLayout
 import com.riangle.nimbra.features.thread.ThreadLayout
 import com.riangle.nimbra.features.thread.ThreadPager
@@ -83,40 +83,41 @@ import com.riangle.nimbra.features.thread.ThreadScreen
 import com.riangle.nimbra.model.AddAccountStart
 import com.riangle.nimbra.model.AppModel
 import com.riangle.nimbra.model.AppState
+import com.riangle.nimbra.model.ListChoice
 import com.riangle.nimbra.model.ListingKey
 import com.riangle.nimbra.model.ThreadKey
-import com.riangle.nimbra.model.endRelatedSearch
 import com.riangle.nimbra.model.addAccount
+import com.riangle.nimbra.model.cancelToast
+import com.riangle.nimbra.model.endRelatedSearch
+import com.riangle.nimbra.model.isSelecting
+import com.riangle.nimbra.model.listShown
 import com.riangle.nimbra.model.loadMoreInbox
 import com.riangle.nimbra.model.loadMoreMailbox
+import com.riangle.nimbra.model.markAllRead
 import com.riangle.nimbra.model.moveListedAccount
-import com.riangle.nimbra.model.setAccountSpace
-import com.riangle.nimbra.model.shownSpace
-import com.riangle.nimbra.model.switchSpaceBy
-import com.riangle.nimbra.features.spaces.SpaceSwitcherHost
 import com.riangle.nimbra.model.notifiedThreadShown
 import com.riangle.nimbra.model.openDraft
-import com.riangle.nimbra.model.ListChoice
-import com.riangle.nimbra.model.markAllRead
+import com.riangle.nimbra.model.openSettings
 import com.riangle.nimbra.model.refreshCountingNew
 import com.riangle.nimbra.model.refreshInboxCountingNew
 import com.riangle.nimbra.model.refreshMailboxesShown
 import com.riangle.nimbra.model.searchKeys
 import com.riangle.nimbra.model.selectAccount
 import com.riangle.nimbra.model.selectSplit
+import com.riangle.nimbra.model.setAccountSpace
 import com.riangle.nimbra.model.setAppearance
 import com.riangle.nimbra.model.setInboxFilter
 import com.riangle.nimbra.model.setInboxMergesAccounts
 import com.riangle.nimbra.model.setShowsEveryAccount
 import com.riangle.nimbra.model.showEveryAccountsMailboxes
 import com.riangle.nimbra.model.showInboxOf
-import com.riangle.nimbra.model.listShown
 import com.riangle.nimbra.model.showListing
 import com.riangle.nimbra.model.showMailboxes
+import com.riangle.nimbra.model.shownSpace
 import com.riangle.nimbra.model.startCompose
+import com.riangle.nimbra.model.switchSpaceBy
 import com.riangle.nimbra.model.threadKeys
 import com.riangle.nimbra.model.undoToast
-import com.riangle.nimbra.model.cancelToast
 
 /**
  * A foldable's open screen, and any window from 600 to 900 dp wide (iOS: DuoSplitView, the
@@ -257,11 +258,11 @@ fun DuoSplitView(model: AppModel, state: AppState, window: WindowShape) {
         }
 
         // Search over the whole screen, a found thread over it.
-        AnimatedVisibility(searching, enter = fadeIn(), exit = fadeOut()) {
+        AnimatedVisibility(searching, enter = liftEnter, exit = liftExit) {
             BackPage(enabled = searching, onBack = { searching = false }) {
                 Box(Modifier.fillMaxSize().backdrop()) {
                     SearchScreen(model, state, onOpen = { searchThread = it }, onBack = { searching = false })
-                    AnimatedContent(searchThread, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "found thread") { found ->
+                    AnimatedContent(searchThread, transitionSpec = { overlayEnter togetherWith overlayExit using null }, label = "found thread") { found ->
                         if (found == null) return@AnimatedContent
                         BackPage(enabled = searchThread != null, onBack = { searchThread = null }) {
                             ThreadPages(model, state, found, state.searchKeys()) { searchThread = null }
@@ -384,7 +385,10 @@ private fun Detail(
                 onPush(page.under.pushed)
                 onMailbox(page.under.mailbox)
             },
-            transitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
+            transitionSpec = {
+                val deeper = targetState.depth.compareTo(initialState.depth)
+                if (deeper == 0) fadeThrough() else pageChange(opens = deeper > 0)
+            },
             enabled = goesBack,
         ) { page -> MailboxesDetail(model, state, page, swipes, onPush, onMailbox) }
         return
@@ -474,7 +478,7 @@ private fun Toasts(model: AppModel, state: AppState, modifier: Modifier, above: 
     AnimatedContent(
         targetState = state.toast,
         modifier = modifier.navigationBarsPadding().padding(bottom = above),
-        transitionSpec = { (slideInVertically { it } + fadeIn(tween(250))) togetherWith (slideOutVertically { it } + fadeOut(tween(200))) },
+        transitionSpec = { barEnter togetherWith barExit using null },
         contentKey = { it?.id },
         label = "toast",
     ) { toast ->
@@ -488,8 +492,8 @@ private fun SlidingBar(visible: Boolean, modifier: Modifier, content: @Composabl
     AnimatedVisibility(
         visible = visible,
         modifier = modifier,
-        enter = slideInVertically { it * 2 } + fadeIn(),
-        exit = slideOutVertically { it * 2 } + fadeOut(),
+        enter = barEnter,
+        exit = barExit,
     ) { content() }
 }
 

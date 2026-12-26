@@ -1,12 +1,10 @@
 package com.riangle.nimbra.features.thread
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -52,18 +50,21 @@ import com.riangle.nimbra.R
 import com.riangle.nimbra.core.AttachmentInfo
 import com.riangle.nimbra.core.BlockKind
 import com.riangle.nimbra.core.MailMessage
-import com.riangle.nimbra.model.RelatedMail
 import com.riangle.nimbra.design.AttachmentPill
-import com.riangle.nimbra.design.SenderAvatar
 import com.riangle.nimbra.design.Icon
 import com.riangle.nimbra.design.LoadingLines
+import com.riangle.nimbra.design.Motion
 import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
+import com.riangle.nimbra.design.SenderAvatar
+import com.riangle.nimbra.design.revealEnter
+import com.riangle.nimbra.design.revealExit
 import com.riangle.nimbra.features.thread.web.MailDocument
 import com.riangle.nimbra.features.thread.web.MailWebView
 import com.riangle.nimbra.model.ImagesSource
 import com.riangle.nimbra.model.MailDate
+import com.riangle.nimbra.model.RelatedMail
 import com.riangle.nimbra.model.firstName
 import com.riangle.nimbra.model.hasNoContent
 import com.riangle.nimbra.model.preview
@@ -142,11 +143,11 @@ fun MessageView(
         htmlIsReady = true
     }
     val shown = isOpen && bodyIsReady
-    val unrolled by animateFloatAsState(if (shown) 1f else 0f, tween(350), label = "unroll")
+    val unrolled by animateFloatAsState(if (shown) 1f else 0f, unfolding(shown), label = "unroll")
 
     Column(Modifier.padding(vertical = if (isOpen) 0.dp else 12.dp)) {
         Header(message, sender, isOpen, toggle, showsDetails) { showsDetails = !showsDetails }
-        AnimatedVisibility(isOpen && !bodyIsReady, enter = fadeIn(), exit = fadeOut()) {
+        AnimatedVisibility(isOpen && !bodyIsReady, enter = fadeIn(Motion.arrive()), exit = fadeOut(Motion.leave())) {
             LoadingLines(stringResource(R.string.loading_message), Modifier.padding(top = 14.dp))
         }
         if (isOpen || wasOpen || preloads) {
@@ -162,7 +163,7 @@ fun MessageView(
                     .alpha(unrolled)
                     .then(if (shown) Modifier else Modifier.clearAndSetSemantics {}),
             ) {
-                AnimatedVisibility(showsDetails, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+                AnimatedVisibility(showsDetails, enter = revealEnter, exit = revealExit) {
                     Column(Modifier.padding(top = 14.dp)) { MessageDetails(message, actions.isOwn, actions.findRelated) }
                 }
                 Column(Modifier.padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -252,8 +253,8 @@ private fun Header(
     switchDetails: () -> Unit,
 ) {
     val colors = NimbraTheme.colors
-    val lineScale by animateFloatAsState(if (isOpen) 1f else LINE_SCALE, tween(350), label = "line")
-    val timeScale by animateFloatAsState(if (isOpen) 1f else LINE_TIME_SCALE, tween(350), label = "time")
+    val lineScale by animateFloatAsState(if (isOpen) 1f else LINE_SCALE, unfolding(isOpen), label = "line")
+    val timeScale by animateFloatAsState(if (isOpen) 1f else LINE_TIME_SCALE, unfolding(isOpen), label = "time")
     val foldWord = stringResource(if (isOpen) R.string.fold else R.string.open)
     val wholeWord = stringResource(R.string.shows_whole_message)
     Row(
@@ -335,7 +336,7 @@ private fun Header(
 @Composable
 private fun Recipients(message: MailMessage, showsDetails: Boolean, switchDetails: () -> Unit) {
     val colors = NimbraTheme.colors
-    val turn by animateFloatAsState(if (showsDetails) 180f else 0f, tween(350), label = "details")
+    val turn by animateFloatAsState(if (showsDetails) 180f else 0f, Motion.firm(), label = "details")
     val names = message.recipients.map { it.firstName }
     val shown = names.take(2).joinToString(", ")
     val text = if (names.size > 2) {
@@ -359,9 +360,12 @@ private fun Recipients(message: MailMessage, showsDetails: Boolean, switchDetail
 /** The fold arrow after a message's time: down while folded, turned up while open. */
 @Composable
 fun FoldMark(isOpen: Boolean) {
-    val turn by animateFloatAsState(if (isOpen) 180f else 0f, tween(350), label = "fold")
+    val turn by animateFloatAsState(if (isOpen) 180f else 0f, Motion.firm(), label = "fold")
     Icon(NimbraIcon.Down, size = 14.dp, tint = NimbraTheme.colors.textFaint, modifier = Modifier.rotate(turn))
 }
+
+/** A message's text and the line over it move together. */
+private fun unfolding(opens: Boolean): AnimationSpec<Float> = if (opens) Motion.arrive() else Motion.leave()
 
 /** The folded line's sender (Subhead, 15) over the open header's (Sender, 16). */
 private const val LINE_SCALE = 15f / 16f

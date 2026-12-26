@@ -1,9 +1,6 @@
 package com.riangle.nimbra.app
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,41 +28,46 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.riangle.nimbra.R
-import com.riangle.nimbra.core.SnoozedThread
 import com.riangle.nimbra.app.regular.ComposeSheet
+import com.riangle.nimbra.core.SnoozedThread
+import com.riangle.nimbra.design.LocalAccountPhotos
+import com.riangle.nimbra.design.LocalAccountStripes
+import com.riangle.nimbra.design.LocalSenderPictures
+import com.riangle.nimbra.design.LocalSubjectOwnLine
 import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
 import com.riangle.nimbra.design.backdrop
+import com.riangle.nimbra.design.engineColor
+import com.riangle.nimbra.design.fadeThrough
+import com.riangle.nimbra.design.liftEnter
+import com.riangle.nimbra.design.liftExit
+import com.riangle.nimbra.design.sheetEnter
+import com.riangle.nimbra.design.sheetExit
 import com.riangle.nimbra.design.text
 import com.riangle.nimbra.engine.MailError
-import com.riangle.nimbra.design.LocalAccountPhotos
-import com.riangle.nimbra.design.LocalAccountStripes
-import com.riangle.nimbra.design.engineColor
-import com.riangle.nimbra.design.LocalSenderPictures
-import com.riangle.nimbra.design.LocalSubjectOwnLine
 import com.riangle.nimbra.features.addaccount.AddAccountSheet
 import com.riangle.nimbra.features.compose.ComposeScreen
-import com.riangle.nimbra.features.settings.SettingsSheet
-import com.riangle.nimbra.model.AppState
-import com.riangle.nimbra.model.keepSystemContactsCurrent
-import com.riangle.nimbra.model.loadAccountPhotos
-import com.riangle.nimbra.model.ownAddresses
 import com.riangle.nimbra.features.notifications.NotificationAskSheet
+import com.riangle.nimbra.features.settings.SettingsSheet
 import com.riangle.nimbra.features.welcome.WelcomeScreen
 import com.riangle.nimbra.model.AddAccountStart
 import com.riangle.nimbra.model.AppModel
+import com.riangle.nimbra.model.AppState
 import com.riangle.nimbra.model.Phase
 import com.riangle.nimbra.model.accountStripes
-import com.riangle.nimbra.model.palette
-import com.riangle.nimbra.model.signIn
 import com.riangle.nimbra.model.addAccount
 import com.riangle.nimbra.model.closeAddAccount
 import com.riangle.nimbra.model.dismissAlert
-import com.riangle.nimbra.model.learnContacts
-import com.riangle.nimbra.model.notNowNotifications
 import com.riangle.nimbra.model.followNetwork
+import com.riangle.nimbra.model.keepSystemContactsCurrent
+import com.riangle.nimbra.model.learnContacts
+import com.riangle.nimbra.model.loadAccountPhotos
+import com.riangle.nimbra.model.notNowNotifications
+import com.riangle.nimbra.model.ownAddresses
+import com.riangle.nimbra.model.palette
 import com.riangle.nimbra.model.retryUnreadable
 import com.riangle.nimbra.model.scheduleSnoozeReturns
+import com.riangle.nimbra.model.signIn
 import com.riangle.nimbra.model.stayCurrent
 import com.riangle.nimbra.model.stayOnTime
 import com.riangle.nimbra.model.turnOnNotifications
@@ -99,18 +101,20 @@ fun NimbraApp(model: AppModel) {
         LocalAccountStripes provides stripes,
     ) {
         Box(Modifier.fillMaxSize().backdrop()) {
-            when (state.phase) {
-                // The launch: the list's background alone, as iOS's.
-                Phase.Starting -> Unit
-                Phase.Welcome -> WelcomeScreen(
-                    isSigningIn = state.isSigningIn,
-                    onSignIn = { model.signIn(it) },
-                    onOtherAddress = { model.addAccount(AddAccountStart.OtherAddress) },
-                    onGmail = { model.addAccount(AddAccountStart.Gmail) },
-                    window = window,
-                )
-                // The tabs, or the foldable's and the tablet's columns, by the window's width.
-                Phase.SignedIn -> AdaptiveRoot(model, state, window)
+            AnimatedContent(state.phase, transitionSpec = { fadeThrough() using null }, label = "phase") { phase ->
+                when (phase) {
+                    // The launch: the list's background alone, as iOS's.
+                    Phase.Starting -> Unit
+                    Phase.Welcome -> WelcomeScreen(
+                        isSigningIn = state.isSigningIn,
+                        onSignIn = { model.signIn(it) },
+                        onOtherAddress = { model.addAccount(AddAccountStart.OtherAddress) },
+                        onGmail = { model.addAccount(AddAccountStart.Gmail) },
+                        window = window,
+                    )
+                    // The tabs, or the foldable's and the tablet's columns, by the window's width.
+                    Phase.SignedIn -> AdaptiveRoot(model, state, window)
+                }
             }
         }
         // 04 · Compose, over the tabs as iOS's sheet: up from the bottom, and back down; on a
@@ -118,12 +122,16 @@ fun NimbraApp(model: AppModel) {
         AnimatedContent(
             targetState = state.composer.takeIf { state.phase == Phase.SignedIn },
             contentKey = { it?.id },
-            transitionSpec = { slideInVertically(tween(350)) { it } togetherWith slideOutVertically(tween(300)) { it } },
+            transitionSpec = {
+                // The tablet's page lifts over its scrim, which only fades.
+                val change = if (window.layout == AppLayout.Regular) fadeThrough() else sheetEnter togetherWith sheetExit
+                change using null
+            },
             label = "composer",
         ) { composer ->
             if (composer == null) return@AnimatedContent
             if (window.layout == AppLayout.Regular) {
-                ComposeSheet(window.width, window.height) { ComposeScreen(model, state, composer) }
+                ComposeSheet(window.width, window.height, Modifier.animateEnterExit(liftEnter, liftExit)) { ComposeScreen(model, state, composer) }
             } else {
                 ComposeScreen(model, state, composer)
             }

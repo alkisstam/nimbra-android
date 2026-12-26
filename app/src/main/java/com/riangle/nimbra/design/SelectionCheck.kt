@@ -1,7 +1,6 @@
 package com.riangle.nimbra.design
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -27,7 +26,7 @@ fun SelectionCheck(isOn: Boolean, modifier: Modifier = Modifier) {
     AnimatedContent(
         targetState = isOn,
         modifier = modifier.size(SelectionCheckSize),
-        transitionSpec = { (fadeIn(tween(200)) + scaleIn(tween(200), initialScale = 0.8f)) togetherWith fadeOut(tween(150)) },
+        transitionSpec = { (fadeIn(Motion.arrive(Motion.SHORT)) + scaleIn(Motion.firm(), initialScale = 0.6f)) togetherWith fadeOut(Motion.leave()) },
         label = "check",
     ) { on ->
         if (on) {

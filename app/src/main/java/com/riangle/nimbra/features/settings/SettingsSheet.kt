@@ -1,12 +1,15 @@
 package com.riangle.nimbra.features.settings
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
-import com.riangle.nimbra.app.regular.ComposeSheet
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -25,8 +28,16 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.riangle.nimbra.app.regular.ComposeSheet
 import com.riangle.nimbra.design.BackPage
+import com.riangle.nimbra.design.Motion
 import com.riangle.nimbra.design.NimbraTheme
+import com.riangle.nimbra.design.closeEnter
+import com.riangle.nimbra.design.closeExit
+import com.riangle.nimbra.design.liftEnter
+import com.riangle.nimbra.design.liftExit
+import com.riangle.nimbra.design.openEnter
+import com.riangle.nimbra.design.openExit
 import com.riangle.nimbra.design.page
 import com.riangle.nimbra.design.pageBackExit
 import com.riangle.nimbra.features.blocking.BlockedSendersScreen
@@ -116,11 +127,18 @@ fun SettingsSheet(model: AppModel, state: AppState, centred: Boolean = false, wi
     // Add account from Settings opens once the sheet has gone.
     DisposableEffect(Unit) { onDispose { model.settingsClosed() } }
     if (centred) {
-        ComposeSheet(width, height) {
-            // Back on the first page closes it; NavHost's own goes back a page before.
-            BackPage(onBack = { model.closeSettings() }) {
-                Box(Modifier.fillMaxSize().background(NimbraTheme.colors.surfaceRaised).padding(top = 8.dp)) {
-                    SettingsNav(model, state, nav) { model.closeSettings() }
+        val shown = remember { MutableTransitionState(false).apply { targetState = true } }
+        // Closed once it has gone.
+        LaunchedEffect(shown.currentState, shown.targetState) {
+            if (!shown.currentState && !shown.targetState) model.closeSettings()
+        }
+        AnimatedVisibility(shown, enter = fadeIn(Motion.arrive()), exit = fadeOut(Motion.leave())) {
+            ComposeSheet(width, height, Modifier.animateEnterExit(liftEnter, liftExit)) {
+                // Back on the first page closes it; NavHost's own goes back a page before.
+                BackPage(onBack = { shown.targetState = false }) {
+                    Box(Modifier.fillMaxSize().background(NimbraTheme.colors.surfaceRaised).padding(top = 8.dp)) {
+                        SettingsNav(model, state, nav) { shown.targetState = false }
+                    }
                 }
             }
         }
@@ -166,6 +184,10 @@ private fun SettingsNav(model: AppModel, state: AppState, nav: NavHostController
     NavHost(
         nav,
         startDestination = start,
+        enterTransition = { openEnter() },
+        exitTransition = { openExit() },
+        popEnterTransition = { closeEnter() },
+        popExitTransition = { closeExit() },
         predictivePopEnterTransition = { EnterTransition.None },
         predictivePopExitTransition = { edge -> pageBackExit(edge) },
     ) {

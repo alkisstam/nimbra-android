@@ -1,9 +1,11 @@
 package com.riangle.nimbra.design
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,11 +45,13 @@ fun GlassIconButton(
     tint: Color = NimbraTheme.colors.textPrimary,
     selected: Boolean? = null,
 ) {
+    val presses = remember { MutableInteractionSource() }
     Box(
         modifier
+            .pressScale(presses)
             .size(FloatingChrome.itemSize)
             .glass()
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(role = Role.Button, interactionSource = presses, onClick = onClick)
             .semantics {
                 contentDescription = label
                 if (selected != null) this.selected = selected

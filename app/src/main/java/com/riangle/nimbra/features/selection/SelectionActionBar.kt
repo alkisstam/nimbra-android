@@ -1,6 +1,7 @@
 package com.riangle.nimbra.features.selection
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
@@ -33,6 +34,7 @@ import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
 import com.riangle.nimbra.design.glass
+import com.riangle.nimbra.design.pressScale
 import com.riangle.nimbra.model.AppState
 import com.riangle.nimbra.model.BulkAction
 import com.riangle.nimbra.model.BulkOptions
@@ -141,12 +143,14 @@ private fun MenuItem(text: String, destructive: Boolean = false, onClick: () -> 
 @Composable
 private fun Action(icon: NimbraIcon, label: String, width: Dp, enabled: Boolean, run: () -> Unit) {
     val colors = NimbraTheme.colors
+    val presses = remember { MutableInteractionSource() }
     Box(
         Modifier
+            .pressScale(presses)
             .width(width)
             .height(ActionHeight)
             .clip(CircleShape)
-            .clickable(enabled = enabled, role = Role.Button, onClick = run)
+            .clickable(enabled = enabled, role = Role.Button, interactionSource = presses, onClick = run)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {

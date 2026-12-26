@@ -1,8 +1,5 @@
 package com.riangle.nimbra.features.addaccount
 
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -13,6 +10,7 @@ import androidx.compose.ui.Modifier
 import com.riangle.nimbra.design.NimbraTheme
 import com.riangle.nimbra.design.PageStack
 import com.riangle.nimbra.design.SheetLeading
+import com.riangle.nimbra.design.pageChange
 import com.riangle.nimbra.model.AddAccountStart
 import com.riangle.nimbra.model.AppModel
 import com.riangle.nimbra.model.signIn
@@ -35,13 +33,7 @@ fun AddAccountSheet(model: AppModel, start: AddAccountStart, isSigningIn: Boolea
         depth = { if (it == null) 0 else 1 },
         color = NimbraTheme.colors.surfaceRaised,
         onBack = { setup = null },
-        transitionSpec = {
-            if (targetState != null) {
-                slideInHorizontally { it } togetherWith slideOutHorizontally { -it }
-            } else {
-                slideInHorizontally { -it } togetherWith slideOutHorizontally { it }
-            }
-        },
+        transitionSpec = { pageChange(opens = targetState != null) },
         modifier = Modifier.fillMaxSize(),
     ) { shown ->
         if (shown != null) {

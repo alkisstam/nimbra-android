@@ -1,12 +1,14 @@
 package com.riangle.nimbra.design
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,11 +34,13 @@ fun ThreadActionBar(actions: List<BarAction>, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         for (action in actions) {
+            val presses = remember { MutableInteractionSource() }
             Box(
                 Modifier
+                    .pressScale(presses)
                     .size(width = ThreadActionBarMeasures.actionWidth, height = ThreadActionBarMeasures.actionHeight)
                     .clip(CircleShape)
-                    .clickable(role = Role.Button, onClick = action.run)
+                    .clickable(role = Role.Button, interactionSource = presses, onClick = action.run)
                     .semantics { contentDescription = action.label },
                 contentAlignment = Alignment.Center,
             ) {

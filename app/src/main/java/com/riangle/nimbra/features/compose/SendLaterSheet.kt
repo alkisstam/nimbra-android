@@ -45,6 +45,8 @@ import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
 import com.riangle.nimbra.design.PrimaryButton
+import com.riangle.nimbra.design.revealEnter
+import com.riangle.nimbra.design.revealExit
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -123,7 +125,7 @@ fun SendLaterSheet(subject: String, times: List<SendLaterTime>, onDismiss: () ->
                     onClick = { picksDate = !picksDate },
                     modifier = Modifier.semantics { stateDescription = shownWord },
                 )
-                AnimatedVisibility(picksDate) {
+                AnimatedVisibility(picksDate, enter = revealEnter, exit = revealExit) {
                     Column {
                         HorizontalDivider(color = colors.borderSubtle)
                         DateAndTime(::pick)

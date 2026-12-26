@@ -56,13 +56,18 @@ val LocalGlassSource = compositionLocalOf<GlassSource?> { null }
  * Content that glass floats over: lists only. A web view in it, as in a thread, crashes Android's
  * renderer once it is drawn blurred, so glass over a thread has no source.
  */
-fun Modifier.glassSource(source: GlassSource): Modifier =
-    onGloballyPositioned { source.position = it.positionInRoot() }
+@Composable
+fun Modifier.glassSource(source: GlassSource): Modifier {
+    var position by remember { mutableStateOf(Offset.Zero) }
+    return onGloballyPositioned { position = it.positionInRoot() }
         .drawWithContent {
-            // Not drawn from the layer itself: two pages share it while one gives way to the other.
+            // Not drawn from the layer itself: two pages share it while one gives way to the other,
+            // each moving on its own, so the last one drawn says where it is.
+            source.position = position
             source.layer.record { this@drawWithContent.drawContent() }
             drawContent()
         }
+}
 
 /**
  * Frosted glass: what is under it ([LocalGlassSource]) blurred, a tint of the raised surface, light

@@ -57,7 +57,7 @@ fun LabelTreeRow(
     divider: Boolean = true,
 ) {
     val colors = NimbraTheme.colors
-    val turn by animateFloatAsState(if (isFolded) -90f else 0f, label = "fold")
+    val turn by animateFloatAsState(if (isFolded) -90f else 0f, Motion.firm(), label = "fold")
     val state = stringResource(if (isFolded) R.string.label_folded else R.string.label_open)
     val foldLabel = stringResource(if (isFolded) R.string.label_unfold else R.string.label_fold)
     Box {

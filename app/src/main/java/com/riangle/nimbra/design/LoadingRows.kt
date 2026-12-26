@@ -1,11 +1,12 @@
 package com.riangle.nimbra.design
 
+import android.animation.ValueAnimator
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import android.animation.ValueAnimator
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
@@ -148,7 +148,7 @@ private fun loadingAlpha(): Float {
     val shown = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         delay(250)
-        shown.animateTo(1f, tween(350))
+        shown.animateTo(1f, Motion.arrive())
     }
     val animates = remember { ValueAnimator.areAnimatorsEnabled() }
     val breath by rememberInfiniteTransition(label = "loading").animateFloat(

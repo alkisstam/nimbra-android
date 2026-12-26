@@ -46,11 +46,11 @@ object ComposeSheetSizing {
 
 /**
  * [content] (the composer) as the tablet's centred page over the dimmed app, its corners
- * rounded as a sheet's. The window's bars are outside it, so the page does not keep room for
+ * rounded as a sheet's; [modifier] is the page's, not the dimming's. The window's bars are outside it, so the page does not keep room for
  * them; the keyboard's room it keeps.
  */
 @Composable
-fun ComposeSheet(width: Float, height: Float, content: @Composable () -> Unit) {
+fun ComposeSheet(width: Float, height: Float, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val (sheetWidth, sheetHeight) = ComposeSheetSizing.size(width, height)
     Box(
         Modifier
@@ -61,7 +61,7 @@ fun ComposeSheet(width: Float, height: Float, content: @Composable () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            Modifier
+            modifier
                 .size(sheetWidth.dp, sheetHeight.dp)
                 .clip(RoundedCornerShape(PageCorner))
                 .consumeWindowInsets(WindowInsets.statusBars.union(WindowInsets.navigationBars)),

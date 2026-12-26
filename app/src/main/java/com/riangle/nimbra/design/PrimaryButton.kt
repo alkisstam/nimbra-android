@@ -2,12 +2,14 @@ package com.riangle.nimbra.design
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -26,8 +28,10 @@ import androidx.compose.ui.unit.dp
 fun PrimaryButton(title: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val colors = NimbraTheme.colors
     val shape = RoundedCornerShape(14.dp)
+    val presses = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
+            .pressScale(presses)
             .fillMaxWidth()
             .heightIn(min = 52.dp)
             // The glow outside the dimming layer, which would cut it at the button's edge.
@@ -35,7 +39,7 @@ fun PrimaryButton(title: String, onClick: () -> Unit, modifier: Modifier = Modif
             .alpha(if (enabled) 1f else 0.5f)
             .clip(shape)
             .background(Brand.button)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+            .clickable(enabled = enabled, role = Role.Button, interactionSource = presses, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(title, style = NimbraTextStyle.Headline.style, color = colors.onAccent)

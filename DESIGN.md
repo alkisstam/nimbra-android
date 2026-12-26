@@ -440,7 +440,19 @@ The one expressive screen: aurora or daylight, a sun or moon rising from the hor
 
 ### Motion
 
-Most state changes are fades, slides or size changes of 200 to 350ms. Bars return on a critically damped spring (damping 1, stiffness 400), and swipes settle on a firm one (0.85, 500). Components with their own motion check the system animation setting and hold still or shorten it. Inbox zero arrives over 1200ms, or 300ms with animations off.
+Motion says where things come from and go to. All of it is in `design/Motion.kt`: use its speeds, curves and transitions rather than a `tween` or `spring` of your own.
+
+- **Speeds:** 200ms for leaving and small changes in place, 300ms for arriving, 400ms for a whole page or sheet. What arrives slows into its place (`Motion.arrive`); what leaves speeds up and takes less time (`Motion.leave`).
+- **Springs:** `Motion.glide` (damping 1, stiffness 400) for bars and moving rows, `Motion.firm` (0.85, 500) for what a finger moves or presses. Nothing bounces more than that.
+- **Pages:** a page opens from the end while the one under it drifts a quarter of the way and dims to 40%, and closes the way it came. Tabs take a short step toward each other. Back dragged keeps Android's own motion (`PredictiveBack.kt`).
+- **Bars, toasts and sheets:** up from the foot of the screen, and back down.
+- **Lists:** the first rows fade in 40ms apart, up to eight. Rows glide to new places.
+- **Tab bar:** the selected capsule slides from one tab to the other.
+- **Buttons:** glass, primary, provider and bar buttons shrink to 95% while pressed (`Modifier.pressScale`), without moving what is around them.
+- **Welcome and Add account:** each part rises into place after the one above it (`Modifier.arrival`).
+- **Animations off:** Compose ends all of these at once. An endless animation needs its own still version, and so does a `delay`.
+
+Inbox zero keeps its own arrival of 1200ms, or 300ms with animations off.
 
 ## Do's and Don'ts
 
@@ -452,7 +464,7 @@ Most state changes are fades, slides or size changes of 200 to 350ms. Bars retur
 - **Do** put rows straight on the backdrop, and groups in a `GroupCard`.
 - **Do** put glass on controls that float over content.
 - **Do** keep swipe colors to their jobs: mint Done, amber Snooze, rose delete, sky read state.
-- **Do** animate state changes and respect the system's animation setting.
+- **Do** animate state changes with `Motion`, and respect the system's animation setting.
 - **Do** give every icon-only control a content description, and set selection as a state as well as a color.
 - **Do** check the largest font sizes and longer languages.
 

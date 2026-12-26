@@ -20,6 +20,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -47,6 +52,7 @@ import com.riangle.nimbra.design.MicrosoftLogo
 import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
 import com.riangle.nimbra.design.ProviderButton
+import com.riangle.nimbra.design.arrival
 import com.riangle.nimbra.engine.OAuthProvider
 
 /**
@@ -94,20 +100,23 @@ fun WelcomeScreen(
                     ),
                 ),
         )
-        val buttons = @Composable { Buttons(isSigningIn, onSignIn, onOtherAddress, onGmail) }
+        // Each part comes in after the one above it, the first time only.
+        var arrived by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(Unit) { arrived = true }
+        val buttons = @Composable { Buttons(arrived, isSigningIn, onSignIn, onOtherAddress, onGmail) }
         when {
             isTablet -> Column(
                 Modifier.fillMaxSize().safeDrawingPadding().offset(y = 18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(72.dp, Alignment.CenterVertically),
             ) {
-                Hero(subtitle = R.string.welcome_subtitle_tablet, subtitleWidth = 440.dp)
+                Hero(arrived, subtitle = R.string.welcome_subtitle_tablet, subtitleWidth = 440.dp)
                 Box(Modifier.width(ActionsWidth)) { buttons() }
             }
             // 01 · Welcome · Open landscape: the icon and the words on the left half, the
             // sign-ins on the right, each centred in its half, clear of the crease.
             posture == DuoPosture.Landscape -> Row(Modifier.fillMaxSize().safeDrawingPadding(), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.width(width / 2), contentAlignment = Alignment.Center) { Hero() }
+                Box(Modifier.width(width / 2), contentAlignment = Alignment.Center) { Hero(arrived) }
                 Box(Modifier.weight(1f).padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
                     Box(Modifier.widthIn(max = ActionsWidth)) { buttons() }
                 }
@@ -115,7 +124,7 @@ fun WelcomeScreen(
             // 01 · Welcome · Open portrait: the icon and the words end 64 above the crease, the
             // sign-ins start 96 below it.
             posture == DuoPosture.Portrait -> Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.fillMaxWidth().height(height / 2).padding(bottom = 64.dp), contentAlignment = Alignment.BottomCenter) { Hero() }
+                Box(Modifier.fillMaxWidth().height(height / 2).padding(bottom = 64.dp), contentAlignment = Alignment.BottomCenter) { Hero(arrived) }
                 Box(Modifier.widthIn(max = ActionsWidth).padding(top = 96.dp).padding(horizontal = 20.dp)) { buttons() }
             }
             else -> Column(
@@ -123,7 +132,7 @@ fun WelcomeScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Spacer(Modifier.weight(1f))
-                Hero()
+                Hero(arrived)
                 Spacer(Modifier.weight(1f))
                 Box(Modifier.widthIn(max = ActionsWidth).padding(bottom = 16.dp)) { buttons() }
             }
@@ -136,7 +145,7 @@ private val ActionsWidth = 354.dp
 
 /** The sign-ins: Google, Microsoft, another address, and the promise under them. */
 @Composable
-private fun Buttons(isSigningIn: Boolean, onSignIn: (OAuthProvider) -> Unit, onOtherAddress: () -> Unit, onGmail: () -> Unit) {
+private fun Buttons(arrived: Boolean, isSigningIn: Boolean, onSignIn: (OAuthProvider) -> Unit, onOtherAddress: () -> Unit, onGmail: () -> Unit) {
     val colors = NimbraTheme.colors
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -145,10 +154,10 @@ private fun Buttons(isSigningIn: Boolean, onSignIn: (OAuthProvider) -> Unit, onO
         // While Google reviews Nimbra, a new Gmail account comes in with an app password
         // (`OAuthProvider.GOOGLE_SIGN_IN_FOR_NEW`).
         val google = { if (OAuthProvider.GOOGLE_SIGN_IN_FOR_NEW) onSignIn(OAuthProvider.Google) else onGmail() }
-        ProviderButton(stringResource(R.string.continue_with_google), google, enabled = !isSigningIn) {
+        ProviderButton(stringResource(R.string.continue_with_google), google, Modifier.arrival(arrived, order = 3), enabled = !isSigningIn) {
             Image(painterResource(R.drawable.ic_google), contentDescription = null, modifier = Modifier.size(20.dp))
         }
-        ProviderButton(stringResource(R.string.continue_with_microsoft), { onSignIn(OAuthProvider.Microsoft) }, enabled = !isSigningIn) {
+        ProviderButton(stringResource(R.string.continue_with_microsoft), { onSignIn(OAuthProvider.Microsoft) }, Modifier.arrival(arrived, order = 4), enabled = !isSigningIn) {
             MicrosoftLogo()
         }
         Text(
@@ -156,21 +165,22 @@ private fun Buttons(isSigningIn: Boolean, onSignIn: (OAuthProvider) -> Unit, onO
             style = NimbraTextStyle.BodyMedium.style,
             color = colors.accent,
             modifier = Modifier
+                .arrival(arrived, order = 5)
                 .padding(top = 2.dp)
                 .clickable(enabled = !isSigningIn, role = Role.Button, onClick = onOtherAddress)
                 .padding(8.dp),
         )
         // Centred like the lines above when a language takes two lines to say it (Russian).
-        Text(stringResource(R.string.private_by_default), style = NimbraTextStyle.Footnote.style, color = colors.textTertiary, textAlign = TextAlign.Center)
+        Text(stringResource(R.string.private_by_default), style = NimbraTextStyle.Footnote.style, color = colors.textTertiary, textAlign = TextAlign.Center, modifier = Modifier.arrival(arrived, order = 6))
     }
 }
 
 /** The icon, "Connect your inbox", and where the mail stays ([subtitle], wrapped at [subtitleWidth]). */
 @Composable
-private fun Hero(subtitle: Int = R.string.welcome_subtitle, subtitleWidth: Dp = 300.dp) {
+private fun Hero(arrived: Boolean, subtitle: Int = R.string.welcome_subtitle, subtitleWidth: Dp = 300.dp) {
     val colors = NimbraTheme.colors
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        Image(painterResource(R.drawable.app_icon_preview), contentDescription = null, modifier = Modifier.size(112.dp))
+        Image(painterResource(R.drawable.app_icon_preview), contentDescription = null, modifier = Modifier.arrival(arrived, order = 0).size(112.dp))
         val title = stringResource(R.string.connect_your_inbox)
         val word = stringResource(R.string.connect_your_inbox_word)
         Text(
@@ -187,14 +197,14 @@ private fun Hero(subtitle: Int = R.string.welcome_subtitle, subtitleWidth: Dp = 
             style = NimbraTextStyle.LargeTitle.style,
             color = colors.textPrimary,
             textAlign = TextAlign.Center,
-            modifier = Modifier.semantics { heading() },
+            modifier = Modifier.arrival(arrived, order = 1).semantics { heading() },
         )
         Text(
             stringResource(subtitle),
             style = NimbraTextStyle.Subhead.style,
             color = colors.textSecondary,
             textAlign = TextAlign.Center,
-            modifier = Modifier.widthIn(max = subtitleWidth),
+            modifier = Modifier.arrival(arrived, order = 2).widthIn(max = subtitleWidth),
         )
     }
 }

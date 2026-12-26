@@ -1,10 +1,6 @@
 package com.riangle.nimbra.app.regular
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +45,7 @@ import com.riangle.nimbra.design.LoadingThread
 import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
+import com.riangle.nimbra.design.fadeThrough
 import com.riangle.nimbra.design.glass
 import com.riangle.nimbra.features.thread.LocalThreadLayout
 import com.riangle.nimbra.features.thread.ThreadColumnBar
@@ -61,11 +58,11 @@ import com.riangle.nimbra.model.AppState
 import com.riangle.nimbra.model.ListChoice
 import com.riangle.nimbra.model.ThreadKey
 import com.riangle.nimbra.model.canReportSpam
-import com.riangle.nimbra.model.reportSpam
 import com.riangle.nimbra.model.isLoading
 import com.riangle.nimbra.model.markDoneFromThread
 import com.riangle.nimbra.model.neighbours
 import com.riangle.nimbra.model.outsideInbox
+import com.riangle.nimbra.model.reportSpam
 import com.riangle.nimbra.model.startAnswer
 import com.riangle.nimbra.model.threadKeys
 import com.riangle.nimbra.model.trash
@@ -131,7 +128,7 @@ fun ThreadColumn(
         )
         AnimatedContent(
             targetState = selection,
-            transitionSpec = { fadeIn(tween(300)) togetherWith fadeOut(tween(300)) },
+            transitionSpec = { fadeThrough() },
             contentKey = { it == null },
             label = "thread",
         ) { shown ->

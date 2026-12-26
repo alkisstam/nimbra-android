@@ -4,9 +4,6 @@ import android.view.accessibility.AccessibilityManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.tween
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.flow.map
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,20 +13,18 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton as DialogButton
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.unit.Dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,6 +39,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -59,7 +55,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.riangle.nimbra.R
 import com.riangle.nimbra.core.AppPasswordProvider
 import com.riangle.nimbra.core.ServerSecurity
@@ -67,6 +65,7 @@ import com.riangle.nimbra.design.FieldRow
 import com.riangle.nimbra.design.GroupCard
 import com.riangle.nimbra.design.GroupFootnote
 import com.riangle.nimbra.design.Icon
+import com.riangle.nimbra.design.Motion
 import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
@@ -82,11 +81,12 @@ import com.riangle.nimbra.design.text
 import com.riangle.nimbra.engine.OAuthProvider
 import com.riangle.nimbra.engine.helpUrl
 import com.riangle.nimbra.model.AppModel
-import com.riangle.nimbra.model.signIn
 import com.riangle.nimbra.model.ImapSetup
 import com.riangle.nimbra.model.ServerFields
+import com.riangle.nimbra.model.signIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.android.awaitFrame
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
@@ -186,7 +186,7 @@ fun ImapSetupScreen(
         Crossfade(
             targetState = setup.isChecking || setup.isDone,
             modifier = Modifier.fillMaxWidth().weight(1f),
-            animationSpec = tween(300),
+            animationSpec = Motion.arrive(),
             label = "signing in",
         ) { signingIn ->
             if (signingIn) {
@@ -203,7 +203,7 @@ fun ImapSetupScreen(
                     .imePadding()
                     .verticalScroll(rememberScrollState())
                     // Outside the padding: its clip would cut the button's glow.
-                    .animateContentSize()
+                    .animateContentSize(Motion.glide())
                     .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 40.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {

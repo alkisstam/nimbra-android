@@ -2,7 +2,6 @@ package com.riangle.nimbra.design
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -49,7 +48,7 @@ fun Avatar(
     }
     Box(modifier.size(size).clearAndSetSemantics {}) {
         // On whether there is a picture, not on the image itself.
-        Crossfade(targetState = image != null, animationSpec = if (animates) tween(200) else snap(), label = "avatar") { pictured ->
+        Crossfade(targetState = image != null, animationSpec = if (animates) Motion.arrive(Motion.SHORT) else snap(), label = "avatar") { pictured ->
             val picture = image
             if (pictured && picture != null) {
                 // The picture with no tone behind it; a logo with clear parts sits on white, as it was drawn to.

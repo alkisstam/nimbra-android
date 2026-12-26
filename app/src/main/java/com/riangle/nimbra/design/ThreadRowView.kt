@@ -1,7 +1,6 @@
 package com.riangle.nimbra.design
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -168,8 +167,8 @@ fun ThreadRowView(
         Row(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             AnimatedVisibility(
                 visible = check != null,
-                enter = expandHorizontally(tween(200), expandFrom = Alignment.Start) + fadeIn(tween(200)),
-                exit = shrinkHorizontally(tween(200), shrinkTowards = Alignment.Start) + fadeOut(tween(150)),
+                enter = expandHorizontally(Motion.arrive(), expandFrom = Alignment.Start) + fadeIn(Motion.arrive()),
+                exit = shrinkHorizontally(Motion.leave(), shrinkTowards = Alignment.Start) + fadeOut(Motion.leave()),
             ) {
                 // Centred on the avatar beside it.
                 SelectionCheck(check == true, Modifier.padding(top = (AvatarSize - SelectionCheckSize) / 2))

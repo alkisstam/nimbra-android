@@ -2,16 +2,12 @@ package com.riangle.nimbra.features.addaccount
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -68,9 +64,12 @@ import com.riangle.nimbra.design.Brand
 import com.riangle.nimbra.design.GlassIconButton
 import com.riangle.nimbra.design.Icon
 import com.riangle.nimbra.design.MicrosoftLogo
+import com.riangle.nimbra.design.Motion
 import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
+import com.riangle.nimbra.design.arrival
+import com.riangle.nimbra.design.pressScale
 import com.riangle.nimbra.engine.OAuthProvider
 
 /**
@@ -214,7 +213,7 @@ private fun Hero(arrived: Boolean) {
 @Composable
 private fun Glow(arrived: Boolean) {
     val colors = NimbraTheme.colors
-    val shown by animateFloatAsState(if (arrived) 1f else 0f, tween(600), label = "glow")
+    val shown by animateFloatAsState(if (arrived) 1f else 0f, Motion.arrive(Motion.LONG), label = "glow")
     Box(
         Modifier
             // Takes no room: drawn around the fan's center, past its edges.
@@ -272,11 +271,11 @@ private fun FanTile(
     val progress = remember { Animatable(if (arrived) 1f else 0f) }
     LaunchedEffect(arrived) {
         if (arrived && progress.value < 1f) {
-            kotlinx.coroutines.delay(50L * order)
-            progress.animateTo(1f, spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessLow))
+            kotlinx.coroutines.delay(Motion.STAGGER.toLong() * order)
+            progress.animateTo(1f, Motion.arrive(Motion.LONG))
         }
     }
-    val opacity by animateFloatAsState(if (arrived) 1f else 0f, tween(300, delayMillis = 50 * order), label = "tile")
+    val opacity by animateFloatAsState(if (arrived) 1f else 0f, Motion.arrive(delay = Motion.STAGGER * order), label = "tile")
     Box(
         modifier
             .graphicsLayer {
@@ -299,7 +298,7 @@ private fun FanTile(
 
 /**
  * A way to add an account: its logo on a tile, its name and what it covers, and a chevron
- * (a spinner while it signs in). Gives under the finger: a touch smaller and dimmer.
+ * (a spinner while it signs in). Gives a little under the finger.
  */
 @Composable
 private fun ProviderCard(
@@ -314,21 +313,15 @@ private fun ProviderCard(
     val colors = NimbraTheme.colors
     val shape = RoundedCornerShape(20.dp)
     val tileShape = RoundedCornerShape(12.dp)
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.97f else 1f, tween(180), label = "press")
+    val presses = remember { MutableInteractionSource() }
     Row(
         modifier
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-                alpha = if (pressed) 0.85f else 1f
-            }
+            .pressScale(presses)
             .fillMaxWidth()
             .clip(shape)
             .background(colors.surfaceCard)
             .border(1.dp, colors.borderSubtle, shape)
-            .clickable(interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.Button, interactionSource = presses, onClick = onClick)
             .semantics(mergeDescendants = true) {}
             .padding(14.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -346,7 +339,7 @@ private fun ProviderCard(
             Text(title, style = NimbraTextStyle.Headline.style, color = colors.textPrimary)
             Text(detail, style = NimbraTextStyle.Footnote.style, color = colors.textTertiary)
         }
-        Crossfade(isWorking, Modifier.width(20.dp), animationSpec = tween(200), label = "working") { working ->
+        Crossfade(isWorking, Modifier.width(20.dp), animationSpec = Motion.arrive(Motion.SHORT), label = "working") { working ->
             Box(Modifier.width(20.dp), contentAlignment = Alignment.Center) {
                 if (working) {
                     CircularProgressIndicator(Modifier.size(16.dp), color = colors.textSecondary, strokeWidth = 2.dp)
@@ -355,20 +348,6 @@ private fun ProviderCard(
                 }
             }
         }
-    }
-}
-
-/** Fades and rises into place, after the parts before it. */
-@Composable
-private fun Modifier.arrival(arrived: Boolean, order: Int): Modifier {
-    val progress by animateFloatAsState(
-        if (arrived) 1f else 0f,
-        tween(550, delayMillis = 120 + 60 * order),
-        label = "arrival",
-    )
-    return graphicsLayer {
-        alpha = progress
-        translationY = 14.dp.toPx() * (1f - progress)
     }
 }
 

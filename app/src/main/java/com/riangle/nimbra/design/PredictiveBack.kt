@@ -165,7 +165,7 @@ inline fun <reified T : Any> NavGraphBuilder.page(
 fun AnimatedContentScope.LeavingPage(color: Color, isDragged: () -> Boolean, glass: GlassSource? = null, content: @Composable () -> Unit) {
     val leaves = transition.targetState == EnterExitState.PostExit
     var dragged by remember { mutableStateOf(false) }
-    // A page opened over it, or Back tapped, is off the top of the stack by now: those only fade.
+    // A page opened over it, or Back tapped, is off the top of the stack by now: those only slide.
     LaunchedEffect(leaves) { dragged = leaves && isDragged() }
     val progress by transition.animateFloat({ tween(BackMillis, easing = BackEasing) }, label = "back") {
         if (it == EnterExitState.PostExit) 1f else 0f

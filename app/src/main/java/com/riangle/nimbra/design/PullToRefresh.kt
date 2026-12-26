@@ -2,18 +2,10 @@ package com.riangle.nimbra.design
 
 import android.animation.ValueAnimator
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -181,12 +173,12 @@ private fun PullIndicator(phase: CheckPhase, fraction: Float, armed: Boolean, mo
             CheckPhase.Checking -> 0.3f
             is CheckPhase.Done -> 0.999f
         },
-        animationSpec = if (phase == CheckPhase.Idle) snap() else tween(350),
+        animationSpec = if (phase == CheckPhase.Idle) snap() else Motion.arrive(),
         label = "ring",
     )
     val jump by animateFloatAsState(
         targetValue = if (armed && !reduceMotion) 1.18f else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        animationSpec = Motion.firm(),
         label = "jump",
     )
     Box(modifier.clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
@@ -199,7 +191,7 @@ private fun PullIndicator(phase: CheckPhase, fraction: Float, armed: Boolean, mo
                 Ring(ring, spins = phase == CheckPhase.Checking && !reduceMotion)
                 AnimatedContent(
                     targetState = phase is CheckPhase.Done,
-                    transitionSpec = { fadeIn(tween(300)) togetherWith fadeOut(tween(300)) },
+                    transitionSpec = { fadeThrough() },
                     label = "glyph",
                 ) { done ->
                     Icon(if (done) NimbraIcon.Check else NimbraIcon.Inbox, Modifier.scale(jump), size = 18.dp, tint = colors.textPrimary)
@@ -207,7 +199,7 @@ private fun PullIndicator(phase: CheckPhase, fraction: Float, armed: Boolean, mo
             }
             AnimatedContent(
                 targetState = labelOf(phase, progress),
-                transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(250)) },
+                transitionSpec = { fadeThrough() },
                 label = "label",
             ) { label ->
                 Text(label.text(), style = NimbraTextStyle.Caption.style, color = colors.textTertiary)
@@ -222,7 +214,7 @@ private fun Ring(length: Float, spins: Boolean) {
     val colors = NimbraTheme.colors
     val turn = if (spins) {
         val spin = rememberInfiniteTransition(label = "spin")
-        spin.animateFloat(0f, 360f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "turn").value
+        spin.animateFloat(0f, 360f, Motion.turning(), label = "turn").value
     } else {
         0f
     }

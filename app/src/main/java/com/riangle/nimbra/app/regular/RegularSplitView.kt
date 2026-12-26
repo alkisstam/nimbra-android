@@ -2,13 +2,8 @@ package com.riangle.nimbra.app.regular
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -19,8 +14,8 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -49,15 +44,25 @@ import com.riangle.nimbra.app.ToastHost
 import com.riangle.nimbra.app.WindowShape
 import com.riangle.nimbra.app.keyboard.LocalMailKeys
 import com.riangle.nimbra.design.BackPage
+import com.riangle.nimbra.design.Motion
 import com.riangle.nimbra.design.NimbraTheme
 import com.riangle.nimbra.design.backDrag
 import com.riangle.nimbra.design.backdrop
+import com.riangle.nimbra.design.barEnter
+import com.riangle.nimbra.design.barExit
 import com.riangle.nimbra.design.glass
+import com.riangle.nimbra.design.liftEnter
+import com.riangle.nimbra.design.liftExit
+import com.riangle.nimbra.design.overlayEnter
+import com.riangle.nimbra.design.overlayExit
 import com.riangle.nimbra.design.rememberBackDrag
+import com.riangle.nimbra.design.sideEnter
+import com.riangle.nimbra.design.sideExit
 import com.riangle.nimbra.features.inbox.threadSwipes
 import com.riangle.nimbra.features.inboxzero.InboxZeroView
 import com.riangle.nimbra.features.labels.LabelEditing
 import com.riangle.nimbra.features.search.SearchScreen
+import com.riangle.nimbra.features.selection.SelectionActionBarHeight
 import com.riangle.nimbra.features.thread.ThreadPages
 import com.riangle.nimbra.model.AppModel
 import com.riangle.nimbra.model.AppState
@@ -65,6 +70,7 @@ import com.riangle.nimbra.model.LabelEdit
 import com.riangle.nimbra.model.ListChoice
 import com.riangle.nimbra.model.ListingKey
 import com.riangle.nimbra.model.ThreadKey
+import com.riangle.nimbra.model.cancelToast
 import com.riangle.nimbra.model.endRelatedSearch
 import com.riangle.nimbra.model.isInboxZero
 import com.riangle.nimbra.model.nextSelection
@@ -74,8 +80,6 @@ import com.riangle.nimbra.model.searchKeys
 import com.riangle.nimbra.model.setInboxMergesAccounts
 import com.riangle.nimbra.model.threadKeys
 import com.riangle.nimbra.model.undoToast
-import com.riangle.nimbra.features.selection.SelectionActionBarHeight
-import com.riangle.nimbra.model.cancelToast
 
 /**
  * The tablet's layout (the regular width, `AppLayout.Regular`; iOS: RegularSplitView): the
@@ -221,7 +225,7 @@ fun RegularSplitView(model: AppModel, state: AppState, window: WindowShape, onSe
             // (where it docks), and the list's bar across the rest, with no thread.
             InboxZeroView(state.zeroLook, leadingInset = if (sidebarInline) SidebarWidth + 16.dp else 0.dp)
             Row(Modifier.fillMaxSize()) {
-                AnimatedVisibility(sidebarInline, enter = slideInHorizontally() + fadeIn(), exit = slideOutHorizontally() + fadeOut()) {
+                AnimatedVisibility(sidebarInline, enter = sideEnter, exit = sideExit) {
                     sidebar(Modifier.statusBarsPadding().padding(start = RegularColumnWidths.SIDEBAR_INSET.dp, top = TopGap, bottom = 8.dp).navigationBarsPadding())
                 }
                 listColumn(Modifier.weight(1f))
@@ -230,10 +234,10 @@ fun RegularSplitView(model: AppModel, state: AppState, window: WindowShape, onSe
             // The sidebar (where it docks), the list and the thread, side by side. The sidebar
             // floats on its own glass beside the list, as it does over Inbox zero's sky.
             Row(Modifier.fillMaxSize()) {
-                AnimatedVisibility(sidebarInline && !isThreadFullScreen, enter = slideInHorizontally() + fadeIn(), exit = slideOutHorizontally() + fadeOut()) {
+                AnimatedVisibility(sidebarInline && !isThreadFullScreen, enter = sideEnter, exit = sideExit) {
                     sidebar(Modifier.statusBarsPadding().padding(start = RegularColumnWidths.SIDEBAR_INSET.dp, top = TopGap, bottom = 8.dp).navigationBarsPadding())
                 }
-                AnimatedVisibility(!isThreadFullScreen, enter = slideInHorizontally() + fadeIn(), exit = slideOutHorizontally() + fadeOut()) {
+                AnimatedVisibility(!isThreadFullScreen, enter = sideEnter, exit = sideExit) {
                     Row {
                         listColumn(Modifier.width(widths.list.dp).fillMaxHeight())
                         Box(Modifier.width(RegularColumnWidths.SEPARATOR_WIDTH.dp).fillMaxHeight().background(colors.borderSubtle))
@@ -256,7 +260,7 @@ fun RegularSplitView(model: AppModel, state: AppState, window: WindowShape, onSe
         }
 
         // The floating sidebar (portrait, or where it doesn't dock), over a scrim that hides it when tapped.
-        AnimatedVisibility(floatsSidebar, enter = fadeIn(), exit = fadeOut()) {
+        AnimatedVisibility(floatsSidebar, enter = fadeIn(Motion.arrive()), exit = fadeOut(Motion.leave())) {
             val hide = stringResource(R.string.hide_sidebar)
             Box(
                 Modifier
@@ -266,7 +270,7 @@ fun RegularSplitView(model: AppModel, state: AppState, window: WindowShape, onSe
                     .semantics { contentDescription = hide },
             )
         }
-        AnimatedVisibility(floatsSidebar, enter = slideInHorizontally() + fadeIn(), exit = slideOutHorizontally() + fadeOut()) {
+        AnimatedVisibility(floatsSidebar, enter = sideEnter, exit = sideExit) {
             sidebar(Modifier.statusBarsPadding().navigationBarsPadding().padding(8.dp).backDrag(sidebarDrag, cutsCorners = false))
         }
 
@@ -277,7 +281,7 @@ fun RegularSplitView(model: AppModel, state: AppState, window: WindowShape, onSe
         AnimatedContent(
             targetState = state.toast,
             modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = noticeBottom).widthIn(max = 480.dp),
-            transitionSpec = { (slideInVertically { it } + fadeIn(tween(250))) togetherWith (slideOutVertically { it } + fadeOut(tween(200))) },
+            transitionSpec = { barEnter togetherWith barExit using null },
             contentKey = { it?.id },
             label = "toast",
         ) { toast ->
@@ -285,11 +289,11 @@ fun RegularSplitView(model: AppModel, state: AppState, window: WindowShape, onSe
         }
 
         // Search over the whole screen, a found thread over it.
-        AnimatedVisibility(searching, enter = fadeIn(), exit = fadeOut()) {
+        AnimatedVisibility(searching, enter = liftEnter, exit = liftExit) {
             BackPage(enabled = searching, onBack = { searching = false }) {
                 Box(Modifier.fillMaxSize().backdrop()) {
                     SearchScreen(model, state, onOpen = { searchThread = it }, onBack = { searching = false })
-                    AnimatedContent(searchThread, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "found thread") { found ->
+                    AnimatedContent(searchThread, transitionSpec = { overlayEnter togetherWith overlayExit using null }, label = "found thread") { found ->
                         if (found == null) return@AnimatedContent
                         BackPage(enabled = searchThread != null, onBack = { searchThread = null }) {
                             ThreadPages(model, state, found, state.searchKeys()) { searchThread = null }

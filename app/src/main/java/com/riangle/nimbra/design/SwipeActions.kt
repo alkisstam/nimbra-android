@@ -1,12 +1,7 @@
 package com.riangle.nimbra.design
 
-import android.animation.ValueAnimator
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.AnimationSpec
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
@@ -206,7 +201,6 @@ fun SwipeActionsRow(
     val haptics = LocalHapticFeedback.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val scope = rememberCoroutineScope()
-    val reduceMotion = remember { !ValueAnimator.areAnimatorsEnabled() }
     // Positive with the leading actions out, negative with the trailing; in dp.
     val offset = remember { Animatable(0f) }
     var origin by remember { mutableFloatStateOf(0f) }
@@ -216,16 +210,15 @@ fun SwipeActionsRow(
     var isPastThreshold by remember { mutableStateOf(false) }
     val stretch by animateFloatAsState(
         targetValue = if (isPastThreshold) 1f else 0f,
-        animationSpec = if (reduceMotion) tween(150) else spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 700f),
+        animationSpec = Motion.firm(),
         label = "stretch",
     )
-    val motion: AnimationSpec<Float> = if (reduceMotion) tween(200) else spring(dampingRatio = 0.85f, stiffness = 500f)
 
     fun actions(toward: Float) = if (toward > 0) leading else trailing
     fun canFullSwipe(toward: Float) = if (toward > 0) fullSwipeLeading else fullSwipeTrailing
     fun settle(target: Float) {
         isPastThreshold = false
-        scope.launch { offset.animateTo(target, motion) }
+        scope.launch { offset.animateTo(target, Motion.firm()) }
     }
     fun close() {
         settle(0f)
@@ -242,6 +235,8 @@ fun SwipeActionsRow(
     }
 
     val hasActions = leading.isNotEmpty() || trailing.isNotEmpty()
+    // Its actions gone (selecting began) while they were out.
+    LaunchedEffect(hasActions) { if (!hasActions && offset.value != 0f) close() }
     val drag = rememberDraggableState { deltaPx ->
         // The finger moves right to left on screen in a right-to-left layout's leading direction.
         val delta = (if (rtl) -deltaPx else deltaPx) / density.density

@@ -1,9 +1,6 @@
 package com.riangle.nimbra.app
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -14,6 +11,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import com.riangle.nimbra.R
 import com.riangle.nimbra.design.FirstSyncCard
+import com.riangle.nimbra.design.barEnter
+import com.riangle.nimbra.design.barExit
 import com.riangle.nimbra.model.AppState
 import com.riangle.nimbra.model.FirstSyncService
 import com.riangle.nimbra.model.firstSync
@@ -21,7 +20,7 @@ import com.riangle.nimbra.model.firstSync
 /**
  * The first-sync card where the toast floats ([modifier] places it as the toast), while the
  * account shown (any account, in All inboxes) comes down for the first time and the app is in
- * front. A toast takes its place while it shows. Fades in and out.
+ * front. A toast takes its place while it shows. Comes and goes as the toast does.
  */
 @Composable
 fun FirstSyncHost(state: AppState, modifier: Modifier = Modifier) {
@@ -33,8 +32,8 @@ fun FirstSyncHost(state: AppState, modifier: Modifier = Modifier) {
     AnimatedVisibility(
         visible = service != null,
         modifier = modifier,
-        enter = fadeIn(tween(250)),
-        exit = fadeOut(tween(200)),
+        enter = barEnter,
+        exit = barExit,
         label = "first sync",
     ) {
         last[0]?.let { FirstSyncCard(firstSyncText(it)) }

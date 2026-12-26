@@ -1,8 +1,10 @@
 package com.riangle.nimbra.design
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,10 +20,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.lerp
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -50,15 +60,29 @@ fun TabBar(
         modifier.fillMaxWidth().padding(horizontal = TabBarMeasures.margin),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val fill = NimbraTheme.colors.surfaceSelected
+        // Each item's left edge and width, which the selected one's capsule slides between.
+        val places = remember(items.size) { mutableStateListOf(*Array(items.size) { Offset.Zero }) }
+        val at by animateFloatAsState(selected.toFloat(), Motion.firm(), label = "tab")
         Row(
             Modifier
                 .height(TabBarMeasures.height)
                 .glass(CircleShape)
                 .padding(TabBarMeasures.inset)
+                .drawBehind {
+                    val before = at.toInt().coerceIn(0, places.lastIndex)
+                    val place = lerp(places[before], places[minOf(before + 1, places.lastIndex)], at - before)
+                    drawRoundRect(fill, Offset(place.x, 0f), Size(place.y, size.height), CornerRadius(size.height / 2))
+                }
                 .selectableGroup(),
         ) {
             items.forEachIndexed { index, item ->
-                TabItem(item, isSelected = index == selected, onClick = { onSelect(index) })
+                TabItem(
+                    item,
+                    isSelected = index == selected,
+                    onClick = { onSelect(index) },
+                    modifier = Modifier.onPlaced { places[index] = Offset(it.positionInParent().x, it.size.width.toFloat()) },
+                )
             }
         }
         Box(Modifier.weight(1f))
@@ -67,16 +91,14 @@ fun TabBar(
 }
 
 @Composable
-private fun TabItem(item: TabBarItem, isSelected: Boolean, onClick: () -> Unit) {
+private fun TabItem(item: TabBarItem, isSelected: Boolean, onClick: () -> Unit, modifier: Modifier) {
     val colors = NimbraTheme.colors
-    val background by animateColorAsState(if (isSelected) colors.surfaceSelected else Color.Transparent, label = "tab")
-    val tint by animateColorAsState(if (isSelected) colors.accent else colors.textPrimary, label = "tint")
+    val tint by animateColorAsState(if (isSelected) colors.accent else colors.textPrimary, Motion.arrive(Motion.SHORT), label = "tint")
     Column(
-        Modifier
+        modifier
             .widthIn(min = TabBarMeasures.itemWidth)
             .height(TabBarMeasures.height - TabBarMeasures.inset * 2)
             .clip(RoundedCornerShape(50))
-            .background(background)
             .clickable(role = Role.Tab, onClick = onClick)
             .semantics { selected = isSelected }
             .padding(horizontal = TabBarMeasures.itemPadding),
@@ -94,12 +116,14 @@ private fun TabItem(item: TabBarItem, isSelected: Boolean, onClick: () -> Unit) 
  */
 @Composable
 fun ComposeButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = TabBarMeasures.height) {
+    val presses = remember { MutableInteractionSource() }
     Box(
         modifier
+            .pressScale(presses)
             .size(size)
             .clip(CircleShape)
             .background(Brand.button, alpha = ComposeOpacity)
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(role = Role.Button, interactionSource = presses, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {

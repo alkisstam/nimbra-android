@@ -1,7 +1,6 @@
 package com.riangle.nimbra.design
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,7 +28,7 @@ fun ProgressRing(progress: Float, modifier: Modifier = Modifier, size: Dp = 18.d
     val colors = NimbraTheme.colors
     val shown = progress.coerceIn(0f, 1f)
     // A sliver at first, so the ring shows it has started.
-    val sweep by animateFloatAsState(maxOf(shown, ProgressLeast), tween(300), label = "progress")
+    val sweep by animateFloatAsState(maxOf(shown, ProgressLeast), Motion.arrive(), label = "progress")
     val label = stringResource(R.string.progress)
     Canvas(
         modifier

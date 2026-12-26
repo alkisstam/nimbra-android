@@ -1,9 +1,6 @@
 package com.riangle.nimbra.features.mailboxes
 
-import com.riangle.nimbra.design.GlassMenu
-import com.riangle.nimbra.model.labelColor
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,9 +12,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Text
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,7 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -36,37 +33,40 @@ import com.riangle.nimbra.R
 import com.riangle.nimbra.core.Mailbox
 import com.riangle.nimbra.core.ThreadRow
 import com.riangle.nimbra.design.GlassIconButton
+import com.riangle.nimbra.design.GlassMenu
 import com.riangle.nimbra.design.LoadingRows
+import com.riangle.nimbra.design.Motion
 import com.riangle.nimbra.design.NavTitle
 import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
 import com.riangle.nimbra.design.PullToCheckBox
-import com.riangle.nimbra.design.gap
 import com.riangle.nimbra.design.RowPill
+import com.riangle.nimbra.design.gap
 import com.riangle.nimbra.features.inbox.ChromeRow
 import com.riangle.nimbra.features.inbox.ThreadSwipes
-import com.riangle.nimbra.features.inboxzero.InboxZeroView
 import com.riangle.nimbra.features.inbox.threadSections
+import com.riangle.nimbra.features.inboxzero.InboxZeroView
 import com.riangle.nimbra.features.selection.SelectionHeaderRow
 import com.riangle.nimbra.features.selection.SelectsThreads
 import com.riangle.nimbra.features.selection.rowSelecting
-import com.riangle.nimbra.model.isSelecting
 import com.riangle.nimbra.model.AppState
+import com.riangle.nimbra.model.LabelEdit
 import com.riangle.nimbra.model.ListingKey
 import com.riangle.nimbra.model.MailDate
+import com.riangle.nimbra.model.MailLabel
 import com.riangle.nimbra.model.ThreadGroup
 import com.riangle.nimbra.model.ThreadKey
+import com.riangle.nimbra.model.binOf
+import com.riangle.nimbra.model.comesBackMs
 import com.riangle.nimbra.model.displayName
+import com.riangle.nimbra.model.hasLabels
 import com.riangle.nimbra.model.isInboxLike
+import com.riangle.nimbra.model.isSelecting
+import com.riangle.nimbra.model.labelColor
 import com.riangle.nimbra.model.labelNames
 import com.riangle.nimbra.model.labels
-import com.riangle.nimbra.model.hasLabels
-import com.riangle.nimbra.model.LabelEdit
-import com.riangle.nimbra.model.MailLabel
 import com.riangle.nimbra.model.wakeTime
-import com.riangle.nimbra.model.comesBackMs
-import com.riangle.nimbra.model.binOf
 import kotlinx.coroutines.delay
 
 /**
@@ -142,7 +142,7 @@ fun MailboxListScreen(
         if (bar != null) {
             bar()
         } else {
-            Crossfade(isSelecting && selecting != null, animationSpec = tween(250), label = "bar") { selectingNow ->
+            Crossfade(isSelecting && selecting != null, animationSpec = Motion.arrive(), label = "bar") { selectingNow ->
                 if (selectingNow && selecting != null) {
                     // Selection: Cancel takes Back's place.
                     SelectionHeaderRow(state, selecting, Modifier.padding(top = 6.dp))

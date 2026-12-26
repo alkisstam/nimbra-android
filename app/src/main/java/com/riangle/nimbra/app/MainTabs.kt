@@ -1,15 +1,11 @@
 package com.riangle.nimbra.app
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -29,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -49,43 +46,47 @@ import com.riangle.nimbra.design.NimbraTheme
 import com.riangle.nimbra.design.TabBar
 import com.riangle.nimbra.design.TabBarItem
 import com.riangle.nimbra.design.TabBarMeasures
+import com.riangle.nimbra.design.barEnter
+import com.riangle.nimbra.design.barExit
+import com.riangle.nimbra.design.closeEnter
+import com.riangle.nimbra.design.closeExit
+import com.riangle.nimbra.design.openEnter
+import com.riangle.nimbra.design.openExit
 import com.riangle.nimbra.design.page
 import com.riangle.nimbra.design.pageBackExit
 import com.riangle.nimbra.design.rememberGlassSource
+import com.riangle.nimbra.design.tabEnter
+import com.riangle.nimbra.design.tabExit
 import com.riangle.nimbra.features.inbox.InboxScreen
 import com.riangle.nimbra.features.inbox.threadSwipes
-import com.riangle.nimbra.features.selection.SelectionActionBar
-import com.riangle.nimbra.features.selection.SelectionActionBarHeight
-import com.riangle.nimbra.model.isSelecting
+import com.riangle.nimbra.features.labels.LabelEditing
 import com.riangle.nimbra.features.mailboxes.EmptyBinDialogs
 import com.riangle.nimbra.features.mailboxes.MailboxListScreen
 import com.riangle.nimbra.features.mailboxes.MailboxesActions
 import com.riangle.nimbra.features.mailboxes.MailboxesScreen
 import com.riangle.nimbra.features.search.SearchScreen
-import com.riangle.nimbra.features.labels.LabelEditing
-import com.riangle.nimbra.model.threadKeys
-import com.riangle.nimbra.model.undoToast
-import com.riangle.nimbra.model.cancelToast
+import com.riangle.nimbra.features.selection.SelectionActionBar
+import com.riangle.nimbra.features.selection.SelectionActionBarHeight
+import com.riangle.nimbra.features.spaces.SpaceSwitcherHost
 import com.riangle.nimbra.features.thread.ThreadPages
 import com.riangle.nimbra.model.AddAccountStart
 import com.riangle.nimbra.model.AppModel
 import com.riangle.nimbra.model.AppState
+import com.riangle.nimbra.model.ListChoice
 import com.riangle.nimbra.model.ListingKey
-import com.riangle.nimbra.model.addAccount
 import com.riangle.nimbra.model.ThreadKey
+import com.riangle.nimbra.model.addAccount
+import com.riangle.nimbra.model.cancelToast
 import com.riangle.nimbra.model.endRelatedSearch
+import com.riangle.nimbra.model.isSelecting
 import com.riangle.nimbra.model.loadMoreInbox
 import com.riangle.nimbra.model.loadMoreMailbox
 import com.riangle.nimbra.model.mailboxOf
-import com.riangle.nimbra.model.notifiedThreadShown
-import com.riangle.nimbra.model.openSettings
-import com.riangle.nimbra.model.moveListedAccount
-import com.riangle.nimbra.model.setAccountSpace
-import com.riangle.nimbra.model.shownSpace
-import com.riangle.nimbra.model.switchSpaceBy
-import com.riangle.nimbra.features.spaces.SpaceSwitcherHost
-import com.riangle.nimbra.model.ListChoice
 import com.riangle.nimbra.model.markAllRead
+import com.riangle.nimbra.model.moveListedAccount
+import com.riangle.nimbra.model.notifiedThreadShown
+import com.riangle.nimbra.model.openDraft
+import com.riangle.nimbra.model.openSettings
 import com.riangle.nimbra.model.refreshCountingNew
 import com.riangle.nimbra.model.refreshInboxCountingNew
 import com.riangle.nimbra.model.refreshMailboxesShown
@@ -93,6 +94,7 @@ import com.riangle.nimbra.model.routeId
 import com.riangle.nimbra.model.searchKeys
 import com.riangle.nimbra.model.selectAccount
 import com.riangle.nimbra.model.selectSplit
+import com.riangle.nimbra.model.setAccountSpace
 import com.riangle.nimbra.model.setAppearance
 import com.riangle.nimbra.model.setInboxFilter
 import com.riangle.nimbra.model.setInboxMergesAccounts
@@ -101,8 +103,11 @@ import com.riangle.nimbra.model.showEveryAccountsMailboxes
 import com.riangle.nimbra.model.showInboxOf
 import com.riangle.nimbra.model.showListing
 import com.riangle.nimbra.model.showMailboxes
-import com.riangle.nimbra.model.openDraft
+import com.riangle.nimbra.model.shownSpace
 import com.riangle.nimbra.model.startCompose
+import com.riangle.nimbra.model.switchSpaceBy
+import com.riangle.nimbra.model.threadKeys
+import com.riangle.nimbra.model.undoToast
 import kotlinx.serialization.Serializable
 
 // Each tab keeps its own stack (a graph of its own, saved and restored as the tab changes).
@@ -177,6 +182,10 @@ fun MainTabs(model: AppModel, state: AppState) {
         NavHost(
             nav,
             startDestination = InboxTab,
+            enterTransition = { if (changesTab()) tabEnter(towardsTab()) else openEnter() },
+            exitTransition = { if (changesTab()) tabExit(towardsTab()) else openExit() },
+            popEnterTransition = { if (changesTab()) tabEnter(towardsTab()) else closeEnter() },
+            popExitTransition = { if (changesTab()) tabExit(towardsTab()) else closeExit() },
             predictivePopEnterTransition = { EnterTransition.None },
             predictivePopExitTransition = { edge -> pageBackExit(edge) },
         ) {
@@ -279,8 +288,8 @@ fun MainTabs(model: AppModel, state: AppState) {
             AnimatedVisibility(
                 visible = showsBar,
                 modifier = Modifier.align(Alignment.BottomCenter),
-                enter = slideInVertically(spring(dampingRatio = 1f, stiffness = 400f)) { it * 2 } + fadeIn(tween(250)),
-                exit = slideOutVertically(tween(350)) { it * 2 } + fadeOut(tween(250)),
+                enter = barEnter,
+                exit = barExit,
             ) {
                 TabBar(
                     items = AppTab.entries.map { TabBarItem(it.icon, stringResource(it.title)) },
@@ -295,8 +304,8 @@ fun MainTabs(model: AppModel, state: AppState) {
             AnimatedVisibility(
                 visible = selecting,
                 modifier = Modifier.align(Alignment.BottomCenter),
-                enter = slideInVertically(spring(dampingRatio = 1f, stiffness = 400f)) { it * 2 } + fadeIn(tween(250)),
-                exit = slideOutVertically(tween(350)) { it * 2 } + fadeOut(tween(250)),
+                enter = barEnter,
+                exit = barExit,
             ) {
                 SelectionActionBar(
                     state = state,
@@ -319,9 +328,7 @@ fun MainTabs(model: AppModel, state: AppState) {
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
                     .padding(bottom = noticeBottom),
-                transitionSpec = {
-                    (slideInVertically { it } + fadeIn(tween(250))) togetherWith (slideOutVertically { it } + fadeOut(tween(200)))
-                },
+                transitionSpec = { barEnter togetherWith barExit using null },
                 contentKey = { it?.id },
                 label = "toast",
             ) { toast ->
@@ -350,6 +357,14 @@ private fun select(nav: NavHostController, chosen: AppTab, open: AppTab, reselec
         restoreState = true
     }
 }
+
+private fun NavBackStackEntry.isInMailboxes(): Boolean = destination.hierarchy.any { it.hasRoute(MailboxesTab::class) }
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.changesTab(): Boolean = initialState.isInMailboxes() != targetState.isInMailboxes()
+
+/** Mailboxes is after the Inbox in the tab bar. */
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.towardsTab(): SlideDirection =
+    if (targetState.isInMailboxes()) SlideDirection.Start else SlideDirection.End
 
 /** The threads of the list a thread was opened from, the page under it: Search's, a mailbox's, else the Inbox's. */
 private fun NavHostController.listBehind(): (AppState) -> List<ThreadKey> {

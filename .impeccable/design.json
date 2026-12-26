@@ -704,29 +704,44 @@
     ],
     "motion": [
       {
-        "name": "fade-quick",
+        "name": "short",
         "value": "200ms",
-        "purpose": "Checks, menus and small crossfades."
+        "purpose": "Leaving, and small changes in place."
       },
       {
-        "name": "fade-bar",
-        "value": "250ms",
-        "purpose": "Top and bottom bars changing."
+        "name": "medium",
+        "value": "300ms",
+        "purpose": "Arriving: bars' words, menus, messages unfolding."
       },
       {
-        "name": "unfold",
-        "value": "350ms",
-        "purpose": "Messages unfolding and full screens sliding in."
+        "name": "long",
+        "value": "400ms",
+        "purpose": "A whole page or sheet."
       },
       {
-        "name": "bar-return",
+        "name": "arrive",
+        "value": "cubic-bezier(0.05, 0.7, 0.1, 1)",
+        "purpose": "What arrives slows into its place."
+      },
+      {
+        "name": "leave",
+        "value": "cubic-bezier(0.3, 0, 0.8, 0.15)",
+        "purpose": "What leaves speeds up."
+      },
+      {
+        "name": "glide",
         "value": "spring(dampingRatio = 1, stiffness = 400)",
-        "purpose": "The tab bar and thread action bar coming back."
+        "purpose": "Bars and rows moving to their places."
       },
       {
-        "name": "swipe-settle",
+        "name": "firm",
         "value": "spring(dampingRatio = 0.85, stiffness = 500)",
-        "purpose": "A swiped row opening or closing; a 200ms tween with animations off."
+        "purpose": "What a finger moves or presses."
+      },
+      {
+        "name": "stagger",
+        "value": "40ms",
+        "purpose": "Between rows or parts of a page as they come in."
       },
       {
         "name": "inbox-zero-arrival",

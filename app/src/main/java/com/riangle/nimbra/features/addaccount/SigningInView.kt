@@ -4,7 +4,6 @@ import android.animation.ValueAnimator
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -53,6 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.riangle.nimbra.R
+import com.riangle.nimbra.design.Motion
 import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
 
@@ -68,10 +68,10 @@ fun SigningInView(email: String, isLoadingMail: Boolean, usesToken: Boolean, mod
     val colors = NimbraTheme.colors
     val reduceMotion = remember { !ValueAnimator.areAnimatorsEnabled() }
     val arrival = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { arrival.animateTo(1f, tween(450, easing = FastOutSlowInEasing)) }
+    LaunchedEffect(Unit) { arrival.animateTo(1f, Motion.arrive(Motion.LONG)) }
     val motion = rememberInfiniteTransition(label = "signing in")
     val angle = motion.animateFloat(
-        0f, 360f, infiniteRepeatable(tween(1100, easing = LinearEasing), RepeatMode.Restart), label = "turn",
+        0f, 360f, Motion.turning(), label = "turn",
     )
     val breath = motion.animateFloat(
         0f, 1f, infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "glow",
@@ -167,8 +167,8 @@ fun SigningInView(email: String, isLoadingMail: Boolean, usesToken: Boolean, mod
             AnimatedContent(
                 targetState = isLoadingMail,
                 transitionSpec = {
-                    (fadeIn(tween(350)) + slideInVertically(tween(350)) { rise })
-                        .togetherWith(fadeOut(tween(350)) + slideOutVertically(tween(350)) { -rise })
+                    (fadeIn(Motion.arrive()) + slideInVertically(Motion.arrive()) { rise })
+                        .togetherWith(fadeOut(Motion.leave()) + slideOutVertically(Motion.leave()) { -rise })
                 },
                 label = "status",
             ) { loading ->

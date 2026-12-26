@@ -1,8 +1,6 @@
 package com.riangle.nimbra.features.inbox
 
-import com.riangle.nimbra.model.labelColor
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,23 +27,25 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.riangle.nimbra.R
 import com.riangle.nimbra.core.Mailbox
-import com.riangle.nimbra.features.mailboxes.rowMenuItems
 import com.riangle.nimbra.core.SplitCategory
 import com.riangle.nimbra.core.ThreadRow
 import com.riangle.nimbra.design.LoadingRows
+import com.riangle.nimbra.design.Motion
 import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
 import com.riangle.nimbra.design.PullToCheckBox
 import com.riangle.nimbra.design.gap
 import com.riangle.nimbra.features.inboxzero.InboxZeroView
+import com.riangle.nimbra.features.mailboxes.rowMenuItems
 import com.riangle.nimbra.features.selection.SelectionHeaderRow
 import com.riangle.nimbra.features.selection.SelectsThreads
 import com.riangle.nimbra.features.selection.rowSelecting
-import com.riangle.nimbra.model.isSelecting
 import com.riangle.nimbra.model.AppState
 import com.riangle.nimbra.model.InboxFilter
 import com.riangle.nimbra.model.InboxType
 import com.riangle.nimbra.model.ThreadGroup
+import com.riangle.nimbra.model.isSelecting
+import com.riangle.nimbra.model.labelColor
 import com.riangle.nimbra.model.labelNames
 
 /**
@@ -104,7 +104,7 @@ fun InboxScreen(
         if (bar != null) {
             bar()
         } else {
-            Crossfade(isSelecting && selecting != null, animationSpec = tween(250), label = "bar") { selectingNow ->
+            Crossfade(isSelecting && selecting != null, animationSpec = Motion.arrive(), label = "bar") { selectingNow ->
                 if (selectingNow && selecting != null) {
                     // Selection: Cancel, how many, Select all.
                     SelectionHeaderRow(state, selecting, Modifier.padding(top = 6.dp))
@@ -185,7 +185,7 @@ fun InboxScreen(
                         )
                     }
                     else -> item(key = "loading") {
-                        LoadingRows(stringResource(R.string.loading_mail), Modifier.padding(top = 4.dp))
+                        LoadingRows(stringResource(R.string.loading_mail), Modifier.animateItem().padding(top = 4.dp))
                     }
                 }
             }

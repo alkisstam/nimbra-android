@@ -5,19 +5,21 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.unit.dp
 import com.riangle.nimbra.R
 import com.riangle.nimbra.core.Mailbox
 import com.riangle.nimbra.core.ThreadRow
 import com.riangle.nimbra.design.LocalAccountStripes
+import com.riangle.nimbra.design.Motion
 import com.riangle.nimbra.design.RowPill
 import com.riangle.nimbra.design.SectionHeader
 import com.riangle.nimbra.design.SwipeAction
@@ -63,70 +65,83 @@ fun LazyListScope.threadSections(
     selecting: RowSelecting? = null,
     listsEveryAccount: Boolean = false,
 ) {
-    fun rows(threads: List<ThreadRow>) = items(threads, key = { "${it.accountId}/${it.id}" }, contentType = { "row" }) { row ->
-        // Beside the thread (tablet, foldable): the thread shown there is highlighted.
-        val selection = LocalThreadSelection.current
-        val inset = LocalListInset.current
-        val key = ThreadKey(accountOf(row), row.id)
-        // Selecting: a tap picks the row; it neither opens nor swipes, and has no menu.
-        val swiped = if (selecting == null) swipes?.row(row, key, mailbox) else null
-        val leading = swiped?.leading.orEmpty()
-        val trailing = swiped?.trailing.orEmpty()
-        val items = if (selecting == null) menu?.invoke(row, key).orEmpty() else emptyList()
-        var menuOpen by remember { mutableStateOf(false) }
-        val actions = rowActions(items, leading + trailing)
-        val shownLabels = labels(row)
-        val stripe = if (listsEveryAccount) LocalAccountStripes.current[key.accountId] else null
-        val view = @Composable {
-            Box {
-                ThreadRowView(
-                    row = row,
-                    onClick = { if (selecting != null) selecting.toggle(key) else onOpen(row) },
-                    labels = shownLabels,
-                    labelDot = shownLabels.firstOrNull()?.let { name -> engineColor(labelColors?.invoke(name, key.accountId)) },
-                    pill = pill?.invoke(row),
-                    time = time?.invoke(row),
-                    inDrafts = inDrafts,
-                    isSelected = selection?.let { it.selected == key },
-                    inset = inset,
-                    ownCopies = ownCopies,
-                    onLongClick = if (items.isEmpty()) null else ({ menuOpen = true }),
-                    actions = actions,
-                    check = selecting?.let { key in it.picked },
-                    onShiftClick = selecting?.let { { it.extend(key) } },
-                    stripe = stripe,
-                )
-                if (items.isNotEmpty()) ThreadRowMenu(menuOpen, { menuOpen = false }, items)
+    // The rows in the groups above.
+    var above = 0
+    fun rows(threads: List<ThreadRow>) {
+        val first = above
+        above += threads.size
+        itemsIndexed(threads, key = { _, it -> "${it.accountId}/${it.id}" }, contentType = { _, _ -> "row" }) { index, row ->
+            // Beside the thread (tablet, foldable): the thread shown there is highlighted.
+            val selection = LocalThreadSelection.current
+            val inset = LocalListInset.current
+            val key = ThreadKey(accountOf(row), row.id)
+            // Selecting: a tap picks the row; it neither opens nor swipes, and has no menu.
+            val swiped = if (selecting == null) swipes?.row(row, key, mailbox) else null
+            val leading = swiped?.leading.orEmpty()
+            val trailing = swiped?.trailing.orEmpty()
+            val items = if (selecting == null) menu?.invoke(row, key).orEmpty() else emptyList()
+            var menuOpen by remember { mutableStateOf(false) }
+            val actions = rowActions(items, leading + trailing)
+            val shownLabels = labels(row)
+            val stripe = if (listsEveryAccount) LocalAccountStripes.current[key.accountId] else null
+            val view = @Composable {
+                Box {
+                    ThreadRowView(
+                        row = row,
+                        onClick = { if (selecting != null) selecting.toggle(key) else onOpen(row) },
+                        labels = shownLabels,
+                        labelDot = shownLabels.firstOrNull()?.let { name -> engineColor(labelColors?.invoke(name, key.accountId)) },
+                        pill = pill?.invoke(row),
+                        time = time?.invoke(row),
+                        inDrafts = inDrafts,
+                        isSelected = selection?.let { it.selected == key },
+                        inset = inset,
+                        ownCopies = ownCopies,
+                        onLongClick = if (items.isEmpty()) null else ({ menuOpen = true }),
+                        actions = actions,
+                        check = selecting?.let { key in it.picked },
+                        onShiftClick = selecting?.let { { it.extend(key) } },
+                        stripe = stripe,
+                    )
+                    if (items.isNotEmpty()) ThreadRowMenu(menuOpen, { menuOpen = false }, items)
+                }
             }
-        }
-        if (swipes == null || swiped == null) {
-            view()
-        } else {
-            SwipeActionsRow(
-                id = ThreadSwipes.key(key),
-                openRow = swipes.openRow,
-                leading = leading,
-                trailing = trailing,
-                fullSwipeLeading = swiped.fullSwipeLeading,
-                fullSwipeTrailing = swiped.fullSwipeTrailing,
-                // The row offers them to TalkBack, with its menu's.
-                announcesActions = false,
-                modifier = Modifier.animateItem(),
-                content = view,
+            // The first rows come in one after another, in the loading ones' place.
+            val moves = Modifier.animateItem(
+                fadeInSpec = Motion.arrive(delay = Motion.STAGGER * minOf(first + index, Motion.STAGGERED_ROWS)),
+                placementSpec = Motion.glide(),
+                // Mostly gone before the row under it moves up over it.
+                fadeOutSpec = Motion.arrive(Motion.SHORT),
             )
+            if (swipes == null) {
+                Box(moves) { view() }
+            } else {
+                SwipeActionsRow(
+                    id = ThreadSwipes.key(key),
+                    openRow = swipes.openRow,
+                    leading = leading,
+                    trailing = trailing,
+                    fullSwipeLeading = swiped?.fullSwipeLeading == true,
+                    fullSwipeTrailing = swiped?.fullSwipeTrailing == true,
+                    // The row offers them to TalkBack, with its menu's.
+                    announcesActions = false,
+                    modifier = moves,
+                    content = view,
+                )
+            }
         }
     }
 
     if (starred != null) {
-        item(key = "header-starred", contentType = "header") { SectionHeaderRow(R.string.group_starred) }
+        item(key = "header-starred", contentType = "header") { SectionHeaderRow(R.string.group_starred, Modifier.animateItem()) }
         rows(starred)
         if (groups.isNotEmpty()) {
-            item(key = "header-everything-else", contentType = "header") { SectionHeaderRow(R.string.group_everything_else) }
+            item(key = "header-everything-else", contentType = "header") { SectionHeaderRow(R.string.group_everything_else, Modifier.animateItem()) }
         }
     }
     for (group in groups) {
         item(key = "header-${group.title}", contentType = "header") {
-            SectionHeaderRow(group.title.text())
+            SectionHeaderRow(group.title.text(), Modifier.animateItem())
         }
         rows(group.threads)
     }
@@ -154,8 +169,8 @@ private fun rowActions(items: List<RowMenuItem>, swipes: List<SwipeAction>): Lis
 }
 
 @Composable
-private fun SectionHeaderRow(@StringRes title: Int) {
-    SectionHeader(stringResource(title), Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 6.dp))
+private fun SectionHeaderRow(@StringRes title: Int, modifier: Modifier) {
+    SectionHeader(stringResource(title), modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 6.dp))
 }
 
 /** The overline's words. */

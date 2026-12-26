@@ -1,11 +1,10 @@
 package com.riangle.nimbra.features.mailboxes
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,32 +13,30 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.animation.animateContentSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -57,41 +54,43 @@ import com.riangle.nimbra.design.GroupFootnote
 import com.riangle.nimbra.design.Icon
 import com.riangle.nimbra.design.LabelTreeRow
 import com.riangle.nimbra.design.LocalGlassSource
+import com.riangle.nimbra.design.Motion
 import com.riangle.nimbra.design.NavTitle
 import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
 import com.riangle.nimbra.design.PullToCheckBox
 import com.riangle.nimbra.design.SectionHeader
-import com.riangle.nimbra.design.backdrop
-import com.riangle.nimbra.design.glass
 import com.riangle.nimbra.design.TabBarMeasures
+import com.riangle.nimbra.design.backdrop
+import com.riangle.nimbra.design.fadeThrough
+import com.riangle.nimbra.design.glass
 import com.riangle.nimbra.design.glassSource
 import com.riangle.nimbra.design.rememberGlassSource
-import com.riangle.nimbra.features.spaces.EmptySpaceView
-import com.riangle.nimbra.features.spaces.SpaceSwitcherGap
-import com.riangle.nimbra.features.spaces.SpaceSwitcherHeight
-import com.riangle.nimbra.model.shownSpace
 import com.riangle.nimbra.features.inbox.AccountActions
 import com.riangle.nimbra.features.inbox.AccountGlyph
 import com.riangle.nimbra.features.inbox.ChromeRow
-import com.riangle.nimbra.model.Appearance
+import com.riangle.nimbra.features.labels.rememberLabelFolds
+import com.riangle.nimbra.features.spaces.EmptySpaceView
+import com.riangle.nimbra.features.spaces.SpaceSwitcherGap
+import com.riangle.nimbra.features.spaces.SpaceSwitcherHeight
 import com.riangle.nimbra.model.AppState
+import com.riangle.nimbra.model.Appearance
+import com.riangle.nimbra.model.LabelEdit
+import com.riangle.nimbra.model.LabelFolds
+import com.riangle.nimbra.model.LabelTree
 import com.riangle.nimbra.model.ListingKey
+import com.riangle.nimbra.model.MailLabel
 import com.riangle.nimbra.model.allInboxesUnread
 import com.riangle.nimbra.model.count
 import com.riangle.nimbra.model.displayName
 import com.riangle.nimbra.model.everyAccountMailboxes
 import com.riangle.nimbra.model.everyCount
+import com.riangle.nimbra.model.hasLabels
 import com.riangle.nimbra.model.labelNames
 import com.riangle.nimbra.model.labels
-import com.riangle.nimbra.model.hasLabels
-import com.riangle.nimbra.model.LabelEdit
-import com.riangle.nimbra.model.LabelFolds
-import com.riangle.nimbra.model.LabelTree
-import com.riangle.nimbra.model.MailLabel
-import com.riangle.nimbra.features.labels.rememberLabelFolds
 import com.riangle.nimbra.model.mailboxes
+import com.riangle.nimbra.model.shownSpace
 
 /** What Mailboxes asks of the model. */
 class MailboxesActions(
@@ -161,7 +160,7 @@ fun MailboxesScreen(
                     }
                 },
             )
-            AnimatedContent(isEditing, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "editing", modifier = Modifier.weight(1f)) { editing ->
+            AnimatedContent(isEditing, transitionSpec = { fadeThrough() }, label = "editing", modifier = Modifier.weight(1f)) { editing ->
                 if (editing) {
                     // The Space shown's accounts, put in order among themselves.
                     AccountOrderList(
@@ -355,7 +354,7 @@ private fun LabelsCard(state: AppState, account: Account, actions: MailboxesActi
     val labels = state.labels(account.id)
     val names = labels.map { it.name }.toSet()
     val shown = LabelTree.nodes(labels).filter { !LabelFolds.isHidden(it, account.id, names, folds.value) }
-    GroupCard(Modifier.animateContentSize()) {
+    GroupCard(Modifier.animateContentSize(Motion.glide())) {
         shown.forEachIndexed { index, node ->
             key(node.id) {
                 var menu by remember { mutableStateOf(false) }

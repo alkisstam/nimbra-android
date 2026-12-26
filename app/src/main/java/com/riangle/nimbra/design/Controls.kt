@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -40,14 +42,16 @@ fun ProviderButton(
 ) {
     val colors = NimbraTheme.colors
     val shape = RoundedCornerShape(14.dp)
+    val presses = remember { MutableInteractionSource() }
     Row(
         modifier = modifier
+            .pressScale(presses)
             .fillMaxWidth()
             .heightIn(min = 52.dp)
             .clip(shape)
             .background(colors.surfaceRaised)
             .border(1.dp, colors.borderStrong, shape)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.Button, interactionSource = presses, onClick = onClick)
             .alpha(if (enabled) 1f else 0.5f),
         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,

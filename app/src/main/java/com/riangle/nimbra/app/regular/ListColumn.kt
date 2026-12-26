@@ -2,26 +2,21 @@ package com.riangle.nimbra.app.regular
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,9 +35,12 @@ import com.riangle.nimbra.design.ComposeButton
 import com.riangle.nimbra.design.FloatingChrome
 import com.riangle.nimbra.design.GlassIconButton
 import com.riangle.nimbra.design.GlassMenu
+import com.riangle.nimbra.design.Motion
 import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
+import com.riangle.nimbra.design.barEnter
+import com.riangle.nimbra.design.barExit
 import com.riangle.nimbra.features.inbox.CheckedItem
 import com.riangle.nimbra.features.inbox.FollowsSelectedThread
 import com.riangle.nimbra.features.inbox.InboxScreen
@@ -52,24 +50,24 @@ import com.riangle.nimbra.features.inbox.ThreadSelection
 import com.riangle.nimbra.features.inbox.ThreadSwipes
 import com.riangle.nimbra.features.inbox.connectionOverline
 import com.riangle.nimbra.features.labels.LabelEditing
+import com.riangle.nimbra.features.mailboxes.EmptyBinDialogs
+import com.riangle.nimbra.features.mailboxes.MailboxListScreen
+import com.riangle.nimbra.features.mailboxes.listSubtitle
+import com.riangle.nimbra.features.mailboxes.listTitle
 import com.riangle.nimbra.features.selection.CancelSelectionButton
 import com.riangle.nimbra.features.selection.ListSelecting
 import com.riangle.nimbra.features.selection.SelectAllButton
 import com.riangle.nimbra.features.selection.SelectionActionBar
 import com.riangle.nimbra.features.selection.SelectionActionBarHeight
 import com.riangle.nimbra.features.selection.selectionTitle
-import com.riangle.nimbra.model.isSelecting
-import com.riangle.nimbra.model.selectableThreads
-import com.riangle.nimbra.features.mailboxes.EmptyBinDialogs
-import com.riangle.nimbra.features.mailboxes.MailboxListScreen
-import com.riangle.nimbra.features.mailboxes.listSubtitle
-import com.riangle.nimbra.features.mailboxes.listTitle
 import com.riangle.nimbra.model.AppModel
 import com.riangle.nimbra.model.AppState
 import com.riangle.nimbra.model.InboxFilter
 import com.riangle.nimbra.model.ListChoice
 import com.riangle.nimbra.model.MailDate
 import com.riangle.nimbra.model.ThreadKey
+import com.riangle.nimbra.model.isSelecting
+import com.riangle.nimbra.model.listShown
 import com.riangle.nimbra.model.loadMoreInbox
 import com.riangle.nimbra.model.loadMoreMailbox
 import com.riangle.nimbra.model.markAllRead
@@ -77,8 +75,8 @@ import com.riangle.nimbra.model.openDraft
 import com.riangle.nimbra.model.refreshCountingNew
 import com.riangle.nimbra.model.refreshInboxCountingNew
 import com.riangle.nimbra.model.selectSplit
+import com.riangle.nimbra.model.selectableThreads
 import com.riangle.nimbra.model.setInboxFilter
-import com.riangle.nimbra.model.listShown
 import com.riangle.nimbra.model.showListing
 import com.riangle.nimbra.model.startCompose
 import com.riangle.nimbra.model.threadKeys
@@ -116,7 +114,7 @@ fun ListColumn(
     }
     val selecting = state.isSelecting(shown)
     val bar = @Composable {
-        Crossfade(selecting, animationSpec = tween(250), label = "bar") { selectingNow ->
+        Crossfade(selecting, animationSpec = Motion.arrive(), label = "bar") { selectingNow ->
             if (selectingNow) SelectingBar(state, swipes.selecting) else Bar(model, state, list, isSidebarHidden, onShowSidebar, swipes.selecting)
         }
     }
@@ -175,8 +173,8 @@ fun ListColumn(
         AnimatedVisibility(
             visible = selecting,
             modifier = Modifier.align(Alignment.BottomCenter),
-            enter = slideInVertically { it * 2 } + fadeIn(tween(250)),
-            exit = slideOutVertically { it * 2 } + fadeOut(tween(250)),
+            enter = barEnter,
+            exit = barExit,
         ) {
             SelectionActionBar(state, swipes.selecting, Modifier.navigationBarsPadding().padding(start = 8.dp, end = 8.dp, bottom = 8.dp))
         }
