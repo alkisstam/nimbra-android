@@ -177,7 +177,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        if (isFinishing) BackgroundModel.inFront(null)
+        // The model is cleared with the activity, finishing or not: a refresh on it would do nothing.
+        if (!isChangingConfigurations) BackgroundModel.inFront(null)
         (model.upkeep.notifier as? SystemNotifier)?.let { if (it.prompt == ::askToNotify) it.prompt = null }
         (model.device.contacts as? DeviceContacts)?.let { if (it.prompt == ::askForContacts) it.prompt = null }
         permissionAnswer?.complete(false)
