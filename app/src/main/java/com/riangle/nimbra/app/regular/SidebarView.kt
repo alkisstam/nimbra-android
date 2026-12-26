@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -35,6 +34,7 @@ import com.riangle.nimbra.core.MailboxSection
 import com.riangle.nimbra.core.SplitCategory
 import com.riangle.nimbra.design.AccountAvatar
 import com.riangle.nimbra.design.GlassIconButton
+import com.riangle.nimbra.design.GlassMenu
 import com.riangle.nimbra.design.Icon
 import com.riangle.nimbra.design.LocalAccountTint
 import com.riangle.nimbra.design.NimbraIcon
@@ -251,7 +251,7 @@ private fun LazyListScope.sections(
                 isSelected = list == choice,
                 onLongClick = { menu = true },
             ) { Icon(NimbraIcon.Tag, Modifier.padding(start = (22 * node.depth).dp), tint = labelTint(node)) }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            GlassMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 LabelMenu(node.label, account) {
                     menu = false
                     onEditLabel(it)

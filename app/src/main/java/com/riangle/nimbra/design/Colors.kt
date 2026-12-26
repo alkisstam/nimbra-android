@@ -3,6 +3,8 @@ package com.riangle.nimbra.design
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
 
 /**
  * The Figma file's `Nimbra` color variables, in its Light and Dark modes. Named as the
@@ -58,6 +60,35 @@ data class NimbraColors(
             listOf(accent, accentAmber, accentRose, accentSky, accentMint)
         }
 
+    /** What cards, chips and fields are filled with: see-through, over a [backdrop] or a sheet. */
+    val surfaceCard: Color get() = Color.White.copy(alpha = if (isDark) 0.07f else 0.6f)
+
+    /** Sheets, menus and dialogs: the raised surface, frosted with the brand's tint and just see-through. */
+    val surfaceSheet: Color get() = brandViolet.copy(alpha = 0.07f).compositeOver(surfaceRaised).copy(alpha = 0.95f)
+
+    /** How strong a [backdrop]'s glows are at their middle. */
+    val glow: Float get() = if (isDark) 0.16f else 0.14f
+
+    /** How much of what is blurred under glass its tint hides: enough for [textPrimary] over a black or a white picture. */
+    val glassTint: Float get() = if (isDark) 0.8f else 0.72f
+
+    /** Secondary and tertiary text each moved toward the step above until it reads at 4.5:1 on every ground it can be on. */
+    private fun withReadableText(): NimbraColors {
+        val grounds = textGrounds()
+        fun readable(text: Color, toward: Color) = (0..20).map { lerp(text, toward, it / 20f) }
+            .firstOrNull { step -> grounds.all { contrast(step, it) >= 4.5f } } ?: toward
+        val secondary = readable(textSecondary, textPrimary)
+        return copy(textSecondary = secondary, textTertiary = readable(textTertiary, secondary))
+    }
+
+    /** The grounds small text is on: a page or a sheet, where a glow is strongest and where there is none, with a card and without. */
+    internal fun textGrounds(): List<Color> {
+        val pages = listOf(bgList, surfaceRaised)
+        val glowing = pages.flatMap { page -> listOf(brandViolet, brandOrchid, brandRose).map { it.copy(alpha = glow).compositeOver(page) } }
+        val plain = pages + glowing + surfaceSheet.copy(alpha = 1f)
+        return plain + plain.map { surfaceCard.compositeOver(it) }
+    }
+
     companion object {
         val Light = NimbraColors(
             accent = Color(0xFF6E5CF6),
@@ -110,7 +141,7 @@ data class NimbraColors(
         /** [theme]'s colors on its light or [dark] side. */
         fun of(theme: ThemeColors, dark: Boolean): NimbraColors {
             val base = if (dark) Dark else Light
-            if (theme == ThemeColors.Nimbra) return base
+            if (theme == ThemeColors.Nimbra) return base.withReadableText()
             val values = theme.values(dark)
             fun color(rgb: Int, alpha: Float = 1f) = Color(0xFF000000.toInt() or rgb).copy(alpha = alpha)
             return base.copy(
@@ -132,7 +163,7 @@ data class NimbraColors(
                 brandOrchid = color(mix(values.brandFrom, values.brandTo)),
                 brandRose = color(values.brandTo),
                 theme = theme,
-            )
+            ).withReadableText()
         }
     }
 }

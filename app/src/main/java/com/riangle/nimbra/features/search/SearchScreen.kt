@@ -2,7 +2,6 @@ package com.riangle.nimbra.features.search
 
 import com.riangle.nimbra.model.labelColor
 import com.riangle.nimbra.design.engineColor
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -115,7 +114,7 @@ fun SearchScreen(model: AppModel, state: AppState, onOpen: (ThreadKey) -> Unit, 
         snapshotFlow { list.isScrollInProgress }.collect { if (it) focusManager.clearFocus() }
     }
 
-    Column(Modifier.fillMaxSize().background(colors.bgList).statusBarsPadding().imePadding()) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
         ChromeRow(
             modifier = Modifier.padding(top = 6.dp),
             leading = { GlassIconButton(NimbraIcon.Back, stringResource(R.string.back), onBack) },

@@ -75,7 +75,7 @@ fun SnoozeSheet(subject: String, functions: EngineFunctions, onDismiss: () -> Un
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheet,
-        containerColor = colors.surfaceRaised,
+        containerColor = colors.surfaceSheet,
         contentColor = colors.textPrimary,
         scrimColor = colors.scrim,
     ) {

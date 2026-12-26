@@ -18,7 +18,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -57,6 +56,7 @@ import com.riangle.nimbra.core.Space
 import com.riangle.nimbra.design.AccountAvatar
 import com.riangle.nimbra.design.FloatingChrome
 import com.riangle.nimbra.design.GlassIconButton
+import com.riangle.nimbra.design.GlassMenu
 import com.riangle.nimbra.design.GroupCard
 import com.riangle.nimbra.design.GroupFootnote
 import com.riangle.nimbra.design.Icon
@@ -536,7 +536,7 @@ fun AccountSpaceGroup(model: AppModel, state: AppState, account: Account) {
                 if (current != null) SpaceLabel(current)
                 Icon(NimbraIcon.UpDown, size = 16.dp, tint = colors.textTertiary)
             }
-            DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = colors.surfaceRaised) {
+            GlassMenu(expanded = open, onDismissRequest = { open = false }) {
                 for (space in state.spaces) {
                     val picked = space.id == current?.id
                     DropdownMenuItem(

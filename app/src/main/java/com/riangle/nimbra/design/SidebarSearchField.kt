@@ -34,7 +34,8 @@ fun SidebarSearchField(onClick: () -> Unit, modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .heightIn(min = 40.dp)
             .clip(CircleShape)
-            .background(colors.surfaceHover, CircleShape)
+            .background(colors.surfaceCard, CircleShape)
+            .glassLight(CircleShape)
             .border(1.dp, colors.borderSubtle, CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
             .clearAndSetSemantics {

@@ -57,7 +57,8 @@ fun SearchField(
         modifier
             .fillMaxWidth()
             .height(FloatingChrome.itemSize)
-            .background(colors.surfaceHover, CircleShape)
+            .background(colors.surfaceCard, CircleShape)
+            .glassLight(CircleShape)
             .padding(start = 14.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),

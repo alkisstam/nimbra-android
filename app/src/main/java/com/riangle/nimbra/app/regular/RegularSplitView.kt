@@ -51,6 +51,7 @@ import com.riangle.nimbra.app.keyboard.LocalMailKeys
 import com.riangle.nimbra.design.BackPage
 import com.riangle.nimbra.design.NimbraTheme
 import com.riangle.nimbra.design.backDrag
+import com.riangle.nimbra.design.backdrop
 import com.riangle.nimbra.design.glass
 import com.riangle.nimbra.design.rememberBackDrag
 import com.riangle.nimbra.features.inbox.threadSwipes
@@ -214,7 +215,7 @@ fun RegularSplitView(model: AppModel, state: AppState, window: WindowShape, onSe
         )
     }
 
-    Box(Modifier.fillMaxSize().background(colors.bgList)) {
+    Box(Modifier.fillMaxSize().backdrop()) {
         if (state.isInboxZero(list) && !isThreadFullScreen) {
             // Inbox zero: the sky over the whole screen, the sidebar's glass floating over it
             // (where it docks), and the list's bar across the rest, with no thread.
@@ -286,7 +287,7 @@ fun RegularSplitView(model: AppModel, state: AppState, window: WindowShape, onSe
         // Search over the whole screen, a found thread over it.
         AnimatedVisibility(searching, enter = fadeIn(), exit = fadeOut()) {
             BackPage(enabled = searching, onBack = { searching = false }) {
-                Box(Modifier.fillMaxSize().background(colors.bgList)) {
+                Box(Modifier.fillMaxSize().backdrop()) {
                     SearchScreen(model, state, onOpen = { searchThread = it }, onBack = { searching = false })
                     AnimatedContent(searchThread, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "found thread") { found ->
                         if (found == null) return@AnimatedContent

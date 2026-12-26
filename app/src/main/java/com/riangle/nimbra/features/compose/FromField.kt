@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -34,7 +33,9 @@ import com.riangle.nimbra.design.Icon
 import com.riangle.nimbra.design.ListRow
 import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTextStyle
+import com.riangle.nimbra.design.MenuShape
 import com.riangle.nimbra.design.NimbraTheme
+import com.riangle.nimbra.design.glassEdge
 import com.riangle.nimbra.design.RowDivider
 import com.riangle.nimbra.model.displayName
 
@@ -89,12 +90,12 @@ fun FromMenu(
     modifier: Modifier = Modifier,
 ) {
     val colors = NimbraTheme.colors
-    val shape = RoundedCornerShape(22.dp)
+    val shape = MenuShape
     Column(
         modifier
             .shadow(20.dp, shape, ambientColor = colors.scrim, spotColor = colors.scrim)
-            .background(colors.surfaceRaised, shape)
-            .border(1.dp, colors.borderSubtle, shape)
+            .background(colors.surfaceSheet.copy(alpha = 1f), shape)
+            .border(glassEdge(), shape)
             .padding(vertical = 6.dp),
     ) {
         accounts.forEachIndexed { index, account ->

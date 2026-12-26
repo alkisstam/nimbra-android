@@ -25,7 +25,7 @@ fun <T> SegmentedControl(options: List<Pair<T, String>>, selection: T, onSelect:
                     activeContainerColor = colors.surfaceSelected,
                     activeContentColor = colors.textPrimary,
                     activeBorderColor = colors.borderStrong,
-                    inactiveContainerColor = colors.surfaceHover,
+                    inactiveContainerColor = colors.surfaceCard,
                     inactiveContentColor = colors.textSecondary,
                     inactiveBorderColor = colors.borderStrong,
                 ),

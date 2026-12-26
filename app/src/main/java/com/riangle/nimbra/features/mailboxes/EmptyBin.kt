@@ -77,7 +77,7 @@ fun EmptyBinDialogs(model: AppModel, state: AppState, key: ListingKey?, done: ()
         }
         AlertDialog(
             onDismissRequest = done,
-            containerColor = colors.surfaceRaised,
+            containerColor = colors.surfaceSheet,
             titleContentColor = colors.textPrimary,
             textContentColor = colors.textSecondary,
             title = {

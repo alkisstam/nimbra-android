@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -40,6 +39,7 @@ import com.riangle.nimbra.core.ThreadRow
 import com.riangle.nimbra.design.ComposeButton
 import com.riangle.nimbra.design.FloatingChrome
 import com.riangle.nimbra.design.GlassIconButton
+import com.riangle.nimbra.design.GlassMenu
 import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
@@ -263,7 +263,7 @@ private fun More(model: AppModel, state: AppState, list: ListChoice, selecting: 
     var open by remember { mutableStateOf(false) }
     Box {
         GlassIconButton(NimbraIcon.More, stringResource(R.string.more), { open = true })
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = colors.surfaceRaised) {
+        GlassMenu(expanded = open, onDismissRequest = { open = false }) {
             if (key != null && state.selectableThreads(key).isNotEmpty()) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.select), style = NimbraTextStyle.Body.style) },

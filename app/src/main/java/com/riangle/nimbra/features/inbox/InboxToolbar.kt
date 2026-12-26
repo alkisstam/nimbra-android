@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -30,6 +29,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.riangle.nimbra.R
+import com.riangle.nimbra.design.GlassMenu
 import com.riangle.nimbra.model.waitingCount
 import com.riangle.nimbra.design.AccountAvatar
 import com.riangle.nimbra.design.FloatingChrome
@@ -150,7 +150,7 @@ private fun AccountMenu(
     val label = stringResource(R.string.accounts)
     Box {
         AccountGlyph(state, Modifier.clickable(role = Role.Button) { open = true }.semantics { contentDescription = label })
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        GlassMenu(expanded = open, onDismissRequest = { open = false }) {
             // The Space shown's accounts (every account without Spaces).
             if (state.spaceAccounts.size > 1) {
                 CheckedItem(stringResource(R.string.all_inboxes), checked = state.isInboxMerged) {
@@ -193,7 +193,7 @@ private fun MoreMenu(filter: InboxFilter, onFilter: (InboxFilter) -> Unit, onMar
     var open by remember { mutableStateOf(false) }
     Box {
         GlassIconButton(NimbraIcon.More, stringResource(R.string.more), onClick = { open = true })
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        GlassMenu(expanded = open, onDismissRequest = { open = false }) {
             Text(
                 stringResource(R.string.show),
                 style = NimbraTextStyle.Footnote.style,

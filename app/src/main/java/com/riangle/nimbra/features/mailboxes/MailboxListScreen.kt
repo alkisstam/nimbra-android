@@ -1,9 +1,9 @@
 package com.riangle.nimbra.features.mailboxes
 
+import com.riangle.nimbra.design.GlassMenu
 import com.riangle.nimbra.model.labelColor
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -25,7 +25,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -139,7 +138,7 @@ fun MailboxListScreen(
     val isZero = key.mailbox == Mailbox.Inbox && threads.isEmpty() && listing?.isListed == true
     val pull = rememberPullToRefreshState()
     if (isZero && showsInboxZero) InboxZeroView(state.zeroLook, pull = pull.gap)
-    Column(Modifier.fillMaxSize().then(if (isZero) Modifier else Modifier.background(colors.bgList)).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
         if (bar != null) {
             bar()
         } else {
@@ -229,7 +228,7 @@ private fun MoreMenu(
     var open by remember { mutableStateOf(false) }
     Box {
         GlassIconButton(NimbraIcon.More, stringResource(R.string.more), { open = true })
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = colors.surfaceRaised) {
+        GlassMenu(expanded = open, onDismissRequest = { open = false }) {
             if (onSelect != null) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.select), style = NimbraTextStyle.Body.style, color = colors.textPrimary) },
@@ -248,7 +247,7 @@ private fun MoreMenu(
                     },
                 )
             }
-            if (label == null) return@DropdownMenu
+            if (label == null) return@GlassMenu
             if (onMarkAllRead != null || onSelect != null) HorizontalDivider(color = colors.borderSubtle)
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.label_edit_ellipsis), style = NimbraTextStyle.Body.style, color = colors.textPrimary) },

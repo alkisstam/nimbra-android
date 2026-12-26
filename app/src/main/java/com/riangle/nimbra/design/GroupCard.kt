@@ -1,7 +1,6 @@
 package com.riangle.nimbra.design
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,8 +36,8 @@ fun GroupCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
             modifier
                 .fillMaxWidth()
                 .clip(shape)
-                .background(colors.surfaceHover, shape)
-                .border(1.dp, colors.borderSubtle, shape),
+                .background(colors.surfaceCard)
+                .glassLight(shape),
             content = content,
         )
     }

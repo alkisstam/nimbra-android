@@ -57,6 +57,7 @@ What changes in the Android app. The format follows [Keep a Changelog](https://k
 - **Notifications for mail filed in your folders stay until you read it.** With Notify about set to All folders, a notification for new mail a filter files in your own folders and labels went away as soon as the inbox was checked, while the mail was still unread. It now stays until the mail is read, deleted, or moved to Trash or Spam.
 
 ### Changed
+- **A glass look.** Lists sit on a soft backdrop lit by your color theme, bars and buttons over a list blur what passes under them, and cards, chips and fields are see-through. It works in all six themes, light and dark. Open messages keep their solid background, and times and previews are easier to read.
 - **Nimbra needs Android 14 or newer.** Phones on Android 10 to 13 can no longer install it or get its updates.
 - **The sun and the moon over Inbox zero.** Instead of the words "Inbox zero.", the sun shines over an empty inbox by day and the moon by night, each rising from the horizon as Inbox zero comes up and sitting as high as the time of day puts it, with the stars fading out as the sun climbs, as on the Mac. The line of the day is now set in the date's small capitals.
 - **A calmer sign-in.** After you tap Sign in for an address or Gmail with an app password, the form gives way to a loading page with the address and what Nimbra is doing, until your inbox opens. If the password is refused, the form comes back with what went wrong.

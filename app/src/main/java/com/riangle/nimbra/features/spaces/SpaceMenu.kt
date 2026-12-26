@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -41,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import com.riangle.nimbra.R
 import com.riangle.nimbra.core.PaletteColor
 import com.riangle.nimbra.core.Space
+import com.riangle.nimbra.design.GlassMenu
 import com.riangle.nimbra.design.Icon
 import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTextStyle
@@ -68,7 +68,7 @@ import com.riangle.nimbra.model.setSpaceIcon
 fun SpaceMenu(model: AppModel, space: Space, onRename: () -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit) {
     val colors = NimbraTheme.colors
     var picksIcon by remember { mutableStateOf(false) }
-    DropdownMenu(expanded = true, onDismissRequest = onDismiss, containerColor = colors.surfaceRaised) {
+    GlassMenu(expanded = true, onDismissRequest = onDismiss) {
         if (picksIcon) {
             SpaceIconGrid(
                 selection = space.icon,

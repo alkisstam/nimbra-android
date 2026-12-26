@@ -94,7 +94,7 @@ private fun EntryRow(entry: String, divider: Boolean, onRemove: () -> Unit) {
                 Modifier
                     .fillMaxWidth()
                     .background(colors.surfaceRaised)
-                    .background(colors.surfaceHover)
+                    .background(colors.surfaceCard)
                     .semantics(mergeDescendants = true) {
                         customActions = listOf(CustomAccessibilityAction(remove) { onRemove(); true })
                     }

@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun ChipLabel(title: String, isSelected: Boolean, modifier: Modifier = Modifier, icon: NimbraIcon? = null, count: Int = 0) {
     val colors = NimbraTheme.colors
-    val fill by animateColorAsState(if (isSelected) colors.surfaceSelected else colors.surfaceHover, label = "chip fill")
+    val fill by animateColorAsState(if (isSelected) colors.surfaceSelected else colors.surfaceCard, label = "chip fill")
     val edge by animateColorAsState(if (isSelected) colors.accent.copy(alpha = 0.45f) else colors.borderSubtle, label = "chip edge")
     val text by animateColorAsState(if (isSelected) colors.textPrimary else colors.textSecondary, label = "chip text")
     val accent by animateColorAsState(if (isSelected) colors.accent else colors.textTertiary, label = "chip accent")

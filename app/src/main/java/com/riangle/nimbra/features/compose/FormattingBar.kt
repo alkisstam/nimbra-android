@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +27,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.riangle.nimbra.R
+import com.riangle.nimbra.design.GlassMenu
 import com.riangle.nimbra.design.Icon
 import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTextStyle
@@ -56,7 +56,7 @@ fun FormattingBar(
     ) {
         Box {
             Tool(NimbraIcon.Clip, stringResource(R.string.attach), isOn = hasAttachments, selectable = false) { attaching = true }
-            DropdownMenu(expanded = attaching, onDismissRequest = { attaching = false }) {
+            GlassMenu(expanded = attaching, onDismissRequest = { attaching = false }) {
                 MenuItem(stringResource(R.string.photos), NimbraIcon.Image) {
                     attaching = false
                     attachPhotos()

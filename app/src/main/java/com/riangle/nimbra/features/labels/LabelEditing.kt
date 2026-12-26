@@ -59,6 +59,6 @@ private fun DeleteLabelDialog(state: AppState, edit: LabelEdit.Delete, onDone: (
         },
         title = { Text(stringResource(R.string.delete_label_title, edit.label.name), style = NimbraTextStyle.Headline.style, color = colors.textPrimary) },
         text = { Text(stringResource(message), style = NimbraTextStyle.Subhead.style, color = colors.textSecondary) },
-        containerColor = colors.surfaceRaised,
+        containerColor = colors.surfaceSheet,
     )
 }

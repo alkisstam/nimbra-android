@@ -58,6 +58,7 @@ import com.riangle.nimbra.design.NavTitle
 import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
+import com.riangle.nimbra.design.glassLight
 import com.riangle.nimbra.design.SectionHeader
 import com.riangle.nimbra.design.labelTint
 import com.riangle.nimbra.model.AppModel
@@ -141,7 +142,7 @@ fun LabelEditSheet(model: AppModel, state: AppState, edit: LabelEdit, onDone: ()
     ModalBottomSheet(
         onDismissRequest = onDone,
         sheetState = sheet,
-        containerColor = colors.surfaceRaised,
+        containerColor = colors.surfaceSheet,
         contentColor = colors.textPrimary,
         dragHandle = null,
     ) {
@@ -203,7 +204,8 @@ private fun NameField(value: String, onValueChange: (String) -> Unit, label: Str
         Modifier
             .fillMaxWidth()
             .heightIn(min = 50.dp)
-            .background(colors.surfaceHover, RoundedCornerShape(18.dp))
+            .background(colors.surfaceCard, RoundedCornerShape(18.dp))
+            .glassLight(RoundedCornerShape(18.dp))
             .padding(horizontal = 16.dp),
         contentAlignment = Alignment.CenterStart,
     ) {

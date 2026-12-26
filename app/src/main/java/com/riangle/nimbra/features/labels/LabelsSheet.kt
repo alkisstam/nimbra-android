@@ -100,7 +100,7 @@ fun LabelsSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheet,
-        containerColor = colors.surfaceRaised,
+        containerColor = colors.surfaceSheet,
         contentColor = colors.textPrimary,
         dragHandle = { BottomSheetDefaults.DragHandle(color = colors.textFaint) },
     ) {

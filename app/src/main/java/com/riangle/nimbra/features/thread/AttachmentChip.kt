@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.riangle.nimbra.R
 import com.riangle.nimbra.core.AttachmentInfo
+import com.riangle.nimbra.design.GlassMenu
 import com.riangle.nimbra.design.Icon
 import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTextStyle
@@ -100,7 +100,7 @@ fun AttachmentChip(attachment: AttachmentInfo, downloading: Boolean, open: () ->
                 )
             }
         }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = colors.surfaceRaised) {
+        GlassMenu(expanded = menu, onDismissRequest = { menu = false }) {
             if (isInvite) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.add_to_calendar), style = NimbraTextStyle.Body.style) },

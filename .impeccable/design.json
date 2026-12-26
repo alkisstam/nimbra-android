@@ -517,7 +517,7 @@
       "text-tertiary": {
         "role": "neutral",
         "displayName": "Text Tertiary",
-        "canonical": "#8C8A95",
+        "canonical": "#6B6974",
         "tonalRamp": [
           "#0B0B0E",
           "#25242B",
@@ -532,7 +532,7 @@
       "text-tertiary-dark": {
         "role": "neutral",
         "displayName": "Text Tertiary (dark)",
-        "canonical": "#77757F",
+        "canonical": "#A8A6B0",
         "tonalRamp": [
           "#0B0B0E",
           "#25242A",
@@ -831,8 +831,8 @@
     "northStar": "The Quiet Horizon",
     "overview": "Nimbra is a calm surface with light at its edge. The mail list is flat, ordered and nearly colorless, so the words and the people carry it. Color appears where something needs attention or can be done: an unread dot, a selected chip, a swipe, the button that sends you onward.\n\nThe light gathers in a few places. A violet to rose gradient marks primary actions and Compose. A soft radial glow sits behind Welcome and sign-in. At Inbox zero the horizon opens: an aurora or daylight, a rising sun or moon, and a serif headline. That is the reward for an empty inbox, and it stays there.\n\nThe system rejects dashboard clutter, where stacked cards, badges and banners compete with the mail. It also rejects loud or playful chrome.",
     "keyCharacteristics": [
-      "Flat content on one background, separated by space and hairlines.",
-      "Near-opaque glass for controls that float over content.",
+      "Rows straight on a softly lit backdrop, separated by space.",
+      "Blurred glass for controls that float over a list; see-through cards for groups.",
       "Geist for the interface, Instrument Serif for a few arrival moments, Geist Mono for overlines.",
       "One accent for state and selection; four more colors with fixed jobs.",
       "Six color themes, each with a light and a dark side.",
@@ -866,7 +866,7 @@
       },
       {
         "name": "The Float Rule",
-        "body": "If content does not scroll or sit beneath it, it gets no glass and no shadow. The primary button's glow is the one exception.",
+        "body": "Blur and shadow are for what floats over content. The primary button's glow is the one exception.",
         "section": "elevation"
       }
     ],
@@ -874,7 +874,7 @@
       "Do read colors from `NimbraTheme.colors` and check changes in light and dark.",
       "Do use a `NimbraTextStyle` and an existing piece from `design/` before making a new one.",
       "Do use the kit's glyphs through `Icon(NimbraIcon.Name)`.",
-      "Do keep content flat, with a 1px `border-subtle` hairline and the `surface-hover` wash for groups.",
+      "Do put rows straight on the backdrop, and groups in a `GroupCard`.",
       "Do put glass on controls that float over content.",
       "Do keep swipe colors to their jobs: mint Done, amber Snooze, rose delete, sky read state.",
       "Do animate state changes and respect the system's animation setting.",

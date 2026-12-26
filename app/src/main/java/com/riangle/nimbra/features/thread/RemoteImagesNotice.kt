@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -25,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.riangle.nimbra.R
+import com.riangle.nimbra.design.GlassMenu
 import com.riangle.nimbra.design.Icon
 import com.riangle.nimbra.design.NimbraColors
 import com.riangle.nimbra.design.NimbraIcon
@@ -62,7 +62,7 @@ fun RemoteImagesNotice(choices: List<ImagesSource>, load: () -> Unit, always: (I
             ) {
                 Text(stringResource(R.string.load_images), style = NimbraTextStyle.SubheadMedium.style, color = colors.accent)
             }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            GlassMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.this_message_only), style = NimbraTextStyle.Body.style) },
                     onClick = {

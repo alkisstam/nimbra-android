@@ -5,7 +5,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -36,6 +35,7 @@ import com.riangle.nimbra.core.SnoozedThread
 import com.riangle.nimbra.app.regular.ComposeSheet
 import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
+import com.riangle.nimbra.design.backdrop
 import com.riangle.nimbra.design.text
 import com.riangle.nimbra.engine.MailError
 import com.riangle.nimbra.design.LocalAccountPhotos
@@ -98,7 +98,7 @@ fun NimbraApp(model: AppModel) {
         LocalSubjectOwnLine provides (state.preferences?.subjectOwnLine ?: true),
         LocalAccountStripes provides stripes,
     ) {
-        Box(Modifier.fillMaxSize().background(NimbraTheme.colors.bgList)) {
+        Box(Modifier.fillMaxSize().backdrop()) {
             when (state.phase) {
                 // The launch: the list's background alone, as iOS's.
                 Phase.Starting -> Unit
@@ -231,7 +231,8 @@ private fun AddAccount(model: AppModel, start: AddAccountStart, isSigningIn: Boo
     ModalBottomSheet(
         onDismissRequest = { model.closeAddAccount() },
         sheetState = sheet,
-        containerColor = NimbraTheme.colors.surfaceRaised,
+        // Full height: nothing worth seeing through it.
+        containerColor = NimbraTheme.colors.surfaceSheet.copy(alpha = 1f),
         contentColor = NimbraTheme.colors.textPrimary,
         dragHandle = null,
     ) {
@@ -256,6 +257,6 @@ private fun Alert(error: MailError, onDismiss: () -> Unit) {
         },
         title = { Text(stringResource(error.title), style = NimbraTextStyle.Headline.style, color = colors.textPrimary) },
         text = { Text(error.words.text(), style = NimbraTextStyle.Subhead.style, color = colors.textSecondary) },
-        containerColor = colors.surfaceRaised,
+        containerColor = colors.surfaceSheet,
     )
 }

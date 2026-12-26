@@ -114,7 +114,7 @@ fun SpaceSheet(model: AppModel, state: AppState, spaceId: String?, switches: Boo
     ModalBottomSheet(
         onDismissRequest = onDone,
         sheetState = sheet,
-        containerColor = colors.surfaceRaised,
+        containerColor = colors.surfaceSheet,
         contentColor = colors.textPrimary,
         dragHandle = null,
     ) {

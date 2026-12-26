@@ -6,17 +6,19 @@ import android.content.Intent
 import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.riangle.nimbra.R
 import com.riangle.nimbra.core.Mailbox
 import com.riangle.nimbra.core.ThreadRow
+import com.riangle.nimbra.design.FloatingChrome
+import com.riangle.nimbra.design.GlassMenu
 import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
 import com.riangle.nimbra.model.AppState
@@ -138,7 +140,7 @@ val RelatedMail.icon: NimbraIcon
 @Composable
 fun ThreadRowMenu(expanded: Boolean, onDismiss: () -> Unit, items: List<RowMenuItem>) {
     val colors = NimbraTheme.colors
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss, containerColor = colors.surfaceRaised) {
+    GlassMenu(expanded = expanded, onDismissRequest = onDismiss, offset = DpOffset(FloatingChrome.margin, 0.dp)) {
         items.forEachIndexed { index, item ->
             if (index > 0 && items[index - 1].group != item.group) HorizontalDivider(color = colors.borderSubtle)
             DropdownMenuItem(

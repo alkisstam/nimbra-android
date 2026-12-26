@@ -153,7 +153,7 @@ fun PrivacySettingsScreen(model: AppModel, state: AppState, onBack: () -> Unit) 
                     color = colors.textSecondary,
                 )
             },
-            containerColor = colors.surfaceRaised,
+            containerColor = colors.surfaceSheet,
         )
     }
 }

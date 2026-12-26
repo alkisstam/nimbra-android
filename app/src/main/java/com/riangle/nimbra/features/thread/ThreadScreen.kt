@@ -1,5 +1,6 @@
 package com.riangle.nimbra.features.thread
 
+import com.riangle.nimbra.design.GlassMenu
 import com.riangle.nimbra.model.labelColor
 import com.riangle.nimbra.design.engineColor
 import android.content.ActivityNotFoundException
@@ -28,7 +29,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
@@ -424,7 +424,7 @@ private fun Header(
         )
         Box {
             GlassIconButton(NimbraIcon.More, stringResource(R.string.more), { menu = true })
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = colors.surfaceRaised) {
+            GlassMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 more { menu = false }
             }
         }
@@ -682,7 +682,7 @@ private fun LinkDialog(url: String, open: () -> Unit, copyLink: () -> Unit, dism
     val colors = NimbraTheme.colors
     AlertDialog(
         onDismissRequest = dismiss,
-        containerColor = colors.surfaceRaised,
+        containerColor = colors.surfaceSheet,
         titleContentColor = colors.textPrimary,
         textContentColor = colors.textSecondary,
         title = { Text(MailNavigation.shownHost(url), style = NimbraTextStyle.Headline.style) },
@@ -709,7 +709,7 @@ private fun UnsubscribeDialog(host: String, open: () -> Unit, dismiss: () -> Uni
     val colors = NimbraTheme.colors
     AlertDialog(
         onDismissRequest = dismiss,
-        containerColor = colors.surfaceRaised,
+        containerColor = colors.surfaceSheet,
         titleContentColor = colors.textPrimary,
         textContentColor = colors.textSecondary,
         title = { Text(stringResource(R.string.unsubscribe), style = NimbraTextStyle.Headline.style) },

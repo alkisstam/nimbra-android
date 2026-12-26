@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -198,7 +197,7 @@ fun <T> MenuRow(
             Icon(NimbraIcon.UpDown, size = 16.dp, tint = colors.textFaint)
         }
         Box(Modifier.align(Alignment.BottomEnd).padding(end = 16.dp)) {
-            DropdownMenu(expanded = open && enabled, onDismissRequest = { open = false }, containerColor = colors.surfaceRaised) {
+            GlassMenu(expanded = open && enabled, onDismissRequest = { open = false }) {
                 options.forEach { (option, name) ->
                     val chosen = option == selection
                     DropdownMenuItem(

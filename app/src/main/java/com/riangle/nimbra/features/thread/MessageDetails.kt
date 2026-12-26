@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -35,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.riangle.nimbra.R
 import com.riangle.nimbra.core.MailMessage
 import com.riangle.nimbra.core.Person
+import com.riangle.nimbra.design.GlassMenu
 import com.riangle.nimbra.design.Icon
 import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTextStyle
@@ -119,7 +119,7 @@ private fun Someone(person: Person, isOwn: (String) -> Boolean, findRelated: (Re
             }
             if (named) Text(person.address, style = NimbraTextStyle.Footnote.style, color = colors.textTertiary)
         }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+        GlassMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.copy_address), style = NimbraTextStyle.Body.style) },
                 leadingIcon = { Icon(NimbraIcon.Copy, size = 18.dp) },

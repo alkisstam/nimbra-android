@@ -564,7 +564,7 @@ private fun CertificateDialog(offer: ImapSetup.CertificateOffer, use: () -> Unit
     val colors = NimbraTheme.colors
     AlertDialog(
         onDismissRequest = dismiss,
-        containerColor = colors.surfaceRaised,
+        containerColor = colors.surfaceSheet,
         titleContentColor = colors.textPrimary,
         textContentColor = colors.textSecondary,
         title = { Text(stringResource(R.string.certificate_use_question, offer.name), style = NimbraTextStyle.Headline.style) },

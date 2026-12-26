@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -42,6 +43,7 @@ import com.riangle.nimbra.R
 import com.riangle.nimbra.app.keyboard.LocalMailKeys
 import com.riangle.nimbra.core.Mailbox
 import com.riangle.nimbra.core.ThreadRow
+import com.riangle.nimbra.design.LocalGlassSource
 import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTheme
 import com.riangle.nimbra.design.TabBar
@@ -49,6 +51,7 @@ import com.riangle.nimbra.design.TabBarItem
 import com.riangle.nimbra.design.TabBarMeasures
 import com.riangle.nimbra.design.page
 import com.riangle.nimbra.design.pageBackExit
+import com.riangle.nimbra.design.rememberGlassSource
 import com.riangle.nimbra.features.inbox.InboxScreen
 import com.riangle.nimbra.features.inbox.threadSwipes
 import com.riangle.nimbra.features.selection.SelectionActionBar
@@ -169,6 +172,7 @@ fun MainTabs(model: AppModel, state: AppState) {
         model.notifiedThreadShown()
     }
 
+    val glass = rememberGlassSource()
     Box(Modifier.fillMaxSize()) {
         NavHost(
             nav,
@@ -177,7 +181,7 @@ fun MainTabs(model: AppModel, state: AppState) {
             predictivePopExitTransition = { edge -> pageBackExit(edge) },
         ) {
             navigation<InboxTab>(startDestination = InboxRoute) {
-                page<InboxRoute>(nav, colors.bgList) {
+                page<InboxRoute>(nav, colors.bgList, glass) {
                     InboxScreen(
                         state = state,
                         bottomInset = bottomInset,
@@ -205,7 +209,7 @@ fun MainTabs(model: AppModel, state: AppState) {
                 }
             }
             navigation<MailboxesTab>(startDestination = MailboxesRoute) {
-                page<MailboxesRoute>(nav, colors.bgList) {
+                page<MailboxesRoute>(nav, colors.bgList, glass) {
                     MailboxesScreen(
                         state = state,
                         bottomInset = bottomInset,
@@ -232,7 +236,7 @@ fun MainTabs(model: AppModel, state: AppState) {
                         ),
                     )
                 }
-                page<MailboxRoute>(nav, colors.bgList) { back ->
+                page<MailboxRoute>(nav, colors.bgList, glass) { back ->
                     val route = back.toRoute<MailboxRoute>()
                     val mailbox = mailboxOf(route.mailbox) ?: return@page
                     val key = ListingKey(route.accountId, mailbox)
@@ -270,56 +274,59 @@ fun MainTabs(model: AppModel, state: AppState) {
             }
         }
 
-        AnimatedVisibility(
-            visible = showsBar,
-            modifier = Modifier.align(Alignment.BottomCenter),
-            enter = slideInVertically(spring(dampingRatio = 1f, stiffness = 400f)) { it * 2 } + fadeIn(tween(250)),
-            exit = slideOutVertically(tween(350)) { it * 2 } + fadeOut(tween(250)),
-        ) {
-            TabBar(
-                items = AppTab.entries.map { TabBarItem(it.icon, stringResource(it.title)) },
-                selected = tab.ordinal,
-                onSelect = { index -> select(nav, AppTab.entries[index], tab, reselections) },
-                composeLabel = stringResource(R.string.compose),
-                onCompose = { model.startCompose() },
-                modifier = Modifier.navigationBarsPadding().padding(bottom = TabBarMeasures.bottomGap),
-            )
-        }
+        // Only over a list: a thread can hold a web view, which can't be blurred (`glassSource`).
+        CompositionLocalProvider(LocalGlassSource provides glass.takeIf { showsBar || selecting }) {
+            AnimatedVisibility(
+                visible = showsBar,
+                modifier = Modifier.align(Alignment.BottomCenter),
+                enter = slideInVertically(spring(dampingRatio = 1f, stiffness = 400f)) { it * 2 } + fadeIn(tween(250)),
+                exit = slideOutVertically(tween(350)) { it * 2 } + fadeOut(tween(250)),
+            ) {
+                TabBar(
+                    items = AppTab.entries.map { TabBarItem(it.icon, stringResource(it.title)) },
+                    selected = tab.ordinal,
+                    onSelect = { index -> select(nav, AppTab.entries[index], tab, reselections) },
+                    composeLabel = stringResource(R.string.compose),
+                    onCompose = { model.startCompose() },
+                    modifier = Modifier.navigationBarsPadding().padding(bottom = TabBarMeasures.bottomGap),
+                )
+            }
 
-        AnimatedVisibility(
-            visible = selecting,
-            modifier = Modifier.align(Alignment.BottomCenter),
-            enter = slideInVertically(spring(dampingRatio = 1f, stiffness = 400f)) { it * 2 } + fadeIn(tween(250)),
-            exit = slideOutVertically(tween(350)) { it * 2 } + fadeOut(tween(250)),
-        ) {
-            SelectionActionBar(
-                state = state,
-                selecting = swipes.selecting,
+            AnimatedVisibility(
+                visible = selecting,
+                modifier = Modifier.align(Alignment.BottomCenter),
+                enter = slideInVertically(spring(dampingRatio = 1f, stiffness = 400f)) { it * 2 } + fadeIn(tween(250)),
+                exit = slideOutVertically(tween(350)) { it * 2 } + fadeOut(tween(250)),
+            ) {
+                SelectionActionBar(
+                    state = state,
+                    selecting = swipes.selecting,
+                    modifier = Modifier
+                        .navigationBarsPadding()
+                        .padding(bottom = TabBarMeasures.bottomGap + (TabBarMeasures.height - SelectionActionBarHeight) / 2),
+                )
+            }
+
+            // The toast (Undo) over the tab bar, or over a thread's or a selection's action bar where
+            // it took the bar's place; over the screen's foot where there is neither (Search).
+            val overBar = showsBar || selecting || destination?.isThread() == true
+            val noticeBottom = if (overBar) TabBarMeasures.bottomGap + TabBarMeasures.height + 12.dp else ToastGap
+            // The first sync's card where the toast floats, giving it the place while it shows.
+            FirstSyncHost(state, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = noticeBottom))
+            AnimatedContent(
+                targetState = state.toast,
                 modifier = Modifier
+                    .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
-                    .padding(bottom = TabBarMeasures.bottomGap + (TabBarMeasures.height - SelectionActionBarHeight) / 2),
-            )
-        }
-
-        // The toast (Undo) over the tab bar, or over a thread's or a selection's action bar where
-        // it took the bar's place; over the screen's foot where there is neither (Search).
-        val overBar = showsBar || selecting || destination?.isThread() == true
-        val noticeBottom = if (overBar) TabBarMeasures.bottomGap + TabBarMeasures.height + 12.dp else ToastGap
-        // The first sync's card where the toast floats, giving it the place while it shows.
-        FirstSyncHost(state, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = noticeBottom))
-        AnimatedContent(
-            targetState = state.toast,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-                .padding(bottom = noticeBottom),
-            transitionSpec = {
-                (slideInVertically { it } + fadeIn(tween(250))) togetherWith (slideOutVertically { it } + fadeOut(tween(200)))
-            },
-            contentKey = { it?.id },
-            label = "toast",
-        ) { toast ->
-            if (toast != null) ToastHost(toast = toast, onUndo = { model.undoToast() }, onCancel = { model.cancelToast() })
+                    .padding(bottom = noticeBottom),
+                transitionSpec = {
+                    (slideInVertically { it } + fadeIn(tween(250))) togetherWith (slideOutVertically { it } + fadeOut(tween(200)))
+                },
+                contentKey = { it?.id },
+                label = "toast",
+            ) { toast ->
+                if (toast != null) ToastHost(toast = toast, onUndo = { model.undoToast() }, onCancel = { model.cancelToast() })
+            }
         }
     }
 }

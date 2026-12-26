@@ -3,7 +3,6 @@ package com.riangle.nimbra.features.inbox
 import com.riangle.nimbra.model.labelColor
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -101,7 +100,7 @@ fun InboxScreen(
     val pull = rememberPullToRefreshState()
     if (isZero && showsInboxZero) InboxZeroView(state.zeroLook, pull = pull.gap)
     val chips = showsChips && state.inboxHasSplit
-    Column(Modifier.fillMaxSize().then(if (isZero) Modifier else Modifier.background(colors.bgList)).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
         if (bar != null) {
             bar()
         } else {

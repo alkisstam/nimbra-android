@@ -3,7 +3,6 @@ package com.riangle.nimbra.features.settings
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -95,8 +94,7 @@ fun AddressesScreen(model: AppModel, state: AppState, accountId: String, isStart
                         accessibilityName = stringResource(R.string.remove_address), role = SwipeRole.Destructive,
                     ) { scope.launch { model.removeAlias(alias.address, accountId) } }
                     SwipeActionsRow(id = alias.address, openRow = openRow, trailing = listOf(remove), fullSwipeTrailing = true) {
-                        // Opaque over the buttons as it slides: the card's own fill on the sheet's.
-                        Column(Modifier.background(NimbraTheme.colors.surfaceRaised).background(NimbraTheme.colors.surfaceHover)) { row() }
+                        row()
                     }
                 }
             }

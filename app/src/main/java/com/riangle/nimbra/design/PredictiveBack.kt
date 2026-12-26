@@ -21,7 +21,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -149,20 +148,21 @@ fun pageBackExit(edge: Int): ExitTransition =
         slideOutHorizontally(tween(BackMillis, easing = BackEasing)) { (it * drift(edge)).toInt() } +
         fadeOut(tween(BackMillis / 5, delayMillis = BackMillis * 4 / 5, easing = LinearEasing))
 
-/** A page of [nav]'s, on its own [color]: Back dragged shows the one before it behind. */
+/** A page of [nav]'s, on a [backdrop] of its own [color]: Back dragged shows the one before it behind. [glass] blurs the page, for the bars over it. */
 inline fun <reified T : Any> NavGraphBuilder.page(
     nav: NavHostController,
     color: Color,
+    glass: GlassSource? = null,
     noinline content: @Composable (NavBackStackEntry) -> Unit,
 ) {
     composable<T> { entry ->
-        LeavingPage(color, isDragged = { nav.currentBackStackEntry == entry }) { content(entry) }
+        LeavingPage(color, isDragged = { nav.currentBackStackEntry == entry }, glass) { content(entry) }
     }
 }
 
-/** [content] on [color], its corners rounded as it leaves; only when [isDragged], asked as it starts to. */
+/** [content] on a [backdrop] of [color], its corners rounded as it leaves; only when [isDragged], asked as it starts to. */
 @Composable
-fun AnimatedContentScope.LeavingPage(color: Color, isDragged: () -> Boolean, content: @Composable () -> Unit) {
+fun AnimatedContentScope.LeavingPage(color: Color, isDragged: () -> Boolean, glass: GlassSource? = null, content: @Composable () -> Unit) {
     val leaves = transition.targetState == EnterExitState.PostExit
     var dragged by remember { mutableStateOf(false) }
     // A page opened over it, or Back tapped, is off the top of the stack by now: those only fade.
@@ -170,7 +170,7 @@ fun AnimatedContentScope.LeavingPage(color: Color, isDragged: () -> Boolean, con
     val progress by transition.animateFloat({ tween(BackMillis, easing = BackEasing) }, label = "back") {
         if (it == EnterExitState.PostExit) 1f else 0f
     }
-    Box(Modifier.fillMaxSize().pageCorners { if (dragged) progress else 0f }.background(color)) { content() }
+    Box(Modifier.fillMaxSize().pageCorners { if (dragged) progress else 0f }.then(if (glass != null) Modifier.glassSource(glass) else Modifier).backdrop(color)) { content() }
 }
 
 /**

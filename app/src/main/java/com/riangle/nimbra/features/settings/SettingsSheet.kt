@@ -134,7 +134,8 @@ fun SettingsSheet(model: AppModel, state: AppState, centred: Boolean = false, wi
     ModalBottomSheet(
         onDismissRequest = { model.closeSettings() },
         sheetState = sheet,
-        containerColor = NimbraTheme.colors.surfaceRaised,
+        // Full height: nothing worth seeing through it.
+        containerColor = NimbraTheme.colors.surfaceSheet.copy(alpha = 1f),
         contentColor = NimbraTheme.colors.textPrimary,
         dragHandle = null,
     ) {

@@ -75,7 +75,7 @@ fun NotificationAskSheet(onTurnOn: () -> Unit, onNotNow: () -> Unit, centred: Bo
     ModalBottomSheet(
         onDismissRequest = onNotNow,
         sheetState = sheet,
-        containerColor = colors.surfaceRaised,
+        containerColor = colors.surfaceSheet,
         contentColor = colors.textPrimary,
         dragHandle = { BottomSheetDefaults.DragHandle(color = colors.textFaint) },
     ) {

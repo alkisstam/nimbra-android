@@ -22,12 +22,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.animation.animateContentSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.key
@@ -51,18 +51,23 @@ import com.riangle.nimbra.core.Account
 import com.riangle.nimbra.core.Mailbox
 import com.riangle.nimbra.core.MailboxSection
 import com.riangle.nimbra.design.FloatingChrome
+import com.riangle.nimbra.design.GlassMenu
 import com.riangle.nimbra.design.GroupCard
 import com.riangle.nimbra.design.GroupFootnote
 import com.riangle.nimbra.design.Icon
 import com.riangle.nimbra.design.LabelTreeRow
+import com.riangle.nimbra.design.LocalGlassSource
 import com.riangle.nimbra.design.NavTitle
 import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTextStyle
 import com.riangle.nimbra.design.NimbraTheme
 import com.riangle.nimbra.design.PullToCheckBox
 import com.riangle.nimbra.design.SectionHeader
+import com.riangle.nimbra.design.backdrop
 import com.riangle.nimbra.design.glass
 import com.riangle.nimbra.design.TabBarMeasures
+import com.riangle.nimbra.design.glassSource
+import com.riangle.nimbra.design.rememberGlassSource
 import com.riangle.nimbra.features.spaces.EmptySpaceView
 import com.riangle.nimbra.features.spaces.SpaceSwitcherGap
 import com.riangle.nimbra.features.spaces.SpaceSwitcherHeight
@@ -141,8 +146,9 @@ fun MailboxesScreen(
     val listBottom = if (switcher != null) bottomInset + SpaceSwitcherHeight + SpaceSwitcherGap else bottomInset
     val emptySpace = state.shownSpace?.takeIf { state.spaceAccounts.isEmpty() }
 
-    Box(Modifier.fillMaxSize().background(colors.bgList)) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().spaceSwipes(actions.switchSpaceBy?.takeIf { state.spaces.size > 1 })) {
+    val glass = rememberGlassSource()
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().glassSource(glass).backdrop().statusBarsPadding().spaceSwipes(actions.switchSpaceBy?.takeIf { state.spaces.size > 1 })) {
             ChromeRow(
                 modifier = Modifier.padding(top = 6.dp),
                 leading = { AccountActionsMenu(state, actions) },
@@ -197,18 +203,20 @@ fun MailboxesScreen(
             }
         }
         if (switcher != null && !isEditing) {
-            switcher(
-                Modifier
-                    .align(Alignment.BottomStart)
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(
-                        start = TabBarMeasures.margin,
-                        // It ends where the tab bar's tabs end, clear of Compose beside them.
-                        end = TabBarMeasures.margin + TabBarMeasures.height + 28.dp,
-                        bottom = TabBarMeasures.bottomGap + TabBarMeasures.height + SpaceSwitcherGap,
-                    ),
-            )
+            CompositionLocalProvider(LocalGlassSource provides glass) {
+                switcher(
+                    Modifier
+                        .align(Alignment.BottomStart)
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(
+                            start = TabBarMeasures.margin,
+                            // It ends where the tab bar's tabs end, clear of Compose beside them.
+                            end = TabBarMeasures.margin + TabBarMeasures.height + 28.dp,
+                            bottom = TabBarMeasures.bottomGap + TabBarMeasures.height + SpaceSwitcherGap,
+                        ),
+                )
+            }
         }
     }
     actions.editLabels?.invoke(labelEdit) { labelEdit = null }
@@ -361,7 +369,7 @@ private fun LabelsCard(state: AppState, account: Account, actions: MailboxesActi
                         isFolded = LabelFolds.isFolded(node.label.name, account.id, folds.value),
                         divider = index > 0,
                     )
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    GlassMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         LabelMenu(node.label, account) {
                             menu = false
                             edit(it)
@@ -436,7 +444,7 @@ private fun AccountActionsMenu(state: AppState, actions: MailboxesActions) {
     val label = stringResource(R.string.account_and_settings)
     Box {
         AccountGlyph(state, Modifier.clickable(role = Role.Button) { open = true }.semantics { contentDescription = label })
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        GlassMenu(expanded = open, onDismissRequest = { open = false }) {
             AccountActions(actions.addAccount, actions.settings, divider = false) { open = false }
         }
     }

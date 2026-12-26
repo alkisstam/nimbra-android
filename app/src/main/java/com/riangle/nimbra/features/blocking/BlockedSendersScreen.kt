@@ -1,6 +1,5 @@
 package com.riangle.nimbra.features.blocking
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -45,7 +44,7 @@ fun BlockedSendersScreen(state: AppState, onShow: () -> Unit, onUnblock: (addres
     var unblocking by remember { mutableStateOf<Pair<String, String>?>(null) }
     LaunchedEffect(Unit) { onShow() }
 
-    Column(Modifier.fillMaxSize().background(colors.surfaceRaised).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
         ChromeRow(
             modifier = Modifier.padding(top = 6.dp),
             leading = { GlassIconButton(NimbraIcon.Back, stringResource(R.string.back), onBack) },
@@ -93,7 +92,7 @@ fun BlockedSendersScreen(state: AppState, onShow: () -> Unit, onUnblock: (addres
             },
             title = { Text(stringResource(R.string.unblock_title), style = NimbraTextStyle.Headline.style, color = colors.textPrimary) },
             text = { Text(stringResource(R.string.unblock_message, address), style = NimbraTextStyle.Subhead.style, color = colors.textSecondary) },
-            containerColor = colors.surfaceRaised,
+            containerColor = colors.surfaceSheet,
         )
     }
 }

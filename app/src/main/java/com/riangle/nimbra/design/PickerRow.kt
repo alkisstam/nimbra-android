@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,10 +60,9 @@ fun <T> PickerRow(
             }
             // Anchored at the row's end, under the value, as iOS's menu opens there.
             Box(Modifier.align(Alignment.BottomEnd).padding(end = 16.dp)) {
-                DropdownMenu(
+                GlassMenu(
                     expanded = open,
                     onDismissRequest = { open = false },
-                    containerColor = colors.surfaceRaised,
                 ) {
                     options.forEach { (option, name) ->
                         val chosen = option == selection

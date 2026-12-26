@@ -1,6 +1,6 @@
 ---
 name: Nimbra for Android
-description: Calm, flat mail surfaces with light kept at the edge.
+description: Calm mail on a softly lit backdrop, with frosted glass for what floats and groups.
 colors:
   accent: "#6E5CF6"
   accent-dark: "#8B7CFF"
@@ -26,6 +26,8 @@ colors:
   surface-hover-dark: "#FFFFFF0D"
   surface-glass: "#17161C06"
   surface-glass-dark: "#FFFFFF09"
+  surface-card: "#FFFFFF99"
+  surface-card-dark: "#FFFFFF12"
   surface-selected: "#6E5CF617"
   surface-selected-dark: "#8B7CFF21"
   border-subtle: "#00000012"
@@ -36,8 +38,8 @@ colors:
   text-primary-dark: "#F5F3EF"
   text-secondary: "#55535E"
   text-secondary-dark: "#B4B2BC"
-  text-tertiary: "#8C8A95"
-  text-tertiary-dark: "#77757F"
+  text-tertiary: "#6B6974"
+  text-tertiary-dark: "#A8A6B0"
   text-faint: "#BCBAC3"
   text-faint-dark: "#4A4955"
   horizon: "#FFFFFF59"
@@ -184,7 +186,7 @@ components:
     rounded: "{rounded.full}"
     size: "62px"
   chip:
-    backgroundColor: "{colors.surface-hover}"
+    backgroundColor: "{colors.surface-card}"
     textColor: "{colors.text-secondary}"
     typography: "{typography.subhead-medium}"
     rounded: "{rounded.full}"
@@ -207,7 +209,7 @@ components:
     backgroundColor: "{colors.surface-selected}"
     rounded: "{rounded.row}"
   group-card:
-    backgroundColor: "{colors.surface-hover}"
+    backgroundColor: "{colors.surface-card}"
     rounded: "{rounded.card}"
   list-row:
     textColor: "{colors.text-primary}"
@@ -215,7 +217,7 @@ components:
     padding: "13px 16px"
     height: "50px"
   search-field:
-    backgroundColor: "{colors.surface-hover}"
+    backgroundColor: "{colors.surface-card}"
     textColor: "{colors.text-primary}"
     typography: "{typography.body}"
     rounded: "{rounded.full}"
@@ -241,11 +243,13 @@ components:
 
 Units: 1px here is 1dp for sizes and 1sp for type. An unsuffixed color is the light side of the default Nimbra theme, and `-dark` is its dark side. Component entries name the light token; the dark side swaps in its pair. The code is the source: `Colors.kt`, `ThemeColors.kt`, `Brand.kt` and `Typography.kt` in `app/src/main/java/com/riangle/nimbra/design/`. The Figma file named in `PRODUCT.md` is where the design starts.
 
+The glass look (backdrop, blur, cards and tertiary text) is Android's own for now: iOS and Figma don't have it yet.
+
 ## Overview
 
 **Creative North Star: "The Quiet Horizon"**
 
-Nimbra is a calm surface with light at its edge. The mail list is flat, ordered and nearly colorless, so the words and the people carry it. Color appears where something needs attention or can be done: an unread dot, a selected chip, a swipe, the button that sends you onward.
+Nimbra is a calm surface with light at its edge. The mail list has no boxes and is nearly colorless, on a backdrop lit faintly by the theme's own gradient, so the words and the people carry it. Color appears where something needs attention or can be done: an unread dot, a selected chip, a swipe, the button that sends you onward.
 
 The light gathers in a few places. A violet to rose gradient marks primary actions and Compose. A soft radial glow sits behind Welcome and sign-in. At Inbox zero the horizon opens: an aurora or daylight, a rising sun or moon, and a serif headline. That is the reward for an empty inbox, and it stays there.
 
@@ -253,8 +257,9 @@ The system rejects dashboard clutter, where stacked cards, badges and banners co
 
 **Key Characteristics:**
 
-- Flat content on one background, separated by space and hairlines.
-- Near-opaque glass for controls that float over content.
+- Rows straight on a softly lit backdrop, separated by space.
+- Blurred glass for controls that float over a list; see-through cards for groups.
+- Open messages on a solid background.
 - Geist for the interface, Instrument Serif for a few arrival moments, Geist Mono for overlines.
 - One accent for state and selection; four more colors with fixed jobs.
 - Six color themes, each with a light and a dark side.
@@ -282,13 +287,17 @@ Labels also take these tints in order: violet, amber, rose, sky, mint. Mono tint
 
 - **List Ground** (`bg-list`): the background of lists and screens. The dark side is a blue-black, not pure black.
 - **App Ground** (`bg-app`): the ground behind the app's columns.
-- **Raised** (`surface-raised`): menus, provider buttons and the base of glass.
-- **Wash** (`surface-hover`): group cards, chips, pills and fields at rest.
+- **Raised** (`surface-raised`): provider buttons and the base of glass.
+- **Card** (`surface-card`): group cards, chips and fields at rest, white at 60% in light and 7% in dark.
+- **Sheet** (`surfaceSheet` in code): sheets, menus and dialogs, the raised surface with 7% of the brand's violet, at 95% opacity. Full-height sheets and pop-up menus are opaque.
+- **Wash** (`surface-hover`): pills, attachments and loading shapes.
 - **Selected Wash** (`surface-selected`): the accent at about 9% in light and 13% in dark.
 - **Hairlines** (`border-subtle`, `border-strong`): subtle for cards, dividers and glass; strong for provider buttons, segmented controls and empty selection circles.
 - **Ink steps** (`text-primary`, `text-secondary`, `text-tertiary`, `text-faint`): sender and subject; supporting text; time and message preview; section overlines, field placeholders and chevrons.
 
 ### Named Rules
+
+**The Readable Glass Rule.** Secondary and tertiary text keep at least 4.5:1 on every ground, in every theme: `NimbraColors` moves them toward the step above until they do, and `GlassColorsTest` checks it.
 
 **The Six Skies Rule.** Read every color from `NimbraTheme.colors`. Nimbra, Mono, One, Nord, JetBrains and Meridian each replace the accents, grounds, text and gradient, so a raw hex value is wrong in at least five of them.
 
@@ -344,9 +353,9 @@ Copy runs in 25 languages. Controls set a minimum size and grow, as tab items do
 
 ## Elevation & Depth
 
-Content is flat and glass floats. Lists, cards and rows sit on one plane, told apart by a wash and a 1px hairline. Only what floats over content gets glass or a shadow.
+Three layers. The **backdrop** (`Modifier.backdrop`) is the page's ground with three still radial glows in the theme's gradient colors, 14% at most in light and 16% in dark. **Cards** are see-through on it, with no blur of their own, so scrolling stays fast. **Glass** (`Modifier.glass`) floats over both.
 
-Glass is not a blur. It is `surface-raised` at 97% opacity, then `surface-glass`, then a 1px `border-subtle` edge.
+Glass over a list is what is under it blurred by 20dp, then `surface-raised` at 72% in light or 80% in dark, then `surface-glass`. Where it can't blur, `surface-raised` is at 94% instead. Glass and cards share their light (`glassLight`): a sheen from above and a 1px edge that catches it.
 
 ### Shadow Vocabulary
 
@@ -358,7 +367,9 @@ Glass is not a blur. It is `surface-raised` at 97% opacity, then `surface-glass`
 
 ### Named Rules
 
-**The Float Rule.** If content does not scroll or sit beneath it, it gets no glass and no shadow. The primary button's glow is the one exception.
+**The Float Rule.** Blur and shadow are for what floats over content. The primary button's glow is the one exception.
+
+**The Web View Rule.** Never put a web view inside a `glassSource`: drawing one blurred crashes Android's renderer. So glass over an open thread, and over a tablet's columns, is the 94% kind.
 
 ## Shapes
 
@@ -401,14 +412,14 @@ Capsules grow from the edge behind a row (72px wide, 6px apart), each with a 20p
 
 ### Cards and Lists
 
-- **Group card** (`GroupCard`): the wash, a subtle hairline and 18px corners. No shadow.
+- **Group card** (`GroupCard`): the card fill, glass's light and 18px corners. No shadow.
 - **List row** (`ListRow`): at least 50px tall, with an accent icon, a Body title, and a value, switch, check or chevron. Every row but the first has a hairline above. Destructive rows use rose for icon and title.
 - **Section header** (`SectionHeader`): a faint overline, read as a heading.
 
 ### Inputs
 
 - **Field row** (`FieldRow`): the label sits inside the field at a shared width (96px plus a 12px gap, growing with font size), so the values in a card line up. The cursor is the accent. Errors appear as a notice row with an alert glyph, not as a red outline.
-- **Search field** (`SearchField`): a 44px capsule on the wash, with a clear button once there is text.
+- **Search field** (`SearchField`): a 44px capsule in the card fill, with a clear button once there is text.
 - **Segmented control and switch:** the system's own, in Nimbra's colors.
 
 ### Navigation
@@ -416,6 +427,7 @@ Capsules grow from the edge behind a row (72px wide, 6px apart), each with a 20p
 - **Top bar** (`ChromeRow`): a 44px row with glass buttons or the account's picture at the sides and a centered title. The title is Headline over an optional overline.
 - **Tab bar** (`TabBar`): a 62px glass capsule at the left with Inbox and Mailboxes, and Compose at the right. Compose is an action, never a tab. The selected tab gets the wash and an accent glyph and name.
 - **Thread action bar** (`ThreadActionBar`): Done, Snooze, Delete, Reply and Forward in one glass capsule that takes the tab bar's place. Each target is 64 by 48px.
+- **Pop-up menu** (`GlassMenu`): Material's menu in the opaque sheet fill, with 22px corners and glass's edge. Never use `DropdownMenu` directly.
 - **Sheets:** Material's bottom sheets, with a glass back or close button and a centered title.
 
 ### Toast
@@ -437,7 +449,7 @@ Most state changes are fades, slides or size changes of 200 to 350ms. Bars retur
 - **Do** read colors from `NimbraTheme.colors` and check changes in light and dark.
 - **Do** use a `NimbraTextStyle` and an existing piece from `design/` before making a new one.
 - **Do** use the kit's glyphs through `Icon(NimbraIcon.Name)`.
-- **Do** keep content flat, with a 1px `border-subtle` hairline and the `surface-hover` wash for groups.
+- **Do** put rows straight on the backdrop, and groups in a `GroupCard`.
 - **Do** put glass on controls that float over content.
 - **Do** keep swipe colors to their jobs: mint Done, amber Snooze, rose delete, sky read state.
 - **Do** animate state changes and respect the system's animation setting.
@@ -448,6 +460,6 @@ Most state changes are fades, slides or size changes of 200 to 350ms. Bars retur
 
 - **Don't** build dashboard clutter: no stacked cards, badges and banners competing with the mail list.
 - **Don't** add loud or playful chrome: no bouncy decoration, mascots or celebratory effects outside Inbox zero.
-- **Don't** put a shadow on a resting card or row.
+- **Don't** put a shadow or a blur on a resting card or row.
 - **Don't** use raw hex values, one-off text sizes or hand-drawn icons.
 - **Don't** make Compose a tab.

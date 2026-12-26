@@ -193,7 +193,7 @@ fun AccountSettingsScreen(model: AppModel, state: AppState, accountId: String, o
             },
             title = { Text(stringResource(R.string.remove_account_title, account.email), style = NimbraTextStyle.Headline.style, color = colors.textPrimary) },
             text = { Text(stringResource(R.string.remove_account_message), style = NimbraTextStyle.Subhead.style, color = colors.textSecondary) },
-            containerColor = colors.surfaceRaised,
+            containerColor = colors.surfaceSheet,
         )
     }
 
@@ -220,7 +220,7 @@ fun AccountSettingsScreen(model: AppModel, state: AppState, accountId: String, o
                     color = colors.textSecondary,
                 )
             },
-            containerColor = colors.surfaceRaised,
+            containerColor = colors.surfaceSheet,
         )
     }
 }

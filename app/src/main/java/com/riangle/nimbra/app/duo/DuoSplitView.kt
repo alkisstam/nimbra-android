@@ -45,6 +45,7 @@ import com.riangle.nimbra.core.Mailbox
 import com.riangle.nimbra.core.ThreadRow
 import com.riangle.nimbra.design.BackPage
 import com.riangle.nimbra.design.GlassIconButton
+import com.riangle.nimbra.design.LocalGlassSource
 import com.riangle.nimbra.design.LocalRowsAreNarrow
 import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTheme
@@ -52,6 +53,9 @@ import com.riangle.nimbra.design.PageStack
 import com.riangle.nimbra.design.TabBar
 import com.riangle.nimbra.design.TabBarItem
 import com.riangle.nimbra.design.TabBarMeasures
+import com.riangle.nimbra.design.backdrop
+import com.riangle.nimbra.design.glassSource
+import com.riangle.nimbra.design.rememberGlassSource
 import com.riangle.nimbra.model.openSettings
 import com.riangle.nimbra.features.inbox.FollowsSelectedThread
 import com.riangle.nimbra.features.inbox.InboxScreen
@@ -184,7 +188,7 @@ fun DuoSplitView(model: AppModel, state: AppState, window: WindowShape) {
     }
     val bottomInset = TabBarMeasures.height + TabBarMeasures.bottomGap + 16.dp
 
-    Box(Modifier.fillMaxSize().background(colors.bgList)) {
+    Box(Modifier.fillMaxSize().backdrop()) {
         if (isInboxZero) {
             InboxZeroView(state.zeroLook, layout = if (posture == DuoPosture.Landscape) InboxZeroLayout.DuoLandscape(listWidth.value) else InboxZeroLayout.DuoPortrait)
         }
@@ -199,36 +203,42 @@ fun DuoSplitView(model: AppModel, state: AppState, window: WindowShape) {
         } else {
             Row(Modifier.fillMaxSize()) {
                 Box(Modifier.width(listWidth).fillMaxHeight()) {
-                    ListSide(model, state, tab, selection, swipes, bottomInset, isInboxZero, isNarrow = posture == DuoPosture.Portrait,
-                        onSelect = { selection = it },
-                        onMailbox = { key ->
-                            mailbox = key
-                            pushed = null
-                        },
-                        onSearch = { searching = true },
-                    )
-                    Toasts(model, state, Modifier.align(Alignment.BottomCenter), above = TabBarMeasures.height + TabBarMeasures.bottomGap + 12.dp)
-                    // Selecting in the Inbox: the selection's actions take the tab bar's place.
-                    val selectingInbox = tab == AppTab.Inbox && state.isSelecting(state.inboxKey)
-                    SlidingBar(!selectingInbox, Modifier.align(Alignment.BottomCenter)) {
-                        TabBar(
-                            items = AppTab.entries.map { TabBarItem(it.icon, stringResource(it.title)) },
-                            selected = tab.ordinal,
-                            onSelect = { tab = AppTab.entries[it] },
-                            composeLabel = stringResource(R.string.compose),
-                            onCompose = { model.startCompose() },
-                            modifier = Modifier.navigationBarsPadding().padding(bottom = TabBarMeasures.bottomGap),
+                    val glass = rememberGlassSource()
+                    // At Inbox zero the sky is behind both sides, so there is nothing here to blur.
+                    Box(if (isInboxZero) Modifier else Modifier.fillMaxSize().glassSource(glass).backdrop()) {
+                        ListSide(model, state, tab, selection, swipes, bottomInset, isInboxZero, isNarrow = posture == DuoPosture.Portrait,
+                            onSelect = { selection = it },
+                            onMailbox = { key ->
+                                mailbox = key
+                                pushed = null
+                            },
+                            onSearch = { searching = true },
                         )
                     }
-                    SlidingBar(selectingInbox, Modifier.align(Alignment.BottomCenter)) {
-                        SelectionActionBar(
-                            state = state,
-                            selecting = swipes.selecting,
-                            isCompact = posture == DuoPosture.Portrait,
-                            modifier = Modifier
-                                .navigationBarsPadding()
-                                .padding(start = 8.dp, end = 8.dp, bottom = TabBarMeasures.bottomGap + (TabBarMeasures.height - SelectionActionBarHeight) / 2),
-                        )
+                    CompositionLocalProvider(LocalGlassSource provides glass.takeUnless { isInboxZero }) {
+                        Toasts(model, state, Modifier.align(Alignment.BottomCenter), above = TabBarMeasures.height + TabBarMeasures.bottomGap + 12.dp)
+                        // Selecting in the Inbox: the selection's actions take the tab bar's place.
+                        val selectingInbox = tab == AppTab.Inbox && state.isSelecting(state.inboxKey)
+                        SlidingBar(!selectingInbox, Modifier.align(Alignment.BottomCenter)) {
+                            TabBar(
+                                items = AppTab.entries.map { TabBarItem(it.icon, stringResource(it.title)) },
+                                selected = tab.ordinal,
+                                onSelect = { tab = AppTab.entries[it] },
+                                composeLabel = stringResource(R.string.compose),
+                                onCompose = { model.startCompose() },
+                                modifier = Modifier.navigationBarsPadding().padding(bottom = TabBarMeasures.bottomGap),
+                            )
+                        }
+                        SlidingBar(selectingInbox, Modifier.align(Alignment.BottomCenter)) {
+                            SelectionActionBar(
+                                state = state,
+                                selecting = swipes.selecting,
+                                isCompact = posture == DuoPosture.Portrait,
+                                modifier = Modifier
+                                    .navigationBarsPadding()
+                                    .padding(start = 8.dp, end = 8.dp, bottom = TabBarMeasures.bottomGap + (TabBarMeasures.height - SelectionActionBarHeight) / 2),
+                            )
+                        }
                     }
                 }
                 // The line between the list and the thread (Figma: Divider, border/subtle),
@@ -249,7 +259,7 @@ fun DuoSplitView(model: AppModel, state: AppState, window: WindowShape) {
         // Search over the whole screen, a found thread over it.
         AnimatedVisibility(searching, enter = fadeIn(), exit = fadeOut()) {
             BackPage(enabled = searching, onBack = { searching = false }) {
-                Box(Modifier.fillMaxSize().background(colors.bgList)) {
+                Box(Modifier.fillMaxSize().backdrop()) {
                     SearchScreen(model, state, onOpen = { searchThread = it }, onBack = { searching = false })
                     AnimatedContent(searchThread, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "found thread") { found ->
                         if (found == null) return@AnimatedContent
@@ -392,8 +402,8 @@ private fun Detail(
                 onBack = { onSelect(null) },
             )
         }
-        // Nothing open: the list's background, or Inbox zero's sky behind it.
-        else -> Box(Modifier.fillMaxSize().then(if (isInboxZero) Modifier else Modifier.background(colors.bgList)))
+        // Nothing open: the backdrop, or Inbox zero's sky, behind it.
+        else -> Unit
     }
 }
 

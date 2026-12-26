@@ -218,8 +218,11 @@ class SettingsTest {
     // Theme colors (iOS: ThemeColors.swift)
 
     @Test fun nimbraIsTheFigmaVariablesAndAnotherThemeFollowsItsValues() {
-        assertEquals(NimbraColors.Dark, NimbraColors.of(ThemeColors.Nimbra, dark = true))
-        assertEquals(NimbraColors.Light, NimbraColors.of(ThemeColors.Nimbra, dark = false))
+        // All but tertiary text, which is made readable on the backdrop (GlassColorsTest).
+        val dark = NimbraColors.of(ThemeColors.Nimbra, dark = true)
+        assertEquals(NimbraColors.Dark.copy(textTertiary = dark.textTertiary), dark)
+        val light = NimbraColors.of(ThemeColors.Nimbra, dark = false)
+        assertEquals(NimbraColors.Light.copy(textTertiary = light.textTertiary), light)
 
         val nord = NimbraColors.of(ThemeColors.Nord, dark = true)
         assertEquals(0xFF88C0D0.toInt(), nord.accent.toArgbInt())

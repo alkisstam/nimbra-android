@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +30,7 @@ import com.riangle.nimbra.R
 import com.riangle.nimbra.core.Account
 import com.riangle.nimbra.design.AccountAvatar
 import com.riangle.nimbra.design.AccountColorDot
+import com.riangle.nimbra.design.GlassMenu
 import com.riangle.nimbra.design.GroupCard
 import com.riangle.nimbra.design.GroupFootnote
 import com.riangle.nimbra.design.Icon
@@ -253,7 +253,7 @@ private fun SendFromRow(accounts: List<Account>, onPick: (String) -> Unit) {
             Icon(NimbraIcon.UpDown, size = 16.dp, tint = colors.textFaint)
         }
         Box(Modifier.align(Alignment.BottomEnd).padding(end = 16.dp)) {
-            DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = colors.surfaceRaised) {
+            GlassMenu(expanded = open, onDismissRequest = { open = false }) {
                 for (account in accounts) {
                     val chosen = account.id == current.id
                     DropdownMenuItem(

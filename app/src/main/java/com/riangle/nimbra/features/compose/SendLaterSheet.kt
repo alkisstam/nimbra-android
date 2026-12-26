@@ -75,7 +75,7 @@ fun SendLaterSheet(subject: String, times: List<SendLaterTime>, onDismiss: () ->
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheet,
-        containerColor = colors.surfaceRaised,
+        containerColor = colors.surfaceSheet,
         contentColor = colors.textPrimary,
         scrimColor = colors.scrim,
     ) {
@@ -167,7 +167,7 @@ private fun DateAndTime(schedule: (Long) -> Unit) {
             headline = null,
             showModeToggle = false,
             colors = DatePickerDefaults.colors(
-                containerColor = colors.surfaceRaised.copy(alpha = 0f),
+                containerColor = colors.surfaceSheet.copy(alpha = 0f),
                 weekdayContentColor = colors.textTertiary,
                 navigationContentColor = colors.textPrimary,
                 yearContentColor = colors.textPrimary,

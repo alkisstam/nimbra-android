@@ -36,7 +36,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -100,6 +99,7 @@ import com.riangle.nimbra.core.Person
 import com.riangle.nimbra.core.SignatureInfo
 import com.riangle.nimbra.design.Brand
 import com.riangle.nimbra.design.GlassIconButton
+import com.riangle.nimbra.design.GlassMenu
 import com.riangle.nimbra.design.Icon
 import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTextStyle
@@ -681,7 +681,7 @@ private fun SignatureAnchor(
             .offset(x = spot.left.dp, y = top)
             .size(width = maxOf(spot.width, 1f).dp, height = maxOf(spot.height, 1f).dp),
     ) {
-        DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        GlassMenu(expanded = expanded, onDismissRequest = onDismiss) {
             val unnamed = stringResource(R.string.signature)
             for (signature in signatures) {
                 CheckedItem(signature.name.ifEmpty { unnamed }, checked = signature.id == selected) { pick(signature) }
@@ -710,7 +710,7 @@ private fun SaveDraftDialog(save: () -> Unit, delete: () -> Unit, keepWriting: (
     val colors = NimbraTheme.colors
     AlertDialog(
         onDismissRequest = keepWriting,
-        containerColor = colors.surfaceRaised,
+        containerColor = colors.surfaceSheet,
         titleContentColor = colors.textPrimary,
         title = { Text(stringResource(R.string.save_this_draft), style = NimbraTextStyle.Headline.style) },
         // As iOS's action sheet: Save draft, Delete draft, then Keep writing, one under another.
@@ -750,7 +750,7 @@ internal fun LinkDialog(
     val focus = remember { FocusRequester() }
     AlertDialog(
         onDismissRequest = cancel,
-        containerColor = colors.surfaceRaised,
+        containerColor = colors.surfaceSheet,
         titleContentColor = colors.textPrimary,
         textContentColor = colors.textSecondary,
         title = { Text(title, style = NimbraTextStyle.Headline.style) },

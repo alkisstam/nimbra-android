@@ -289,7 +289,7 @@ private fun FanTile(
             .dropShadow(shape, Shadow(radius = 28.dp, color = Color.Black.copy(alpha = 0.22f), offset = DpOffset(0.dp, 8.dp)))
             .clip(shape)
             .background(colors.surfaceRaised)
-            .then(if (fill != null) Modifier.background(fill) else Modifier.background(colors.surfaceHover))
+            .then(if (fill != null) Modifier.background(fill) else Modifier.background(colors.surfaceCard))
             .border(1.dp, colors.borderSubtle, shape),
         contentAlignment = Alignment.Center,
     ) {
@@ -326,7 +326,7 @@ private fun ProviderCard(
             }
             .fillMaxWidth()
             .clip(shape)
-            .background(colors.surfaceHover)
+            .background(colors.surfaceCard)
             .border(1.dp, colors.borderSubtle, shape)
             .clickable(interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) {}

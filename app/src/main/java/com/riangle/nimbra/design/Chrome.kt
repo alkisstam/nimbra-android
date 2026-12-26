@@ -1,17 +1,12 @@
 package com.riangle.nimbra.design
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -33,23 +28,6 @@ object FloatingChrome {
     /** Between the title and the buttons beside it. */
     val titleGap = 12.dp
 }
-
-/**
- * The app's stand-in for Liquid Glass: a translucent raised surface with the kit's hairline,
- * over what scrolls under it. Floating bars and round buttons wear it.
- */
-@Composable
-fun Modifier.glass(shape: Shape = CircleShape): Modifier {
-    val colors = NimbraTheme.colors
-    return this
-        .clip(shape)
-        .background(colors.surfaceRaised.copy(alpha = GlassOpacity), shape)
-        .background(colors.surfaceGlass, shape)
-        .border(1.dp, colors.borderSubtle, shape)
-}
-
-/** How much of what is under the glass is hidden. */
-private const val GlassOpacity = 0.97f
 
 /**
  * A kit glyph on a 44 dp glass circle: the top bar's buttons (Search, More, Appearance, a

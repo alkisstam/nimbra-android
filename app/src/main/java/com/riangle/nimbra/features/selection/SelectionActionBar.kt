@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +27,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.riangle.nimbra.R
 import com.riangle.nimbra.core.ThreadAction
+import com.riangle.nimbra.design.GlassMenu
 import com.riangle.nimbra.design.Icon
 import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.design.NimbraTextStyle
@@ -105,7 +105,7 @@ private fun More(options: BulkOptions, picked: List<ThreadKey>, selecting: ListS
     var open by remember { mutableStateOf(false) }
     Box {
         Action(NimbraIcon.More, stringResource(R.string.more), width, enabled) { open = true }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = colors.surfaceRaised) {
+        GlassMenu(expanded = open, onDismissRequest = { open = false }) {
             if (options.canLabel) {
                 MenuItem(stringResource(R.string.row_label)) {
                     open = false

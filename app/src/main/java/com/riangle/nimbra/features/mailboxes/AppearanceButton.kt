@@ -1,7 +1,6 @@
 package com.riangle.nimbra.features.mailboxes
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,6 +12,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import com.riangle.nimbra.R
 import com.riangle.nimbra.design.GlassIconButton
+import com.riangle.nimbra.design.GlassMenu
 import com.riangle.nimbra.design.NimbraIcon
 import com.riangle.nimbra.features.inbox.CheckedItem
 import com.riangle.nimbra.model.Appearance
@@ -33,7 +33,7 @@ fun AppearanceButton(appearance: Appearance, onAppearance: (Appearance) -> Unit)
             onClick = { open = true },
             modifier = Modifier.semantics { stateDescription = current },
         )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        GlassMenu(expanded = open, onDismissRequest = { open = false }) {
             for (choice in Appearance.entries) {
                 CheckedItem(stringResource(choice.label()), checked = choice == appearance) {
                     open = false

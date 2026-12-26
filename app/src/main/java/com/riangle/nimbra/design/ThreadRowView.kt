@@ -145,7 +145,6 @@ fun ThreadRowView(
                     drawRect(stripe, size = Size(AccountStripeWidth.toPx(), size.height))
                 },
             )
-            .background(colors.bgList)
             .padding(horizontal = inset)
             // The phone's rows keep their square press.
             .then(

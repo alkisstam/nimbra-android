@@ -24,7 +24,7 @@ fun DeleteForeverDialog(
     val colors = NimbraTheme.colors
     AlertDialog(
         onDismissRequest = dismiss,
-        containerColor = colors.surfaceRaised,
+        containerColor = colors.surfaceSheet,
         titleContentColor = colors.textPrimary,
         textContentColor = colors.textSecondary,
         title = { Text(title, style = NimbraTextStyle.Headline.style) },
@@ -55,7 +55,7 @@ fun FullAccessDialog(grant: () -> Unit, dismiss: () -> Unit) {
     val colors = NimbraTheme.colors
     AlertDialog(
         onDismissRequest = dismiss,
-        containerColor = colors.surfaceRaised,
+        containerColor = colors.surfaceSheet,
         titleContentColor = colors.textPrimary,
         textContentColor = colors.textSecondary,
         title = { Text(stringResource(R.string.one_more_permission), style = NimbraTextStyle.Headline.style) },

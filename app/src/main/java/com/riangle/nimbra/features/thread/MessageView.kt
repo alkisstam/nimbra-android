@@ -323,7 +323,7 @@ private fun Header(
             Text(
                 MailDate.sent(message.timestampMs),
                 style = NimbraTextStyle.Footnote.style,
-                color = if (isOpen) colors.textTertiary else colors.textFaint,
+                color = colors.textTertiary,
                 maxLines = 1,
             )
             if (toggle != null) FoldMark(isOpen)

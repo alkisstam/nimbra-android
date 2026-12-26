@@ -81,7 +81,7 @@ fun SnoozeDatePicker(functions: EngineFunctions, kept: SnoozeKept, snooze: (Long
             headline = null,
             showModeToggle = false,
             colors = DatePickerDefaults.colors(
-                containerColor = colors.surfaceRaised.copy(alpha = 0f),
+                containerColor = colors.surfaceSheet.copy(alpha = 0f),
                 weekdayContentColor = colors.textTertiary,
                 navigationContentColor = colors.textPrimary,
                 yearContentColor = colors.textPrimary,

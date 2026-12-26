@@ -365,6 +365,6 @@ private fun DeleteDialog(signature: SignatureInfo, cancel: () -> Unit, delete: (
         },
         title = { Text(stringResource(R.string.delete_signature_title, signature.name), style = NimbraTextStyle.Headline.style, color = colors.textPrimary) },
         text = { Text(stringResource(R.string.delete_signature_message), style = NimbraTextStyle.Subhead.style, color = colors.textSecondary) },
-        containerColor = colors.surfaceRaised,
+        containerColor = colors.surfaceSheet,
     )
 }

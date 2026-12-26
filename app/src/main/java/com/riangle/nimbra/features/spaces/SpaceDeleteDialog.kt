@@ -18,7 +18,7 @@ fun SpaceDeleteDialog(name: String, first: String, onConfirm: () -> Unit, onDism
     val colors = NimbraTheme.colors
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = colors.surfaceRaised,
+        containerColor = colors.surfaceSheet,
         titleContentColor = colors.textPrimary,
         textContentColor = colors.textSecondary,
         title = { Text(stringResource(R.string.spaces_delete_title, name), style = NimbraTextStyle.Headline.style) },
