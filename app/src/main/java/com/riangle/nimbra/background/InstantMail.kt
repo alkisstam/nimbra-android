@@ -18,6 +18,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.riangle.nimbra.R
 import com.riangle.nimbra.core.AccountKind
+import com.riangle.nimbra.core.ChangeWatch
 import com.riangle.nimbra.core.WatchOutcome
 import com.riangle.nimbra.engine.EngineHost
 import com.riangle.nimbra.engine.MailError
@@ -80,7 +81,7 @@ internal suspend fun stayInstant(host: EngineHost, inFront: Flow<Boolean>, netwo
         val accounts = instantAccounts(host)
         if (accounts.isEmpty()) return@transformLatest emit(Unit)
         coroutineScope {
-            for (account in accounts) launch { hearChanges(host, account, changed) }
+            for (account in accounts) launch { hearChanges(host, account, network, changed) }
             launch {
                 // The wait the app left may still hear a change that nobody then takes.
                 delay(FRONT_LETS_GO_MS)
@@ -100,12 +101,8 @@ private suspend fun instantAccounts(host: EngineHost): List<String> = try {
     emptyList()
 }
 
-private suspend fun hearChanges(host: EngineHost, account: String, changed: SendChannel<Unit>) {
-    val watch = try {
-        host.call { it.watch(account) }
-    } catch (_: MailError) {
-        return
-    }
+private suspend fun hearChanges(host: EngineHost, account: String, network: NetworkPath, changed: SendChannel<Unit>) {
+    val watch = openWatch(host, account, network, changed)
     while (true) {
         // Short waits: one under way cannot be interrupted, and the app opening waits for it.
         when (host.call { watch.wait(WAIT_SECONDS) }) {
@@ -115,6 +112,26 @@ private suspend fun hearChanges(host: EngineHost, account: String, changed: Send
         }
     }
 }
+
+/** The account's live connection, tried until it opens; opened late, what came meanwhile is found. */
+private suspend fun openWatch(host: EngineHost, account: String, network: NetworkPath, changed: SendChannel<Unit>): ChangeWatch {
+    var tries = 0
+    while (true) {
+        try {
+            val watch = host.call { it.watch(account) }
+            if (tries > 0) changed.trySend(Unit)
+            return watch
+        } catch (_: MailError) {
+            // Offline, or the server did not answer: again below.
+        }
+        network.available()
+        delay(openWaits[minOf(tries, openWaits.size - 1)])
+        tries += 1
+    }
+}
+
+/** The waits before each try to open a connection again: soon at first, then as seldom as the periodic check, for the battery. */
+private val openWaits = listOf(5_000L, 30_000L, 60_000L, 300_000L, 900_000L)
 
 private const val WAIT_SECONDS = 10u
 
