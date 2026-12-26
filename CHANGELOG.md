@@ -5,6 +5,7 @@ What changes in the Android app. The format follows [Keep a Changelog](https://k
 ## [Unreleased]
 
 ### New
+- **Save an attachment.** Touch and hold a file under a message and choose Save: a copy goes to your phone's Downloads.
 - **Swipe between conversations.** In an open conversation, swipe left for the next one and right for the previous, in the order of the list you opened it from: the Inbox, a mailbox or Search, on phones, foldables and tablets. One you only peek at stays unread, and mail you have zoomed in on still pans under your finger until its edge.
 - **See where Back goes before you let go.** Drag back and the page shrinks under your finger with the one behind it in view: conversations, mailboxes, Search, Settings, adding an account and a new message, on phones, foldables and tablets. The page answers the first of the drag most, as Android's own do. Let go early and it eases back.
 - **Spaces.** Group your accounts into Spaces, such as Work and Personal, and see one at a time, as on the Mac. The switcher at the bottom of Mailboxes (and of the sidebar on a tablet) shows each Space with a dot when it has unread mail; tap one to switch, or swipe sideways on Mailboxes. Each Space has its own All inboxes, accounts, search and From menu, and opens where you left it. Touch and hold a Space to rename it, change its icon and color, mute its notifications or delete it. Settings › Spaces puts them in order, and an account's page moves it to another Space. Spaces made on the Mac come along in a settings backup (core 0.1.103).

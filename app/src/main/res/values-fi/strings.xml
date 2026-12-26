@@ -37,4 +37,6 @@
     <string name="sign_in_microsoft_not_set_up">Microsoftilla kirjautumista ei ole määritetty tähän Nimbran versioon.</string>
     <string name="sign_in_page_failed">Kirjautumissivua ei voitu avata. Yritä uudelleen.</string>
     <string name="still_opening">Nimbra avautuu vielä. Yritä uudelleen.</string>
+    <string name="saved_to_downloads">Tallennettu Lataukset-kansioon.</string>
+    <string name="file_not_saved">Tiedostoa ei voitu tallentaa.</string>
 </resources>

@@ -37,4 +37,6 @@
     <string name="sign_in_microsoft_not_set_up">Conectarea cu Microsoft nu este configurată în această versiune Nimbra.</string>
     <string name="sign_in_page_failed">Pagina de conectare nu s-a putut deschide. Încercați din nou.</string>
     <string name="still_opening">Nimbra încă se deschide. Încercați din nou.</string>
+    <string name="saved_to_downloads">Salvat în Descărcări.</string>
+    <string name="file_not_saved">Fișierul nu a putut fi salvat.</string>
 </resources>

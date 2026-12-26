@@ -37,4 +37,6 @@
     <string name="sign_in_microsoft_not_set_up">此版本的 Nimbra 未设置通过 Microsoft 登录。</string>
     <string name="sign_in_page_failed">无法打开登录页面。请重试。</string>
     <string name="still_opening">Nimbra 仍在打开。请重试。</string>
+    <string name="saved_to_downloads">已保存到“下载”。</string>
+    <string name="file_not_saved">无法保存该文件。</string>
 </resources>

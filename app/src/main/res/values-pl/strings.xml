@@ -37,4 +37,6 @@
     <string name="sign_in_microsoft_not_set_up">Logowanie przez Microsoft nie jest skonfigurowane w tej wersji Nimbry.</string>
     <string name="sign_in_page_failed">Nie udało się otworzyć strony logowania. Spróbuj ponownie.</string>
     <string name="still_opening">Nimbra wciąż się otwiera. Spróbuj ponownie.</string>
+    <string name="saved_to_downloads">Zapisano w folderze Pobrane.</string>
+    <string name="file_not_saved">Nie udało się zapisać pliku.</string>
 </resources>

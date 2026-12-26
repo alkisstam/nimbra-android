@@ -48,14 +48,14 @@ val AttachmentInfo.kind: String
 
 /**
  * A file under a message: its tile, name, kind and size (iOS: AttachmentChip). Tapping it
- * downloads it into a protected file and opens it in another app; holding it offers Open and
- * Share. A calendar invitation (.ics) opens Add to Calendar instead, the calendar app's new
- * event filled from it (desktop #428), and keeps Open and Share in its menu. [downloading]
+ * downloads it into a protected file and opens it in another app; holding it offers Open, Save
+ * (to Downloads) and Share. A calendar invitation (.ics) opens Add to Calendar instead, the calendar app's new
+ * event filled from it (desktop #428), and keeps the others in its menu. [downloading]
  * shows the tile's spinner while it comes.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun AttachmentChip(attachment: AttachmentInfo, downloading: Boolean, open: () -> Unit, share: () -> Unit, addToCalendar: () -> Unit) {
+fun AttachmentChip(attachment: AttachmentInfo, downloading: Boolean, open: () -> Unit, save: () -> Unit, share: () -> Unit, addToCalendar: () -> Unit) {
     val colors = NimbraTheme.colors
     val context = LocalContext.current
     val shape = RoundedCornerShape(14.dp)
@@ -117,6 +117,14 @@ fun AttachmentChip(attachment: AttachmentInfo, downloading: Boolean, open: () ->
                 onClick = {
                     menu = false
                     open()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.save), style = NimbraTextStyle.Body.style) },
+                leadingIcon = { Icon(NimbraIcon.Download, size = 18.dp) },
+                onClick = {
+                    menu = false
+                    save()
                 },
             )
             DropdownMenuItem(

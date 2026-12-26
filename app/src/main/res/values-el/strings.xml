@@ -37,4 +37,6 @@
     <string name="sign_in_microsoft_not_set_up">Η σύνδεση με Microsoft δεν έχει ρυθμιστεί σε αυτή την έκδοση του Nimbra.</string>
     <string name="sign_in_page_failed">Δεν ήταν δυνατό να ανοίξει η σελίδα σύνδεσης. Δοκιμάστε ξανά.</string>
     <string name="still_opening">Το Nimbra ανοίγει ακόμη. Δοκιμάστε ξανά.</string>
+    <string name="saved_to_downloads">Αποθηκεύτηκε στις Λήψεις.</string>
+    <string name="file_not_saved">Δεν ήταν δυνατή η αποθήκευση του αρχείου.</string>
 </resources>

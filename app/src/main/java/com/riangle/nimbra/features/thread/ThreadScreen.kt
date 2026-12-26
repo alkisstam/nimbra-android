@@ -4,9 +4,11 @@ import com.riangle.nimbra.model.labelColor
 import com.riangle.nimbra.design.engineColor
 import android.content.ActivityNotFoundException
 import android.content.ClipData
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.provider.CalendarContract
+import android.provider.MediaStore
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -135,6 +137,7 @@ import com.riangle.nimbra.model.switchView
 import com.riangle.nimbra.model.toggleStar
 import com.riangle.nimbra.model.trash
 import java.io.File
+import java.io.FileNotFoundException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -320,6 +323,7 @@ fun ThreadScreen(
                     },
                     follow = ::follow,
                     openFile = { attachment -> file(attachment) { openFile(context, it, attachment.mime) } },
+                    saveFile = { attachment -> file(attachment) { scope.launch { saveFile(context, it) } } },
                     shareFile = { attachment -> file(attachment) { shareFile(context, it, attachment.mime) } },
                     // A calendar invitation: the calendar app's new event, filled from it; a file
                     // with no event in it opens as any other.
@@ -525,6 +529,7 @@ private fun Messages(
     setOpen: (MailMessage, Boolean) -> Unit,
     follow: (String) -> Unit,
     openFile: (AttachmentInfo) -> Unit,
+    saveFile: (AttachmentInfo) -> Unit,
     shareFile: (AttachmentInfo) -> Unit,
     addToCalendar: (AttachmentInfo) -> Unit,
 ) {
@@ -567,6 +572,7 @@ private fun Messages(
             loadImages = { model.allowImages(it) },
             alwaysLoad = { source, message -> model.alwaysLoadImages(source, message) },
             openFile = openFile,
+            saveFile = saveFile,
             shareFile = shareFile,
             addToCalendar = addToCalendar,
             isOwn = { model.state.value.isOwnAddress(it) },
@@ -783,6 +789,30 @@ private fun addToCalendar(context: Context, invite: CalendarInvite): Boolean {
     } catch (none: ActivityNotFoundException) {
         false
     }
+}
+
+/**
+ * Saves a copy of a downloaded attachment to the phone's Downloads and says how it went. Its type
+ * is left to Android, which reads it from the name: a wrong one from the mail would add a second extension.
+ */
+private suspend fun saveFile(context: Context, file: File) {
+    val resolver = context.contentResolver
+    val saved = withContext(Dispatchers.IO) {
+        var uri: Uri? = null
+        try {
+            val name = ContentValues().apply { put(MediaStore.Downloads.DISPLAY_NAME, file.name) }
+            uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, name) ?: throw FileNotFoundException(file.name)
+            val out = resolver.openOutputStream(uri) ?: throw FileNotFoundException(file.name)
+            out.use { to -> file.inputStream().use { it.copyTo(to) } }
+            true
+        } catch (_: Exception) {
+            // Nothing half written stays in Downloads.
+            uri?.let { resolver.delete(it, null, null) }
+            false
+        }
+    }
+    val words = if (saved) R.string.saved_to_downloads else R.string.file_not_saved
+    android.widget.Toast.makeText(context, words, android.widget.Toast.LENGTH_SHORT).show()
 }
 
 /** Shares a downloaded attachment through the system's share sheet. */

@@ -37,6 +37,7 @@ enum class NimbraIcon(@DrawableRes val drawable: Int) {
     Crescent(R.drawable.ic_crescent),
     Done(R.drawable.ic_done),
     Down(R.drawable.ic_down),
+    Download(R.drawable.ic_download),
     Draft(R.drawable.ic_draft),
     Eye(R.drawable.ic_eye),
     File(R.drawable.ic_file),

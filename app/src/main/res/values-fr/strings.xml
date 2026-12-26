@@ -37,4 +37,6 @@
     <string name="sign_in_microsoft_not_set_up">La connexion avec Microsoft n’est pas configurée dans cette version de Nimbra.</string>
     <string name="sign_in_page_failed">La page de connexion n’a pas pu s’ouvrir. Réessayez.</string>
     <string name="still_opening">Nimbra est encore en cours d’ouverture. Réessayez.</string>
+    <string name="saved_to_downloads">Enregistré dans Téléchargements.</string>
+    <string name="file_not_saved">Le fichier n’a pas pu être enregistré.</string>
 </resources>

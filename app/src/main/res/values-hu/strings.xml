@@ -37,4 +37,6 @@
     <string name="sign_in_microsoft_not_set_up">A Microsoft-bejelentkezés nincs beállítva a Nimbra ezen buildjében.</string>
     <string name="sign_in_page_failed">A bejelentkezési oldalt nem sikerült megnyitni. Próbálja újra.</string>
     <string name="still_opening">A Nimbra még nyílik. Próbálja újra.</string>
+    <string name="saved_to_downloads">Mentve a Letöltések mappába.</string>
+    <string name="file_not_saved">A fájlt nem sikerült menteni.</string>
 </resources>

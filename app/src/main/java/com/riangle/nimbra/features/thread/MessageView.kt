@@ -88,13 +88,14 @@ data class MessageReading(
     val readerImagesSetting: Boolean = true,
 )
 
-/** What a message's parts do: fetch an image, follow a link, load images, open or share a file. */
+/** What a message's parts do: fetch an image, follow a link, load images, open, save or share a file. */
 class MessageActions(
     val fetch: suspend (String) -> ByteArray?,
     val open: (String) -> Unit,
     val loadImages: (MailMessage) -> Unit,
     val alwaysLoad: (ImagesSource, MailMessage) -> Unit,
     val openFile: (AttachmentInfo) -> Unit,
+    val saveFile: (AttachmentInfo) -> Unit,
     val shareFile: (AttachmentInfo) -> Unit,
     /** A calendar invitation's Add to Calendar. */
     val addToCalendar: (AttachmentInfo) -> Unit,
@@ -230,6 +231,7 @@ private fun BodyParts(message: MailMessage, reading: MessageReading, actions: Me
             attachment = file,
             downloading = file.attachmentId in downloading,
             open = { actions.openFile(file) },
+            save = { actions.saveFile(file) },
             share = { actions.shareFile(file) },
             addToCalendar = { actions.addToCalendar(file) },
         )

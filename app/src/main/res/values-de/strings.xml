@@ -37,4 +37,6 @@
     <string name="sign_in_microsoft_not_set_up">Die Anmeldung mit Microsoft ist in diesem Build von Nimbra nicht eingerichtet.</string>
     <string name="sign_in_page_failed">Die Anmeldeseite konnte nicht geöffnet werden. Versuch es noch einmal.</string>
     <string name="still_opening">Nimbra wird noch geöffnet. Versuch es noch einmal.</string>
+    <string name="saved_to_downloads">In Downloads gespeichert.</string>
+    <string name="file_not_saved">Die Datei konnte nicht gespeichert werden.</string>
 </resources>

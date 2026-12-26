@@ -37,4 +37,6 @@
     <string name="sign_in_microsoft_not_set_up">このビルドのNimbraでは、Microsoftでのサインインが設定されていません。</string>
     <string name="sign_in_page_failed">サインインページを開けませんでした。もう一度お試しください。</string>
     <string name="still_opening">Nimbraはまだ起動中です。もう一度お試しください。</string>
+    <string name="saved_to_downloads">「ダウンロード」に保存しました。</string>
+    <string name="file_not_saved">ファイルを保存できませんでした。</string>
 </resources>
