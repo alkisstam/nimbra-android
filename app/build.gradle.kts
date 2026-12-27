@@ -72,6 +72,8 @@ android {
             buildConfigField("String", "POSTHOG_KEY", "\"\"")
         }
         release {
+            // The debug key, so it updates a debug install in place. A store release needs its own key.
+            signingConfig = signingConfigs.getByName("debug")
             buildConfigField("String", "POSTHOG_KEY", "\"${posthogKey()}\"")
             isMinifyEnabled = true
             isShrinkResources = true
