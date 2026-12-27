@@ -57,6 +57,7 @@ What changes in the Android app. The format follows [Keep a Changelog](https://k
 - **Notifications for mail filed in your folders stay until you read it.** With Notify about set to All folders, a notification for new mail a filter files in your own folders and labels went away as soon as the inbox was checked, while the mail was still unread. It now stays until the mail is read, deleted, or moved to Trash or Spam.
 
 ### Changed
+- **Mail grouped by date.** The Inbox and every mailbox list mail under Today, Yesterday, Last week (the seven days before today, without yesterday) and then each month, with its year when it is not this one. Snoozed and Reminders still go by when mail comes back.
 - **Motion throughout.** Pages slide in over the one you came from and back out the way they came, the tab bar's highlight slides between tabs, a list's first rows come in one after another, and buttons give a little under your finger. Bars, notices, menus and messages now share the same speeds. With animations off in Android's settings, everything changes at once.
 - **A glass look.** Lists sit on a soft backdrop lit by your color theme, bars and buttons over a list blur what passes under them, and cards, chips and fields are see-through. It works in all six themes, light and dark. Open messages keep their solid background, and times and previews are easier to read.
 - **Nimbra needs Android 14 or newer.** Phones on Android 10 to 13 can no longer install it or get its updates.

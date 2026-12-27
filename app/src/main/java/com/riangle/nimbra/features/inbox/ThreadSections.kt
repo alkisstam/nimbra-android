@@ -1,6 +1,5 @@
 package com.riangle.nimbra.features.inbox
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
@@ -29,21 +28,22 @@ import com.riangle.nimbra.design.engineColor
 import com.riangle.nimbra.features.mailboxes.RowMenuItem
 import com.riangle.nimbra.features.mailboxes.ThreadRowMenu
 import com.riangle.nimbra.features.selection.RowSelecting
+import com.riangle.nimbra.model.MailDate
 import com.riangle.nimbra.model.ThreadGroup
 import com.riangle.nimbra.model.ThreadKey
 
 /**
- * Threads under their overlines (TODAY and EARLIER in an inbox, and as [groups] has them in
- * the other mailboxes), each row opening its thread. With [starred] (the Inbox with Starred
- * first), those under STARRED above the groups, which go under EVERYTHING ELSE. [labels]
- * names a row's own labels ([labelColors] gives a label's colour by its name and account),
- * [pill] and [time] are what a list puts on its rows instead. With
- * [swipes], each row swipes as chosen in Settings, as [mailbox] has it ([Swipes.buttons]);
- * [menu], a mailbox's list's, is each row's long-press menu. Both are TalkBack's actions on
- * the row too. [accountOf] says which account a row's thread is in. [inDrafts] shows only
- * what drafts say, without their quotes. [ownCopies]: Sent or Drafts, whose rows show the
- * user's own picture. [listsEveryAccount]: the rows are of several accounts (All inboxes, an
- * every-account mailbox), so with Account colors on each wears its account's colour.
+ * Threads under their overlines, as [groups] has them, each row opening its thread. With
+ * [starred] (the Inbox with Starred first), those under STARRED above the groups, which go
+ * under EVERYTHING ELSE. [labels] names a row's own labels ([labelColors] gives a label's
+ * colour by its name and account), [pill] and [time] are what a list puts on its rows instead.
+ * With [swipes], each row swipes as chosen in Settings, as [mailbox] has it
+ * ([Swipes.buttons]); [menu], a mailbox's list's, is each row's long-press menu. Both are
+ * TalkBack's actions on the row too. [accountOf] says which account a row's thread is in.
+ * [inDrafts] shows only what drafts say, without their quotes. [ownCopies]: Sent or Drafts,
+ * whose rows show the user's own picture. [listsEveryAccount]: the rows are of several
+ * accounts (All inboxes, an every-account mailbox), so with Account colors on each wears its
+ * account's colour.
  *
  * While the list is [selecting], a tap picks or unpicks a row and Shift-click picks every row
  * from the last one picked; nothing opens, and rows neither swipe nor have their menu.
@@ -133,15 +133,15 @@ fun LazyListScope.threadSections(
     }
 
     if (starred != null) {
-        item(key = "header-starred", contentType = "header") { SectionHeaderRow(R.string.group_starred, Modifier.animateItem()) }
+        item(key = "header-starred", contentType = "header") { SectionHeaderRow(stringResource(R.string.group_starred), Modifier.animateItem()) }
         rows(starred)
         if (groups.isNotEmpty()) {
-            item(key = "header-everything-else", contentType = "header") { SectionHeaderRow(R.string.group_everything_else, Modifier.animateItem()) }
+            item(key = "header-everything-else", contentType = "header") { SectionHeaderRow(stringResource(R.string.group_everything_else), Modifier.animateItem()) }
         }
     }
     for (group in groups) {
         item(key = "header-${group.title}", contentType = "header") {
-            SectionHeaderRow(group.title.text(), Modifier.animateItem())
+            SectionHeaderRow(group.title.words(), Modifier.animateItem())
         }
         rows(group.threads)
     }
@@ -169,17 +169,19 @@ private fun rowActions(items: List<RowMenuItem>, swipes: List<SwipeAction>): Lis
 }
 
 @Composable
-private fun SectionHeaderRow(@StringRes title: Int, modifier: Modifier) {
-    SectionHeader(stringResource(title), modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 6.dp))
+private fun SectionHeaderRow(title: String, modifier: Modifier) {
+    SectionHeader(title, modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 6.dp))
 }
 
 /** The overline's words. */
-fun ThreadGroup.Title.text(): Int = when (this) {
-    ThreadGroup.Title.Today -> R.string.group_today
-    ThreadGroup.Title.Tomorrow -> R.string.group_tomorrow
-    ThreadGroup.Title.ThisWeek -> R.string.group_this_week
-    ThreadGroup.Title.NextWeek -> R.string.group_next_week
-    ThreadGroup.Title.ThisMonth -> R.string.group_this_month
-    ThreadGroup.Title.Earlier -> R.string.group_earlier
-    ThreadGroup.Title.Later -> R.string.group_later
+@Composable
+private fun ThreadGroup.Title.words(): String = when (this) {
+    ThreadGroup.Title.Today -> stringResource(R.string.group_today)
+    ThreadGroup.Title.Yesterday -> stringResource(R.string.yesterday)
+    ThreadGroup.Title.LastWeek -> stringResource(R.string.group_last_week)
+    is ThreadGroup.Title.Month -> MailDate.month(month)
+    ThreadGroup.Title.Tomorrow -> stringResource(R.string.group_tomorrow)
+    ThreadGroup.Title.ThisWeek -> stringResource(R.string.group_this_week)
+    ThreadGroup.Title.NextWeek -> stringResource(R.string.group_next_week)
+    ThreadGroup.Title.Later -> stringResource(R.string.group_later)
 }

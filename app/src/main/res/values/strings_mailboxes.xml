@@ -41,11 +41,10 @@
     <string name="if_nobody_replies">If nobody replies</string>
     <string name="draft">Draft</string>
     <string name="group_today">TODAY</string>
+    <string name="group_last_week">LAST WEEK</string>
     <string name="group_tomorrow">TOMORROW</string>
     <string name="group_this_week">THIS WEEK</string>
     <string name="group_next_week">NEXT WEEK</string>
-    <string name="group_this_month">THIS MONTH</string>
-    <string name="group_earlier">EARLIER</string>
     <string name="group_later">LATER</string>
     <string name="nothing_in">Nothing in %1$s</string>
     <string name="empty_snoozed">Snooze a thread to put it away until later.</string>

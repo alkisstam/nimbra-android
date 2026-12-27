@@ -32,11 +32,10 @@
     <string name="if_nobody_replies">Se ninguém responder</string>
     <string name="draft">Rascunho</string>
     <string name="group_today">HOJE</string>
+    <string name="group_last_week">SEMANA PASSADA</string>
     <string name="group_tomorrow">AMANHÃ</string>
     <string name="group_this_week">ESTA SEMANA</string>
     <string name="group_next_week">PRÓXIMA SEMANA</string>
-    <string name="group_this_month">ESTE MÊS</string>
-    <string name="group_earlier">ANTERIORES</string>
     <string name="group_later">MAIS TARDE</string>
     <string name="nothing_in">Nada em %1$s</string>
     <string name="empty_snoozed">Adie uma conversa para a pôr de lado até mais tarde.</string>

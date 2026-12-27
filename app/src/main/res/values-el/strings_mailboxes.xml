@@ -32,11 +32,10 @@
     <string name="if_nobody_replies">Αν δεν απαντήσει κανείς</string>
     <string name="draft">Πρόχειρο</string>
     <string name="group_today">ΣΗΜΕΡΑ</string>
+    <string name="group_last_week">ΠΡΟΗΓΟΥΜΕΝΗ ΕΒΔΟΜΑΔΑ</string>
     <string name="group_tomorrow">ΑΥΡΙΟ</string>
     <string name="group_this_week">ΑΥΤΗ ΤΗΝ ΕΒΔΟΜΑΔΑ</string>
     <string name="group_next_week">ΕΠΟΜΕΝΗ ΕΒΔΟΜΑΔΑ</string>
-    <string name="group_this_month">ΑΥΤΟΝ ΤΟΝ ΜΗΝΑ</string>
-    <string name="group_earlier">ΝΩΡΙΤΕΡΑ</string>
     <string name="group_later">ΑΡΓΟΤΕΡΑ</string>
     <string name="nothing_in">Τίποτα σε %1$s</string>
     <string name="empty_snoozed">Βάλτε μια συζήτηση σε αναβολή για να την αφήσετε για αργότερα.</string>
