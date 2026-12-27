@@ -1,7 +1,10 @@
 package com.riangle.nimbra.model
 
 import com.riangle.nimbra.core.AccountKind
+import com.riangle.nimbra.core.AllInboxesPage
 import com.riangle.nimbra.core.Mailbox
+import com.riangle.nimbra.core.NimbraException
+import com.riangle.nimbra.engine.MailEngine
 import kotlinx.coroutines.flow.update
 
 // All inboxes (11 · All inboxes) and every account's other mailboxes (06 · Mailboxes ·
@@ -65,8 +68,13 @@ internal suspend fun AppModel.refreshEvery(mailbox: Mailbox) {
     val generation = spaceGeneration
     try {
         val perAccount = everyPerAccount[mailbox] ?: ALL_INBOXES_PAGE
+        val accounts = _state.value.spaceAccounts.map { it.id }
         val page = engine(null) {
-            if (mailbox == Mailbox.Inbox) it.allInboxes(perAccount) else it.everyMailbox(mailbox, perAccount)
+            when {
+                mailbox == Mailbox.Inbox -> it.allInboxes(perAccount)
+                mailbox.isPutAway -> it.withKeptSnoozes(it.everyMailbox(mailbox, perAccount), mailbox, accounts)
+                else -> it.everyMailbox(mailbox, perAccount)
+            }
         }
         if (generation != spaceGeneration) return
         // Every account's inbox listed, or not: their first syncs are over.
@@ -102,6 +110,27 @@ internal suspend fun AppModel.refreshEvery(mailbox: Mailbox) {
         // A refresh of another Space's list is not this one's to end.
         if (generation == spaceGeneration) updateListingIfPresent(key) { it.copy(isRefreshing = false) }
     }
+}
+
+/**
+ * [page] with the snoozes kept on this device, which `everyMailbox` leaves out: only an
+ * account's own refresh lists them. An account that cannot be reached counts as failed. Network.
+ */
+private fun MailEngine.withKeptSnoozes(page: AllInboxesPage, mailbox: Mailbox, accounts: List<String>): AllInboxesPage {
+    var failed = 0u
+    val kept = accounts.flatMap { id ->
+        try {
+            if (snoozed(id).none { it.onlyIfNoReply == (mailbox == Mailbox.Reminders) }) return@flatMap emptyList()
+            refreshMailbox(id, mailbox).threads.map { it.copy(accountId = it.accountId ?: id) }
+        } catch (error: NimbraException) {
+            failed++
+            emptyList()
+        }
+    }
+    return page.copy(
+        threads = (page.threads + kept).distinctBy { it.accountId to it.id },
+        failedAccounts = maxOf(page.failedAccounts, failed),
+    )
 }
 
 /** The next page of every account's [mailbox]: a page more of each account. Network. */

@@ -9,6 +9,10 @@ import com.riangle.nimbra.core.ThreadRow
 // its kit icon and what it counts, as the Mac's sidebar draws them. Names are resources, in
 // the screens (`features/mailboxes/MailboxTitles.kt`).
 
+/** Snoozed and Reminders: threads put away until a time. */
+internal val Mailbox.isPutAway: Boolean
+    get() = this == Mailbox.Snoozed || this == Mailbox.Reminders
+
 /** The inbox or a Split Inbox category: Done takes a thread out of it. */
 val Mailbox.isInboxLike: Boolean
     get() = this == Mailbox.Inbox || this is Mailbox.Split

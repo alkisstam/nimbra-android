@@ -117,7 +117,8 @@ internal suspend fun AppModel.refresh(key: ListingKey) {
                 // The change feed was too old: the engine lists it afresh on the next try.
                 engine.refreshMailbox(key.accountId, key.mailbox)
             }
-            val rows = engine.cachedThreads(key.accountId, key.mailbox)
+            // The snoozes kept here are only in what the refresh returns, not in what the engine stores.
+            val rows = if (key.mailbox.isPutAway) page.threads else engine.cachedThreads(key.accountId, key.mailbox)
             val boxes = engine.mailboxes(key.accountId)
             // The server's counts; what was kept when they cannot be fetched.
             val counts = try {

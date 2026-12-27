@@ -4,7 +4,10 @@ import com.riangle.nimbra.core.Mailbox
 import com.riangle.nimbra.core.NimbraException
 import com.riangle.nimbra.core.SnoozeKind
 import com.riangle.nimbra.core.SnoozeTime
+import com.riangle.nimbra.core.SnoozedThread
+import com.riangle.nimbra.core.ThreadPage
 import com.riangle.nimbra.core.TimeOfDay
+import com.riangle.nimbra.model.FakeEngine.Companion.gmail
 import com.riangle.nimbra.model.FakeEngine.Companion.imap
 import com.riangle.nimbra.model.FakeEngine.Companion.model
 import com.riangle.nimbra.model.FakeEngine.Companion.row
@@ -94,6 +97,40 @@ class SnoozeTest {
         assertNull(model.snooze(ThreadKey("i1", "a"), 1_900_000_000_000))
         assertEquals(listOf("a"), model.state.value.inboxListing!!.threads.map { it.id })
         assertNull(model.state.value.toast)
+    }
+
+    /** As the engine has them: the snoozes kept here are only in what a refresh returns, not in what it stores. */
+    private fun keptSnoozes(engine: FakeEngine) {
+        engine.snoozedThreads["i1"] = listOf(SnoozedThread("a", null, 9, false, "", "", ""), SnoozedThread("r", null, 9, true, "", "", ""))
+        engine.pages[ListingKey("i1", Mailbox.Snoozed)] = ThreadPage(listOf(row("a")), null)
+        engine.pages[ListingKey("i1", Mailbox.Reminders)] = ThreadPage(listOf(row("r")), null)
+    }
+
+    @Test fun snoozedAndRemindersListTheOnesKeptHere() = runTest {
+        val engine = FakeEngine(listOf(imap)).also(::keptSnoozes)
+        val model = model(engine, this)
+        model.start()
+        for ((mailbox, id) in listOf(Mailbox.Snoozed to "a", Mailbox.Reminders to "r")) {
+            val key = ListingKey("i1", mailbox)
+            model.showListing(key)
+            assertEquals(listOf(id), model.state.value.listings[key]!!.threads.map { it.id })
+        }
+    }
+
+    @Test fun everyAccountsSnoozedListsTheOnesKeptHereOnce() = runTest {
+        val engine = FakeEngine(listOf(gmail, imap)).also(::keptSnoozes)
+        engine.every[Mailbox.Snoozed] = listOf(row("g").copy(accountId = "g1"))
+        engine.snoozedThreads["g1"] = listOf(SnoozedThread("g", null, 9, false, "", "", ""))
+        engine.pages[ListingKey("g1", Mailbox.Snoozed)] = ThreadPage(listOf(row("g")), null)
+        val model = model(engine, this)
+        model.start()
+        val key = ListingKey.every(Mailbox.Snoozed)
+        model.showListing(key)
+        assertEquals(
+            setOf("g1" to "g", "i1" to "a"),
+            model.state.value.listings[key]!!.threads.map { it.accountId to it.id }.toSet(),
+        )
+        assertEquals(2, model.state.value.listings[key]!!.threads.size)
     }
 
     @Test fun theSampleMailSnoozesAndComesBack() = runTest {
