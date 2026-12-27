@@ -32,11 +32,10 @@
     <string name="if_nobody_replies">如果沒人回覆</string>
     <string name="draft">草稿</string>
     <string name="group_today">今天</string>
+    <string name="group_last_week">上週</string>
     <string name="group_tomorrow">明天</string>
     <string name="group_this_week">本週</string>
     <string name="group_next_week">下週</string>
-    <string name="group_this_month">本月</string>
-    <string name="group_earlier">更早</string>
     <string name="group_later">以後</string>
     <string name="nothing_in">「%1$s」中沒有任何項目</string>
     <string name="empty_snoozed">延後對話，把它暫時放到一邊。</string>

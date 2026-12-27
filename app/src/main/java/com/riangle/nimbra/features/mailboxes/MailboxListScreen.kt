@@ -61,7 +61,6 @@ import com.riangle.nimbra.model.binOf
 import com.riangle.nimbra.model.comesBackMs
 import com.riangle.nimbra.model.displayName
 import com.riangle.nimbra.model.hasLabels
-import com.riangle.nimbra.model.isInboxLike
 import com.riangle.nimbra.model.isSelecting
 import com.riangle.nimbra.model.labelColor
 import com.riangle.nimbra.model.labelNames
@@ -299,13 +298,12 @@ internal fun listSubtitle(state: AppState, key: ListingKey): String? = when {
     else -> state.account(key.accountId)?.displayName
 }
 
-/** Inboxes by today and earlier, Snoozed and Reminders by when they come back, the rest by how long ago. */
+/** Snoozed and Reminders by when they come back, the rest by when they came. */
 private fun groups(state: AppState, key: ListingKey, threads: List<ThreadRow>): List<ThreadGroup> {
     fun woken(row: ThreadRow) = state.comesBackMs(row, key)
     return when {
         key.mailbox == Mailbox.Snoozed || key.mailbox == Mailbox.Reminders ->
             ThreadGroup.group(threads.sortedBy(::woken), ThreadGroup.Kind.Upcoming, date = ::woken)
-        key.mailbox.isInboxLike -> ThreadGroup.group(threads, ThreadGroup.Kind.Inbox)
         else -> ThreadGroup.group(threads, ThreadGroup.Kind.Past)
     }
 }

@@ -4,6 +4,7 @@ import com.riangle.nimbra.core.Account
 import com.riangle.nimbra.core.Mailbox
 import com.riangle.nimbra.core.SplitCategory
 import java.time.Instant
+import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -74,6 +75,12 @@ object MailDate {
     fun today(now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault()): String =
         DateTimeFormatter.ofPattern(skeleton("EEEEMMMd", locale), locale).format(now.atZone(zone))
 
+    /** A month over a list's older mail: "November" this year, "November 2025" before. */
+    fun month(month: YearMonth, now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault()): String {
+        val pattern = if (month.year == now.atZone(zone).year) "LLLL" else skeleton("LLLLy", locale)
+        return DateTimeFormatter.ofPattern(pattern, locale).format(month)
+    }
+
     /** When a snoozed thread or reminder comes back: the time today, else the weekday and time ("Fri 8:00 AM"). */
     fun wake(timestampMs: Long, now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault()): String {
         val date = Instant.ofEpochMilli(timestampMs).atZone(zone)
@@ -107,6 +114,7 @@ object MailDate {
         android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton)
             ?: when (skeleton) {
                 "dMMMy" -> "d MMM y"
+                "LLLLy" -> "LLLL y"
                 "EEEEMMMd" -> "EEEE, MMM d"
                 "EEEMMMd" -> "EEE, MMM d"
                 "EEEMMMdy" -> "EEE, MMM d, y"

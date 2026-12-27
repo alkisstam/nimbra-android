@@ -32,11 +32,10 @@
     <string name="if_nobody_replies">返信がなければ</string>
     <string name="draft">下書き</string>
     <string name="group_today">今日</string>
+    <string name="group_last_week">先週</string>
     <string name="group_tomorrow">明日</string>
     <string name="group_this_week">今週</string>
     <string name="group_next_week">来週</string>
-    <string name="group_this_month">今月</string>
-    <string name="group_earlier">それ以前</string>
     <string name="group_later">それ以降</string>
     <string name="nothing_in">%1$sには何もありません</string>
     <string name="empty_snoozed">スレッドをスヌーズすると、後まで片付けておけます。</string>

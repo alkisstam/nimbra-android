@@ -32,11 +32,10 @@
     <string name="if_nobody_replies">Jos kukaan ei vastaa</string>
     <string name="draft">Luonnos</string>
     <string name="group_today">TÄNÄÄN</string>
+    <string name="group_last_week">VIIME VIIKOLLA</string>
     <string name="group_tomorrow">HUOMENNA</string>
     <string name="group_this_week">TÄLLÄ VIIKOLLA</string>
     <string name="group_next_week">ENSI VIIKOLLA</string>
-    <string name="group_this_month">TÄSSÄ KUUSSA</string>
-    <string name="group_earlier">AIEMMIN</string>
     <string name="group_later">MYÖHEMMIN</string>
     <string name="nothing_in">%1$s on tyhjä</string>
     <string name="empty_snoozed">Torkuta keskustelu siirtääksesi sen syrjään myöhemmäksi.</string>

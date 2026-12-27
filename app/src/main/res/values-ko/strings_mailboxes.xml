@@ -32,11 +32,10 @@
     <string name="if_nobody_replies">답장이 없으면</string>
     <string name="draft">임시 저장</string>
     <string name="group_today">오늘</string>
+    <string name="group_last_week">지난주</string>
     <string name="group_tomorrow">내일</string>
     <string name="group_this_week">이번 주</string>
     <string name="group_next_week">다음 주</string>
-    <string name="group_this_month">이번 달</string>
-    <string name="group_earlier">이전</string>
     <string name="group_later">나중에</string>
     <string name="nothing_in">%1$s에 항목 없음</string>
     <string name="empty_snoozed">대화를 다시 알림으로 설정하면 나중까지 치워 둘 수 있습니다.</string>

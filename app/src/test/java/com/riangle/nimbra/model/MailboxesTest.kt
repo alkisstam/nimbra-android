@@ -31,6 +31,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
+import java.time.YearMonth
 import java.time.ZoneOffset
 import java.util.Locale
 import java.util.concurrent.CountDownLatch
@@ -272,22 +273,32 @@ class MailboxesTest {
 
     // Groups and routes
 
-    @Test fun listsGroupAsTheFramesDo() {
+    @Test fun listsGroupByDate() {
         // Thursday, November 26, 2026, 9:41.
         val now = Instant.parse("2026-11-26T09:41:00Z")
         fun day(days: Long) = row("d$days", seconds = now.plusSeconds(days * 86_400).epochSecond)
         fun group(rows: List<com.riangle.nimbra.core.ThreadRow>, kind: ThreadGroup.Kind) =
             ThreadGroup.group(rows, kind, now = now, zone = ZoneOffset.UTC, locale = Locale.US)
 
-        val past = group(listOf(day(0), day(-2), day(-23), day(-40)), ThreadGroup.Kind.Past)
-        assertEquals(listOf(ThreadGroup.Title.ThisWeek, ThreadGroup.Title.ThisMonth, ThreadGroup.Title.Earlier), past.map { it.title })
-        assertEquals(listOf("d0", "d-2"), past[0].threads.map { it.id })
+        val past = group(listOf(day(1), day(0), day(-1), day(-2), day(-7), day(-8), day(-25), day(-40), day(-365)), ThreadGroup.Kind.Past)
+        assertEquals(
+            listOf(
+                ThreadGroup.Title.Today,
+                ThreadGroup.Title.Yesterday,
+                ThreadGroup.Title.LastWeek,
+                ThreadGroup.Title.Month(YearMonth.of(2026, 11)),
+                ThreadGroup.Title.Month(YearMonth.of(2026, 10)),
+                ThreadGroup.Title.Month(YearMonth.of(2025, 11)),
+            ),
+            past.map { it.title },
+        )
+        assertEquals(
+            listOf(listOf("d1", "d0"), listOf("d-1"), listOf("d-2", "d-7"), listOf("d-8", "d-25"), listOf("d-40"), listOf("d-365")),
+            past.map { group -> group.threads.map { it.id } },
+        )
 
         val upcoming = group(listOf(day(1), day(4), day(20)), ThreadGroup.Kind.Upcoming)
         assertEquals(listOf(ThreadGroup.Title.Tomorrow, ThreadGroup.Title.NextWeek, ThreadGroup.Title.Later), upcoming.map { it.title })
-
-        val inbox = group(listOf(day(0), day(-1)), ThreadGroup.Kind.Inbox)
-        assertEquals(listOf(ThreadGroup.Title.Today, ThreadGroup.Title.Earlier), inbox.map { it.title })
     }
 
     @Test fun everyMailboxHasARoute() {

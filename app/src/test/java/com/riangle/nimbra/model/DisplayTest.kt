@@ -4,6 +4,7 @@ import com.riangle.nimbra.design.Tone
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.Instant
+import java.time.YearMonth
 import java.time.ZoneOffset
 import java.util.Locale
 
@@ -26,5 +27,12 @@ class DisplayTest {
         fun short(at: String) = MailDate.short(Instant.parse(at).toEpochMilli(), "Yesterday", now, zone, Locale.US)
         assertEquals("Yesterday", short("2026-12-11T09:00:00Z"))
         assertEquals("Tue", short("2026-12-08T09:00:00Z"))
+    }
+
+    @Test fun monthsNameTheYearOnlyWhenItIsAnother() {
+        val now = Instant.parse("2026-12-12T15:00:00Z")
+        fun month(year: Int, month: Int) = MailDate.month(YearMonth.of(year, month), now, ZoneOffset.UTC, Locale.US)
+        assertEquals("November", month(2026, 11))
+        assertEquals("November 2025", month(2025, 11))
     }
 }
